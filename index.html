@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="IQ.Future — онлайн-подготовка ко 2-му туру и Финалу олимпиады.">
+  <title>IQ.Future — Подготовка к олимпиаде</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --indigo: #4f46e5;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(1160px, 92%);
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.8px;
+    }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .logo span {
+      color: var(--blue);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--navy);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .lang-switch button.active {
+      background: var(--surface);
+      color: var(--blue);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .btn-outline:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border: 0;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: 0;
+      font-size: 24px;
+      color: var(--navy);
+    }
+
+    /* HERO */
+    .hero {
+      padding: 84px 0 88px;
+      background:
+        radial-gradient(circle at 82% 20%, rgba(37, 99, 235, 0.11) 0%, transparent 40%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--blue);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 22px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 4.8vw, 56px);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -2px;
+      color: var(--navy);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 540px;
+      line-height: 1.75;
+      margin-bottom: 30px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-cta .btn-primary,
+    .hero-cta .btn-outline {
+      padding: 14px 24px;
+      font-size: 14px;
+      border-radius: 12px;
+    }
+
+    /* ROADMAP CARD IN HERO */
+    .roadmap-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: 0 22px 55px rgba(15, 23, 42, 0.07);
+    }
+
+    .roadmap-card h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 16px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 14px;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fcfdff;
+      margin-bottom: 10px;
+    }
+
+    .step-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-item strong {
+      display: block;
+      font-size: 13px;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+
+    .step-item span {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 80px 0;
+    }
+
+    .section-head {
+      max-width: 660px;
+      margin: 0 auto 46px;
+      text-align: center;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(28px, 3.8vw, 39px);
+      font-weight: 800;
+      letter-spacing: -1.2px;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+
+    .section-head p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* RULES BENTO */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 26px;
+    }
+
+    .bento-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+
+    .bento-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .bento-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* SUBJECTS */
+    .subjects-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .track-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 34px 0 18px;
+    }
+
+    .track-header:first-of-type {
+      margin-top: 0;
+    }
+
+    .track-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .rule-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .rule-badge.strict {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .subject-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      background: #fcfdff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.2s;
+    }
+
+    .subject-card:hover {
+      transform: translateY(-3px);
+      border-color: #93c5fd;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.08);
+    }
+
+    .subject-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .subject-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .subject-tag.profile {
+      background: #eef2ff;
+      color: var(--indigo);
+    }
+
+    .subject-card h4 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .subject-card p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .subject-action {
+      background: none;
+      border: 0;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: left;
+      padding: 0;
+    }
+
+    /* ALUMNI SECTION (HIDDEN BY DEFAULT; ENABLE VIA SHOW_ALUMNI_RESULTS = true) */
+    .alumni-section {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .alumni-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .alumni-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      background: #f8fafc;
+    }
+
+    /* CONTACTS */
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      transition: 0.2s;
+    }
+
+    .contact-card:hover {
+      border-color: #93c5fd;
+      transform: translateY(-2px);
+    }
+
+    .contact-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .contact-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      word-break: break-word;
+    }
+
+    /* CTA BANNER */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e293b 100%);
+      border-radius: var(--radius-lg);
+      padding: 48px 36px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .cta-banner h2 {
+      font-size: clamp(24px, 3.5vw, 33px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .cta-banner p {
+      color: #cbd5e1;
+      font-size: 14px;
+      max-width: 540px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: min(580px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-head h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .close-modal {
+      background: #f1f5f9;
+      border: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      color: var(--navy);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fcfdff;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .select-chip {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      transition: 0.15s;
+    }
+
+    .select-chip.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .alert-box.error {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+    }
+
+    .alert-box.success {
+      display: block;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--blue);
+    }
+
+    .footer-inner p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 920px) {
+
+      .hero-grid,
+      .bento-grid,
+      .subjects-grid,
+      .alumni-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contacts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 74px;
+        left: 0;
+        width: 100%;
+        background: var(--surface);
+        padding: 20px 4%;
+        flex-direction: column;
+        align-items: flex-start;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .contacts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container navbar">
+      <a href="#home" class="logo">
+        <span class="logo-badge">IQ</span>
+        IQ<span>.</span>Future
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#rules" data-i18n="navRules">Правила отбора</a>
+        <a href="#subjects" data-i18n="navSubjects">Направления</a>
+        <a href="#alumni" id="navAlumniLink" class="hidden" data-i18n="navAlumni">Гранты прошлого потока</a>
+        <a href="#contacts" data-i18n="navContacts">Контакты</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch">
+          <button id="ruBtn" class="active" onclick="setLanguage('ru')">RU</button>
+          <button id="kzBtn" onclick="setLanguage('kz')">ҚАЗ</button>
+        </div>
+        <button class="btn-outline" onclick="openModal('login')" data-i18n="btnLogin">Войти</button>
+        <button class="btn-primary" onclick="openModal('apply')" data-i18n="btnApply">Подать заявку</button>
+        <button class="menu-btn" onclick="toggleMenu()" aria-label="Меню">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <div class="stage-pill">
+            <span class="pulse-dot"></span>
+            <span id="heroStageBadge">ОТКРЫТ НАБОР НА ПОДГОТОВКУ КО 2-МУ ТУРУ</span>
+          </div>
+
+          <h1 data-i18n="heroTitle">Системная подготовка к <span>следующему туру.</span></h1>
+
+          <p class="hero-lead" data-i18n="heroLead">
+            IQ.Future — онлайн-платформа для подготовки участников олимпиады. Живые созвоны в Google Meet, материалы на
+            Google Диске и отбор по результатам каждого этапа.
+          </p>
+
+          <div class="hero-cta">
+            <button class="btn-primary" onclick="openModal('apply')" data-i18n="heroCtaPrimary">Подать заявку на поток
+              →</button>
+            <a href="#subjects" class="btn-outline" data-i18n="heroCtaSecondary">Смотреть направления</a>
+          </div>
+        </div>
+
+        <div class="roadmap-card">
+          <h3 data-i18n="roadTitle">Как устроен путь ученика на курсе</h3>
+
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div>
+              <strong data-i18n="step1Title">Набор и проверка директором</strong>
+              <span data-i18n="step1Desc">Ученик выбирает язык (RU / ҚАЗ), обязательные блоки и до 1 профильного
+                предмета. Заявку одобряет директор курса.</span>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div>
+              <strong data-i18n="step2Title">Подготовка ко 2-му туру</strong>
+              <span data-i18n="step2Desc">Занятия проходят в Google Meet, конспекты и опциональные ДЗ — по ссылкам на
+                Google Диске.</span>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div>
+              <strong data-i18n="step3Title">Отбор в Финал по итогам 2-го тура</strong>
+              <span data-i18n="step3Desc">После выхода результатов 2-го тура те, кто не прошёл в финал, исключаются из
+                курса, а финалисты переходят к финальной подготовке.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section id="rules">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="rulesKicker">ПРАВИЛА УЧАСТИЯ</span>
+          <h2 data-i18n="rulesTitle">Прозрачные условия обучения</h2>
+          <p data-i18n="rulesDesc">На курсе действуют единые правила для всех потоков на русском и казахском языках.</p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card">
+            <div class="bento-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <polyline points="17 11 19 13 23 9" />
+              </svg>
+            </div>
+            <h3 data-i18n="r1Title">Зачисление через директора</h3>
+            <p data-i18n="r1Text">Доступ к расписанию открывается только после проверки и одобрения заявки директором
+              курса.</p>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </div>
+            <h3 data-i18n="r2Title">Отсев после 2-го тура</h3>
+            <p data-i18n="r2Text">Финал проходит после публикации результатов 2-го тура. Ученики, не прошедшие в финал,
+              автоматически завершают обучение на курсе.</p>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="15" y1="9" x2="9" y2="15" />
+                <line x1="9" y1="9" x2="15" y2="15" />
+              </svg>
+            </div>
+            <h3 data-i18n="r3Title">Исключение за 3 пропуска</h3>
+            <p data-i18n="r3Text">За 3 пропуска созвонов без уважительной причины ученик исключается без возможности
+              создать повторный аккаунт.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBJECTS -->
+    <section class="subjects-section" id="subjects">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="subKicker">НАПРАВЛЕНИЯ ПОДГОТОВКИ</span>
+          <h2 data-i18n="subTitle">Предметные курсы IQ.Future</h2>
+          <p data-i18n="subDesc">Доступны потоки на русском (RU) и казахском (ҚАЗ) языках. Выбирай нужные обязательные
+            блоки и максимум один профильный предмет.</p>
+        </div>
+
+        <div class="track-header">
+          <div class="track-title" data-i18n="trackMandatory">Обязательные блоки</div>
+          <span class="rule-badge" data-i18n="ruleMandatory">Можно выбрать от 0 до 3 блоков</span>
+        </div>
+
+        <div class="subjects-grid">
+          <div class="subject-card">
+            <div>
+              <div class="subject-top">
+                <span class="subject-tag" data-i18n="tagMand">Обязательный</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+              </div>
+              <h4 data-i18n="sMg">Математическая грамотность (МС)</h4>
+              <p data-i18n="sMgDesc">Практические расчёты, анализ таблиц, графиков и текстовых условий.</p>
+            </div>
+            <button class="subject-action" onclick="openModalWithCourse('mandatory', 'mg')"
+              data-i18n="pickCourse">Выбрать в заявке →</button>
+          </div>
+
+          <div class="subject-card">
+            <div>
+              <div class="subject-top">
+                <span class="subject-tag" data-i18n="tagMand">Обязательный</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+              </div>
+              <h4 data-i18n="sLogic">Логика</h4>
+              <p data-i18n="sLogicDesc">Алгоритмическое и критическое мышление, числовые и словесные закономерности.</p>
+            </div>
+            <button class="subject-action" onclick="openModalWithCourse('mandatory', 'logic')"
+              data-i18n="pickCourse">Выбрать в заявке →</button>
+          </div>
+
+          <div class="subject-card">
+            <div>
+              <div class="subject-top">
+                <span class="subject-tag" data-i18n="tagMand">Обязательный</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+              </div>
+              <h4 data-i18n="sEng">Английский язык</h4>
+              <p data-i18n="sEngDesc">Работа с академическими текстами, грамматикой и словарным запасом.</p>
+            </div>
+            <button class="subject-action" onclick="openModalWithCourse('mandatory', 'eng')"
+              data-i18n="pickCourse">Выбрать в заявке →</button>
+          </div>
+        </div>
+
+        <div class="track-header">
+          <div class="track-title" data-i18n="trackProfile">Профильные предметы</div>
+          <span class="rule-badge strict" data-i18n="ruleProfile">Строго не более 1 профиля (0 или 1)</span>
+        </div>
+
+        <div class="subjects-grid">
+          <div class="subject-card">
+            <div>
+              <div class="subject-top">
+                <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+              </div>
+              <h4 data-i18n="sMath">Математика</h4>
+              <p data-i18n="sMathDesc">Олимпиадная алгебра, геометрия, делимость и комбинаторика.</p>
+            </div>
+            <button class="subject-action" onclick="openModalWithCourse('profile', 'math')"
+              data-i18n="pickCourse">Выбрать в заявке →</button>
+          </div>
+
+          <div class="subject-card">
+            <div>
+              <div class="subject-top">
+                <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+              </div>
+              <h4 data-i18n="sPhys">Физика</h4>
+              <p data-i18n="sPhysDesc">Механика, тепловые явления, электричество и разбор олимпиадных задач.</p>
+            </div>
+            <button class="subject-action" onclick="openModalWithCourse('profile', 'phys')"
+              data-i18n="pickCourse">Выбрать в заявке →</button>
+          </div>
+
+          <div class="subject-card">
+            <div>
+              <div class="subject-top">
+                <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+              </div>
+              <h4 data-i18n="sChem">Химия</h4>
+              <p data-i18n="sChemDesc">Строение атома, расчётные задачи, классы соединений и реакции.</p>
+            </div>
+            <button class="subject-action" onclick="openModalWithCourse('profile', 'chem')"
+              data-i18n="pickCourse">Выбрать в заявке →</button>
+          </div>
+
+          <div class="subject-card">
+            <div>
+              <div class="subject-top">
+                <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+              </div>
+              <h4 data-i18n="sBio">Биология</h4>
+              <p data-i18n="sBioDesc">Цитология, ботаника, зоология, анатомия и основы генетики.</p>
+            </div>
+            <button class="subject-action" onclick="openModalWithCourse('profile', 'bio')"
+              data-i18n="pickCourse">Выбрать в заявке →</button>
+          </div>
+
+          <div class="subject-card">
+            <div>
+              <div class="subject-top">
+                <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+              </div>
+              <h4 data-i18n="sHist">История Казахстана</h4>
+              <p data-i18n="sHistDesc">Хронология, ключевые личности, события и работа с историческими источниками.</p>
+            </div>
+            <button class="subject-action" onclick="openModalWithCourse('profile', 'hist')"
+              data-i18n="pickCourse">Выбрать в заявке →</button>
+          </div>
+
+          <div class="subject-card">
+            <div>
+              <div class="subject-top">
+                <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+              </div>
+              <h4 data-i18n="sGeo">География</h4>
+              <p data-i18n="sGeoDesc">Физическая и экономическая география, карты, климат и ресурсы.</p>
+            </div>
+            <button class="subject-action" onclick="openModalWithCourse('profile', 'geo')"
+              data-i18n="pickCourse">Выбрать в заявке →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALUMNI SECTION (HIDDEN BY DEFAULT; ENABLE VIA SHOW_ALUMNI_RESULTS = true) -->
+    <section class="alumni-section hidden" id="alumni">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">ИТОГИ ПРОШЛОГО ПОТОКА</span>
+          <h2>Грантополучатели и полугрантополучатели</h2>
+          <p>Результаты учеников прошлого года (раздел заполняется после проверки итогов).</p>
+        </div>
+        <div class="alumni-grid">
+          <div class="alumni-box">
+            <h3 style="font-size:17px;margin-bottom:6px">Грантополучатели</h3>
+            <p style="font-size:13px;color:var(--muted)">Список выпускников курса, получивших полный образовательный
+              грант.</p>
+          </div>
+          <div class="alumni-box">
+            <h3 style="font-size:17px;margin-bottom:6px">Полугрантополучатели</h3>
+            <p style="font-size:13px;color:var(--muted)">Список выпускников курса, ставших обладателями полугранта.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section id="contacts">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="contKicker">СВЯЗЬ С КОМАНДОЙ</span>
+          <h2 data-i18n="contTitle">Контакты IQ.Future</h2>
+          <p data-i18n="contDesc">По вопросам набора, расписания потоков и техническим вопросам обращайся по официальным
+            контактам проекта.</p>
+        </div>
+
+        <div class="contacts-grid">
+          <a id="contactPortalLink" href="https://iqfuturediary.tilda.ws/" target="_blank" rel="noopener"
+            class="contact-card">
+            <div class="contact-label">Страница проекта</div>
+            <div class="contact-value" id="contactPortalText">iqfuturediary.tilda.ws</div>
+          </a>
+
+          <a id="contactTgLink" href="#" target="_blank" rel="noopener" class="contact-card">
+            <div class="contact-label">Telegram</div>
+            <div class="contact-value" id="contactTgText">@iqfuture_kz</div>
+          </a>
+
+          <a id="contactWaLink" href="#" target="_blank" rel="noopener" class="contact-card">
+            <div class="contact-label">WhatsApp</div>
+            <div class="contact-value" id="contactWaText">+7 (700) 000-00-00</div>
+          </a>
+
+          <a id="contactMailLink" href="mailto:info@iqfuture.kz" class="contact-card">
+            <div class="contact-label">Email</div>
+            <div class="contact-value" id="contactMailText">info@iqfuture.kz</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section style="padding-top:10px">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <h2 data-i18n="ctaTitle">Готов начать подготовку в IQ.Future?</h2>
+            <p data-i18n="ctaText">Подай заявку, выбери язык потока и нужные предметы. После одобрения директором
+              откроется доступ к расписанию Google Meet.</p>
+          </div>
+          <button class="btn-primary" style="background:#fff;color:var(--navy);padding:15px 26px;font-size:14px"
+            onclick="openModal('apply')" data-i18n="ctaBtn">Подать заявку →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <a href="#home" class="logo">
+        <span class="logo-badge">IQ</span>
+        IQ<span>.</span>Future
+      </a>
+
+      <div class="footer-links">
+        <a id="footerPortal" href="https://iqfuturediary.tilda.ws/" target="_blank"
+          rel="noopener">iqfuturediary.tilda.ws</a>
+        <a id="footerTg" href="#" target="_blank" rel="noopener">Telegram</a>
+        <a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="footerMail" href="mailto:info@iqfuture.kz">Email</a>
+      </div>
+
+      <p data-i18n="footerCopy">© 2026 IQ.Future. Все права защищены.</p>
+    </div>
+  </footer>
+
+  <!-- APPLICATION / LOGIN MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Подача заявки на курс</h3>
+        <button class="close-modal" onclick="closeModal()">×</button>
+      </div>
+
+      <!-- APPLY FORM -->
+      <form id="applyForm" onsubmit="submitApplication(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>ФИО ученика *</label>
+            <input class="form-control" id="appName" required placeholder="Асанов Алихан">
+          </div>
+          <div class="form-group">
+            <label>Текущий этап набора</label>
+            <input class="form-control" id="appStageDisplay" value="2-й тур олимпиады" readonly>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Номер телефона (WhatsApp) *</label>
+            <input class="form-control" id="appPhone" required placeholder="+7 777 123 45 67">
+          </div>
+          <div class="form-group">
+            <label>Электронная почта *</label>
+            <input class="form-control" type="email" id="appEmail" required placeholder="student@mail.kz">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ник в Telegram</label>
+            <input class="form-control" id="appTelegram" placeholder="@username">
+          </div>
+          <div class="form-group">
+            <label>Язык обучения *</label>
+            <select class="form-control" id="appLang">
+              <option value="kz">Қазақша (ҚАЗ поток)</option>
+              <option value="ru">Русский (RU поток)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Пароль для входа в кабинет (минимум 6 символов) *</label>
+          <input class="form-control" type="password" id="appPassword" minlength="6" required placeholder="••••••">
+        </div>
+
+        <div class="form-group">
+          <label>Обязательные блоки (можно выбрать любые или ни одного)</label>
+          <div class="chip-group" id="mandatoryChips">
+            <button type="button" class="select-chip" data-val="mg" onclick="toggleMandatory(this)">Мат. грамотность
+              (МС)</button>
+            <button type="button" class="select-chip" data-val="logic" onclick="toggleMandatory(this)">Логика</button>
+            <button type="button" class="select-chip" data-val="eng" onclick="toggleMandatory(this)">Английский
+              язык</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Профильный предмет (не более 1 предмета; можно не выбирать)</label>
+          <div class="chip-group" id="profileChips">
+            <button type="button" class="select-chip" data-val="math" onclick="toggleProfile(this)">Математика</button>
+            <button type="button" class="select-chip" data-val="phys" onclick="toggleProfile(this)">Физика</button>
+            <button type="button" class="select-chip" data-val="chem" onclick="toggleProfile(this)">Химия</button>
+            <button type="button" class="select-chip" data-val="bio" onclick="toggleProfile(this)">Биология</button>
+            <button type="button" class="select-chip" data-val="hist" onclick="toggleProfile(this)">История
+              Казахстана</button>
+            <button type="button" class="select-chip" data-val="geo" onclick="toggleProfile(this)">География</button>
+          </div>
+        </div>
+
+        <button type="submit" id="applySubmitBtn" class="btn-primary"
+          style="width:100%;padding:13px;margin-top:6px">Отправить заявку директору</button>
+        <div id="applyAlert" class="alert-box"></div>
+      </form>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="hidden" onsubmit="submitLogin(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input class="form-control" type="email" id="loginEmail" required placeholder="user@iqfuture.kz">
+        </div>
+        <div class="form-group">
+          <label>Пароль</label>
+          <input class="form-control" type="password" id="loginPassword" required placeholder="••••••••">
+        </div>
+        <div style="text-align:right;margin-bottom:12px">
+          <button type="button" onclick="requestPasswordReset()"
+            style="background:none;border:0;color:var(--blue);font-size:12px;font-weight:700">Забыли пароль?</button>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn-primary" style="width:100%;padding:13px">Войти в личный
+          кабинет</button>
+        <div id="loginAlert" class="alert-box"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://sjrjgqjbueurqwyioooq.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqcmpncWpidWV1cnF3eWlvb29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDIzNzQsImV4cCI6MjExMTYxODM3NH0.d3i_jlwJgSX7Ml_NUSUF9cMaJkkY2LATx5U05hMaicY";
+
+    // Текущий этап набора: "round2" или "final"
+    const CURRENT_INTAKE_STAGE = "round2";
+
+    // Включи true, когда появятся данные по грантам и полугрантам прошлого потока
+    const SHOW_ALUMNI_RESULTS = false;
+
+    // Официальные контакты проекта
+    const CONTACTS = {
+      portalUrl: "https://iqfuturediary.tilda.ws/",
+      portalLabel: "iqfuturediary.tilda.ws",
+      telegramUrl: "https://t.me/iqfuture_kz",
+      telegramLabel: "@iqfuture_kz",
+      whatsappUrl: "https://wa.me/77000000000",
+      whatsappLabel: "+7 (700) 000-00-00",
+      email: "info@iqfuture.kz"
+    };
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    document.getElementById("contactPortalLink").href = CONTACTS.portalUrl;
+    document.getElementById("contactPortalText").textContent = CONTACTS.portalLabel;
+    document.getElementById("contactTgLink").href = CONTACTS.telegramUrl;
+    document.getElementById("contactTgText").textContent = CONTACTS.telegramLabel;
+    document.getElementById("contactWaLink").href = CONTACTS.whatsappUrl;
+    document.getElementById("contactWaText").textContent = CONTACTS.whatsappLabel;
+    document.getElementById("contactMailLink").href = "mailto:" + CONTACTS.email;
+    document.getElementById("contactMailText").textContent = CONTACTS.email;
+
+    document.getElementById("footerPortal").href = CONTACTS.portalUrl;
+    document.getElementById("footerPortal").textContent = CONTACTS.portalLabel;
+    document.getElementById("footerTg").href = CONTACTS.telegramUrl;
+    document.getElementById("footerWa").href = CONTACTS.whatsappUrl;
+    document.getElementById("footerMail").href = "mailto:" + CONTACTS.email;
+
+    if (SHOW_ALUMNI_RESULTS) {
+      document.getElementById("alumni").classList.remove("hidden");
+      document.getElementById("navAlumniLink").classList.remove("hidden");
+    }
+
+    const i18n = {
+      ru: {
+        navRules: "Правила отбора",
+        navSubjects: "Направления",
+        navAlumni: "Гранты прошлого потока",
+        navContacts: "Контакты",
+        btnLogin: "Войти",
+        btnApply: "Подать заявку",
+        heroBadgeRound2: "ОТКРЫТ НАБОР НА ПОДГОТОВКУ КО 2-МУ ТУРУ",
+        heroBadgeFinal: "ПОДГОТОВКА ФИНАЛИСТОВ ОЛИМПИАДЫ",
+        heroTitle: "Системная подготовка к <span>следующему туру.</span>",
+        heroLead: "IQ.Future — онлайн-платформа для подготовки участников олимпиады. Живые созвоны в Google Meet, материалы на Google Диске и отбор по результатам каждого этапа.",
+        heroCtaPrimary: "Подать заявку на поток →",
+        heroCtaSecondary: "Смотреть направления",
+        roadTitle: "Как устроен путь ученика на курсе",
+        step1Title: "Набор и проверка директором",
+        step1Desc: "Ученик выбирает язык (RU / ҚАЗ), обязательные блоки и до 1 профильного предмета. Заявку одобряет директор курса.",
+        step2Title: "Подготовка ко 2-му туру",
+        step2Desc: "Занятия проходят в Google Meet, конспекты и опциональные ДЗ — по ссылкам на Google Диске.",
+        step3Title: "Отбор в Финал по итогам 2-го тура",
+        step3Desc: "После выхода результатов 2-го тура те, кто не прошёл в финал, исключаются из курса, а финалисты переходят к финальной подготовке.",
+        rulesKicker: "ПРАВИЛА УЧАСТИЯ",
+        rulesTitle: "Прозрачные условия обучения",
+        rulesDesc: "На курсе действуют единые правила для всех потоков на русском и казахском языках.",
+        r1Title: "Зачисление через директора",
+        r1Text: "Доступ к расписанию открывается только после проверки и одобрения заявки директором курса.",
+        r2Title: "Отсев после 2-го тура",
+        r2Text: "Финал проходит после публикации результатов 2-го тура. Ученики, не прошедшие в финал, автоматически завершают обучение на курсе.",
+        r3Title: "Исключение за 3 пропуска",
+        r3Text: "За 3 пропуска созвонов без уважительной причины ученик исключается без возможности создать повторный аккаунт.",
+        subKicker: "НАПРАВЛЕНИЯ ПОДГОТОВКИ",
+        subTitle: "Предметные курсы IQ.Future",
+        subDesc: "Доступны потоки на русском (RU) и казахском (ҚАЗ) языках. Выбирай нужные обязательные блоки и максимум один профильный предмет.",
+        trackMandatory: "Обязательные блоки",
+        ruleMandatory: "Можно выбрать от 0 до 3 блоков",
+        trackProfile: "Профильные предметы",
+        ruleProfile: "Строго не более 1 профиля (0 или 1)",
+        tagMand: "Обязательный",
+        tagProf: "Профильный",
+        pickCourse: "Выбрать в заявке →",
+        sMg: "Математическая грамотность (МС)",
+        sMgDesc: "Практические расчёты, анализ таблиц, графиков и текстовых условий.",
+        sLogic: "Логика",
+        sLogicDesc: "Алгоритмическое и критическое мышление, числовые и словесные закономерности.",
+        sEng: "Английский язык",
+        sEngDesc: "Работа с академическими текстами, грамматикой и словарным запасом.",
+        sMath: "Математика",
+        sMathDesc: "Олимпиадная алгебра, геометрия, делимость и комбинаторика.",
+        sPhys: "Физика",
+        sPhysDesc: "Механика, тепловые явления, электричество и разбор олимпиадных задач.",
+        sChem: "Химия",
+        sChemDesc: "Строение атома, расчётные задачи, классы соединений и реакции.",
+        sBio: "Биология",
+        sBioDesc: "Цитология, ботаника, зоология, анатомия и основы генетики.",
+        sHist: "История Казахстана",
+        sHistDesc: "Хронология, ключевые личности, события и работа с историческими источниками.",
+        sGeo: "География",
+        sGeoDesc: "Физическая и экономическая география, карты, климат и ресурсы.",
+        contKicker: "СВЯЗЬ С КОМАНДОЙ",
+        contTitle: "Контакты IQ.Future",
+        contDesc: "По вопросам набора, расписания потоков и техническим вопросам обращайся по официальным контактам проекта.",
+        ctaTitle: "Готов начать подготовку в IQ.Future?",
+        ctaText: "Подай заявку, выбери язык потока и нужные предметы. После одобрения директором откроется доступ к расписанию Google Meet.",
+        ctaBtn: "Подать заявку →",
+        footerCopy: "© 2026 IQ.Future. Все права защищены."
+      },
+      kz: {
+        navRules: "Іріктеу ережелері",
+        navSubjects: "Бағыттар",
+        navAlumni: "Өткен лек гранттары",
+        navContacts: "Байланыс",
+        btnLogin: "Кіру",
+        btnApply: "Өтінім беру",
+        heroBadgeRound2: "2-ТУРҒА ДАЙЫНДЫҚҚА ҚАБЫЛДАУ АШЫҚ",
+        heroBadgeFinal: "ОЛИМПИАДА ФИНАЛИСТЕРІН ДАЙЫНДАУ",
+        heroTitle: "Келесі кезеңге <span>жүйелі дайындық.</span>",
+        heroLead: "IQ.Future — олимпиада қатысушыларын дайындауға арналған онлайн-платформа. Google Meet созвондары, Google Диск материалдары және әр кезең нәтижесі бойынша іріктеу.",
+        heroCtaPrimary: "Лекке өтінім беру →",
+        heroCtaSecondary: "Бағыттарды көру",
+        roadTitle: "Оқушының курстағы жолы қалай құрылған",
+        step1Title: "Қабылдау және директор тексерісі",
+        step1Desc: "Оқушы оқу тілін (RU / ҚАЗ), міндетті блоктарды және ең көбі 1 бейіндік пәнді таңдайды. Өтінімді курс директоры мақұлдайды.",
+        step2Title: "2-турға дайындық",
+        step2Desc: "Сабақтар Google Meet-те өтеді, конспектілер мен қосымша үй тапсырмалары Google Диск сілтемелері арқылы беріледі.",
+        step3Title: "2-тур нәтижесі бойынша Финалға іріктеу",
+        step3Desc: "2-тур қорытындысы шыққан соң финалға өтпеген оқушылар курстан шығарылады, ал финалистер финалдық дайындыққа көшеді.",
+        rulesKicker: "ҚАТЫСУ ЕРЕЖЕЛЕРІ",
+        rulesTitle: "Оқудың ашық шарттары",
+        rulesDesc: "Курста қазақ және орыс тілді барлық лектер үшін бірыңғай ережелер қолданылады.",
+        r1Title: "Директор арқылы қабылдау",
+        r1Text: "Сабақ кестесіне қолжетімділік тек курс директоры өтінімді тексеріп, мақұлдағаннан кейін ашылады.",
+        r2Title: "2-турдан кейінгі іріктеу",
+        r2Text: "Финал 2-тур нәтижелері жарияланғаннан кейін өтеді. Финалға өтпеген оқушылар курстағы оқуын автоматты түрде аяқтайды.",
+        r3Title: "3 себепсіз қатыспау үшін шығару",
+        r3Text: "Себепсіз 3 созвонды өткізіп алған оқушы қайта аккаунт ашу құқығынсыз курстан шығарылады.",
+        subKicker: "ДАЙЫНДЫҚ БАҒЫТТАРЫ",
+        subTitle: "IQ.Future пәндік курстары",
+        subDesc: "Қазақ (ҚАЗ) және орыс (RU) тілді лектер қолжетімді. Қажетті міндетті блоктарды және ең көбі бір бейіндік пәнді таңда.",
+        trackMandatory: "Міндетті блоктар",
+        ruleMandatory: "0-ден 3 блокқа дейін таңдауға болады",
+        trackProfile: "Бейіндік пәндер",
+        ruleProfile: "Қатаң түрде 1 профильден артық емес (0 немесе 1)",
+        tagMand: "Міндетті",
+        tagProf: "Бейіндік",
+        pickCourse: "Өтінімде таңдау →",
+        sMg: "Математикалық сауаттылық (МС)",
+        sMgDesc: "Практикалық есептеулер, кестелер мен графиктерді талдау.",
+        sLogic: "Логика",
+        sLogicDesc: "Алгоритмдік және сыни ойлау, сандық және сөздік заңдылықтар.",
+        sEng: "Ағылшын тілі",
+        sEngDesc: "Академиялық мәтіндермен, грамматикамен және сөздік қормен жұмыс.",
+        sMath: "Математика",
+        sMathDesc: "Олимпиадалық алгебра, геометрия, бөлінгіштік және комбинаторика.",
+        sPhys: "Физика",
+        sPhysDesc: "Механика, жылу құбылыстары, электр және олимпиадалық есептерді талдау.",
+        sChem: "Химия",
+        sChemDesc: "Атом құрылысы, есептеу есептері, қосылыстар класы және реакциялар.",
+        sBio: "Биология",
+        sBioDesc: "Цитология, ботаника, зоология, анатомия және генетика негіздері.",
+        sHist: "Қазақстан тарихы",
+        sHistDesc: "Хронология, негізгі тұлғалар, оқиғалар және тарихи деректермен жұмыс.",
+        sGeo: "География",
+        sGeoDesc: "Физикалық және экономикалық география, карталар, климат және ресурстар.",
+        contKicker: "КОМАНДАМЕН БАЙЛАНЫС",
+        contTitle: "IQ.Future байланыс деректері",
+        contDesc: "Қабылдау, лек кестесі және техникалық сұрақтар бойынша жобаның ресми байланыс арналарына жаз.",
+        ctaTitle: "IQ.Future-да дайындықты бастауға дайынсың ба?",
+        ctaText: "Өтінім бер, оқу тілі мен қажетті пәндерді таңда. Директор мақұлдаған соң Google Meet кестесі ашылады.",
+        ctaBtn: "Өтінім беру →",
+        footerCopy: "© 2026 IQ.Future. Барлық құқықтар қорғалған."
+      }
+    };
+
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+      });
+
+      const badgeKey = CURRENT_INTAKE_STAGE === "round2" ? "heroBadgeRound2" : "heroBadgeFinal";
+      document.getElementById("heroStageBadge").textContent = i18n[lang][badgeKey];
+
+      const stageInput = document.getElementById("appStageDisplay");
+      if (lang === "ru") {
+        stageInput.value = CURRENT_INTAKE_STAGE === "round2" ? "2-й тур олимпиады" : "Финал олимпиады";
+      } else {
+        stageInput.value = CURRENT_INTAKE_STAGE === "round2" ? "Олимпиаданың 2-туры" : "Олимпиада финалы";
+      }
+
+      document.getElementById("ruBtn").classList.toggle("active", lang === "ru");
+      document.getElementById("kzBtn").classList.toggle("active", lang === "kz");
+      try {localStorage.setItem("iqf_lang", lang);} catch (e) { }
+    }
+
+    function toggleMenu() {
+      document.getElementById("navLinks").classList.toggle("open");
+    }
+
+    function openModal(mode) {
+      document.getElementById("modalBackdrop").classList.add("open");
+      const isApply = mode === "apply";
+      document.getElementById("applyForm").classList.toggle("hidden", !isApply);
+      document.getElementById("loginForm").classList.toggle("hidden", isApply);
+      document.getElementById("modalTitle").textContent = isApply ? "Подача заявки на курс" : "Вход в личный кабинет";
+      document.getElementById("applyAlert").className = "alert-box";
+      document.getElementById("loginAlert").className = "alert-box";
+    }
+
+    function openModalWithCourse(category, code) {
+      openModal("apply");
+      if (category === "mandatory") {
+        const chip = document.querySelector(`#mandatoryChips .select-chip[data-val="${code}"]`);
+        if (chip && !chip.classList.contains("active")) chip.classList.add("active");
+      } else {
+        document.querySelectorAll("#profileChips .select-chip").forEach(c => c.classList.remove("active"));
+        const chip = document.querySelector(`#profileChips .select-chip[data-val="${code}"]`);
+        if (chip) chip.classList.add("active");
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function toggleMandatory(btn) {
+      btn.classList.toggle("active");
+    }
+
+    function toggleProfile(btn) {
+      const wasActive = btn.classList.contains("active");
+      document.querySelectorAll("#profileChips .select-chip").forEach(c => c.classList.remove("active"));
+      if (!wasActive) btn.classList.add("active");
+    }
+
+    function normalizePhone(raw) {
+      let digits = raw.replace(/\D/g, "");
+      if (digits.startsWith("8") && digits.length === 11) digits = "7" + digits.slice(1);
+      return digits;
+    }
+
+    async function submitApplication(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById("applyAlert");
+      const btn = document.getElementById("applySubmitBtn");
+
+      const fullName = document.getElementById("appName").value.trim();
+      const phone = normalizePhone(document.getElementById("appPhone").value);
+      const email = document.getElementById("appEmail").value.trim().toLowerCase();
+      const telegram = document.getElementById("appTelegram").value.trim();
+      const language = document.getElementById("appLang").value;
+      const password = document.getElementById("appPassword").value;
+
+      const mandatorySelected = Array.from(document.querySelectorAll("#mandatoryChips .select-chip.active")).map(b => b.dataset.val);
+      const profileSelected = Array.from(document.querySelectorAll("#profileChips .select-chip.active")).map(b => b.dataset.val);
+      const allCodes = [...mandatorySelected, ...profileSelected];
+
+      if (allCodes.length === 0) {
+        alertBox.className = "alert-box error";
+        alertBox.textContent = "Выбери хотя бы один обязательный блок или один профильный предмет.";
+        return;
+      }
+
+      btn.disabled = true;
+      alertBox.className = "alert-box";
+
+      const {data: authData, error: authErr} = await sb.auth.signUp({email, password});
+      if (authErr || !authData?.user) {
+        btn.disabled = false;
+        alertBox.className = "alert-box error";
+        alertBox.textContent = "Ошибка регистрации: " + (authErr?.message || "не удалось создать аккаунт");
+        return;
+      }
+
+      const {error: profErr} = await sb.from("profiles").insert({
+        id: authData.user.id,
+        full_name: fullName,
+        email,
+        phone,
+        telegram,
+        language,
+        role: "student",
+        stage: CURRENT_INTAKE_STAGE,
+        status: "pending"
+      });
+
+      if (profErr) {
+        await sb.auth.signOut();
+        btn.disabled = false;
+        alertBox.className = "alert-box error";
+        alertBox.textContent = profErr.message;
+        return;
+      }
+
+      const {data: dbCourses} = await sb
+        .from("courses")
+        .select("id, code")
+        .eq("language", language)
+        .in("code", allCodes);
+
+      if (dbCourses && dbCourses.length > 0) {
+        const rows = dbCourses.map(c => ({
+          student_id: authData.user.id,
+          course_id: c.id,
+          status: "pending"
+        }));
+        const {error: enrErr} = await sb.from("enrollments").insert(rows);
+        if (enrErr) {
+          btn.disabled = false;
+          alertBox.className = "alert-box error";
+          alertBox.textContent = "Ошибка записи на курсы: " + enrErr.message;
+          return;
+        }
+      }
+
+      alertBox.className = "alert-box success";
+      alertBox.textContent = "Заявка отправлена! Открываем кабинет...";
+      setTimeout(() => {window.location.href = "app.html";}, 900);
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById("loginAlert");
+      const btn = document.getElementById("loginSubmitBtn");
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      btn.disabled = true;
+      alertBox.className = "alert-box";
+
+      const {error} = await sb.auth.signInWithPassword({email, password});
+      if (error) {
+        btn.disabled = false;
+        alertBox.className = "alert-box error";
+        alertBox.textContent = "Неверный email или пароль.";
+        return;
+      }
+      window.location.href = "app.html";
+    }
+    async function requestPasswordReset() {
+      const alertBox = document.getElementById("loginAlert");
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+
+      if (!email) {
+        alertBox.className = "alert-box error";
+        alertBox.textContent = "Сначала введи свой email в поле выше, затем нажми «Забыли пароль?».";
+        return;
+      }
+
+      const redirectTo = window.location.href.replace(/[^/]*$/, "app.html");
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo});
+
+      if (error) {
+        alertBox.className = "alert-box error";
+        alertBox.textContent = "Ошибка отправки письма: " + error.message;
+        return;
+      }
+
+      alertBox.className = "alert-box success";
+      alertBox.textContent = "Письмо для сброса пароля отправлено на " + email + ". Перейди по ссылке из письма.";
+    }
+    let savedLang = "ru";
+    try {savedLang = localStorage.getItem("iqf_lang") || "ru";} catch (e) { }
+    setLanguage(savedLang);
+  </script>
+</body>
+
+</html>

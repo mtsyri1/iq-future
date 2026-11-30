@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IQ.Future — Учебный кабинет LMS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1160px, 92%);
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--navy);
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--blue);
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .role-badge {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-transform: uppercase;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 0;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .auth-box {
+      max-width: 420px;
+      margin: 80px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+    }
+
+    .auth-box h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .auth-box p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fcfdff;
+    }
+
+    main {
+      padding: 32px 0 64px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 14px;
+      color: var(--navy);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .item-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fcfdff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .links-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tag-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .tag-link.drive {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .tag-link.rec {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .hw-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .status-banner {
+      padding: 18px 22px;
+      border-radius: 16px;
+      margin-bottom: 22px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .status-pending {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .status-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .strike-counter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .alert {
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    .alert-err {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .alert-ok {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    @media (max-width: 850px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container topbar">
+      <a href="index.html" class="logo">IQ<span>.</span>Future</a>
+      <div class="user-bar hidden" id="userBar">
+        <span id="userNameDisplay" style="font-weight:700"></span>
+        <span class="role-badge" id="userRoleDisplay"></span>
+        <button class="btn btn-outline btn-sm" onclick="logout()">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ЭКРАН ВХОДА -->
+    <div class="auth-box" id="loginView">
+      <h2>Вход в LMS</h2>
+      <p>Используй email и пароль, указанные при подаче заявки.</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label>Email</label>
+          <input class="input" type="email" id="loginEmail" required placeholder="student@mail.kz">
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input class="input" type="password" id="loginPass" required placeholder="••••••••">
+        </div>
+        <div style="text-align:right;margin-bottom:12px">
+          <button type="button" onclick="requestResetFromApp()"
+            style="background:none;border:0;color:var(--blue);font-size:12px;font-weight:700">Забыли пароль?</button>
+        </div>
+        <button class="btn" style="width:100%" type="submit">Войти</button>
+        <div id="loginMsg"></div>
+      </form>
+      <div style="margin-top:16px;text-align:center;font-size:12px">
+        <a href="index.html" style="color:var(--blue);font-weight:700">← Вернуться на главную и подать заявку</a>
+      </div>
+    </div>
+
+    <!-- ЭКРАН УСТАНОВКИ НОВОГО ПАРОЛЯ -->
+    <div class="auth-box hidden" id="resetPassView">
+      <h2>Новый пароль</h2>
+      <p>Придумай новый пароль для входа в IQ.Future (минимум 6 символов).</p>
+      <form onsubmit="handlePasswordUpdate(event)">
+        <div class="field">
+          <label>Новый пароль *</label>
+          <input class="input" type="password" id="newPasswordInput" minlength="6" required placeholder="••••••">
+        </div>
+        <button class="btn" style="width:100%" type="submit">Сохранить пароль и войти</button>
+        <div id="resetPassMsg"></div>
+      </form>
+    </div>
+
+    <!-- КАБИНЕТ УЧЕНИКА -->
+    <div id="studentView" class="hidden">
+      <div id="studentStatusBanner"></div>
+
+      <div class="grid-2" id="studentActiveContent">
+        <div>
+          <div class="card">
+            <h3>Расписание созвонов Google Meet и материалы</h3>
+            <div id="studentSessionsList">Загрузка...</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>Посещаемость и дисциплина</h3>
+            <div class="strike-counter">
+              <span>Пропуски без причины:</span>
+              <span id="studentStrikesText">0 / 3</span>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin-top:10px">
+              За 3 пропуска без уважительной причины аккаунт автоматически исключается без права повторной регистрации.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Мои курсы</h3>
+            <div id="studentCoursesList">Загрузка...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- КАБИНЕТ ТЬЮТОРА -->
+    <div id="tutorView" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Создать онлайн-созвон</h3>
+          <form onsubmit="createSession(event)">
+            <div class="field">
+              <label>Предмет и поток</label>
+              <select class="input" id="tutorCourseSelect" required></select>
+            </div>
+            <div class="field">
+              <label>Тема занятия</label>
+              <input class="input" id="sessTitle" required placeholder="Разбор задач 2-го тура">
+            </div>
+            <div class="field">
+              <label>Дата и время начала</label>
+              <input class="input" type="datetime-local" id="sessDate" required>
+            </div>
+            <div class="field">
+              <label>Ссылка на Google Meet *</label>
+              <input class="input" type="url" id="sessMeet" required placeholder="https://meet.google.com/...">
+            </div>
+            <div class="field">
+              <label>Ссылка на материалы (Google Диск)</label>
+              <input class="input" type="url" id="sessMaterials" placeholder="https://drive.google.com/...">
+            </div>
+            <div class="field">
+              <label>Ссылка на запись созвона (Google Диск / YouTube)</label>
+              <input class="input" type="url" id="sessRecording" placeholder="https://drive.google.com/...">
+            </div>
+
+            <div class="field">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="sessHwToggle"
+                  onchange="document.getElementById('hwFields').classList.toggle('hidden', !this.checked)">
+                Добавить домашнее задание (по желанию)
+              </label>
+            </div>
+
+            <div id="hwFields" class="hidden"
+              style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:14px">
+              <div class="field">
+                <label>Описание ДЗ</label>
+                <input class="input" id="sessHwText" placeholder="Решить задачи №1-10 из файла">
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label>Ссылка на файл ДЗ на Google Диске</label>
+                <input class="input" type="url" id="sessHwUrl" placeholder="https://drive.google.com/...">
+              </div>
+            </div>
+
+            <button class="btn" type="submit">Опубликовать занятие</button>
+            <div id="tutorMsg"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Мои занятия и посещаемость</h3>
+          <div id="tutorSessionsList">Загрузка...</div>
+        </div>
+      </div>
+
+      <!-- Блок отметки посещаемости выбранного урока -->
+      <div class="card hidden" id="attendanceCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3 id="attSessionTitle" style="margin:0">Посещаемость</h3>
+          <button class="btn btn-outline btn-sm"
+            onclick="document.getElementById('attendanceCard').classList.add('hidden')">Закрыть</button>
+        </div>
+        <div id="attendanceStudentsList"></div>
+      </div>
+    </div>
+
+    <!-- ПАНЕЛЬ ДИРЕКТОРА -->
+    <div id="directorView" class="hidden">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchDirTab('apps', this)">Новые заявки</button>
+        <button class="tab-btn" onclick="switchDirTab('students', this)">Все ученики и 2-й тур</button>
+        <button class="tab-btn" onclick="switchDirTab('tutors', this)">Назначение тьюторов</button>
+        <button class="tab-btn" onclick="switchDirTab('blocked', this)">Чёрный список (3 пропуска)</button>
+      </div>
+
+      <div class="card" id="dirTab-apps">
+        <h3>Ожидают одобрения директора</h3>
+        <div id="dirAppsList">Загрузка...</div>
+      </div>
+
+      <div class="card hidden" id="dirTab-students">
+        <h3>Управление составом учеников</h3>
+        <div id="dirStudentsList">Загрузка...</div>
+      </div>
+
+      <div class="card hidden" id="dirTab-tutors">
+        <h3>Назначить роль тьютора и привязать к предмету</h3>
+        <form onsubmit="assignTutor(event)" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+          <input class="input" style="max-width:260px" type="email" id="tutorEmailInput" required
+            placeholder="Email зарегистрированного тьютора">
+          <select class="input" style="max-width:300px" id="dirCourseSelect"></select>
+          <button class="btn" type="submit">Назначить тьютором</button>
+        </form>
+        <div id="dirTutorMsg"></div>
+        <div id="dirTutorsList"></div>
+      </div>
+
+      <div class="card hidden" id="dirTab-blocked">
+        <h3>Заблокированные контакты после 3 пропусков</h3>
+        <div id="dirBlockedList">Загрузка...</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://sjrjgqjbueurqwyioooq.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqcmpncWpidWV1cnF3eWlvb29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDIzNzQsImV4cCI6MjExMTYxODM3NH0.d3i_jlwJgSX7Ml_NUSUF9cMaJkkY2LATx5U05hMaicY";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentProfile = null;
+
+    async function init() {
+      const {data: {session}} = await sb.auth.getSession();
+      if (!session) {
+        showOnly("loginView");
+        return;
+      }
+
+      const {data: profile, error} = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", session.user.id)
+        .single();
+
+      if (error || !profile) {
+        showOnly("loginView");
+        return;
+      }
+
+      currentProfile = profile;
+      document.getElementById("userBar").classList.remove("hidden");
+      document.getElementById("userNameDisplay").textContent = profile.full_name;
+      document.getElementById("userRoleDisplay").textContent = profile.role;
+
+      if (profile.role === "student") loadStudentDashboard();
+      if (profile.role === "tutor") loadTutorDashboard();
+      if (profile.role === "director") loadDirectorDashboard();
+    }
+
+    function showOnly(viewId) {
+      ["loginView", "resetPassView", "studentView", "tutorView", "directorView"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+    }
+
+    sb.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        showOnly("resetPassView");
+      }
+    });
+
+    async function requestResetFromApp() {
+      const msg = document.getElementById("loginMsg");
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      if (!email) {
+        msg.innerHTML = `<div class="alert alert-err">Введи email в поле выше, чтобы отправить ссылку для сброса.</div>`;
+        return;
+      }
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: window.location.href});
+      if (error) {
+        msg.innerHTML = `<div class="alert alert-err">${error.message}</div>`;
+        return;
+      }
+      msg.innerHTML = `<div class="alert alert-ok">Ссылка для сброса пароля отправлена на ${email}.</div>`;
+    }
+
+    async function handlePasswordUpdate(e) {
+      e.preventDefault();
+      const msg = document.getElementById("resetPassMsg");
+      const newPassword = document.getElementById("newPasswordInput").value;
+
+      const {error} = await sb.auth.updateUser({password: newPassword});
+      if (error) {
+        msg.innerHTML = `<div class="alert alert-err">Не удалось обновить пароль: ${error.message}</div>`;
+        return;
+      }
+      msg.innerHTML = `<div class="alert alert-ok">Пароль обновлён! Открываем кабинет...</div>`;
+      setTimeout(() => init(), 800);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const msg = document.getElementById("loginMsg");
+      msg.innerHTML = "";
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value;
+
+      const {error} = await sb.auth.signInWithPassword({email, password});
+      if (error) {
+        msg.innerHTML = `<div class="alert alert-err">Ошибка входа: ${error.message}</div>`;
+        return;
+      }
+      init();
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    /* ================= КАБИНЕТ УЧЕНИКА ================= */
+    async function loadStudentDashboard() {
+      showOnly("studentView");
+      const banner = document.getElementById("studentStatusBanner");
+      const content = document.getElementById("studentActiveContent");
+
+      if (currentProfile.status === "pending") {
+        banner.innerHTML = `<div class="status-banner status-pending">Ваша заявка на проверке у директора курса. Доступ к созвонам откроется после одобрения.</div>`;
+        content.classList.add("hidden");
+        return;
+      }
+      if (currentProfile.status === "expelled") {
+        banner.innerHTML = `<div class="status-banner status-danger">Вы исключены с курса за 3 пропуска без уважительной причины.</div>`;
+        content.classList.add("hidden");
+        return;
+      }
+      if (currentProfile.status === "eliminated_round2") {
+        banner.innerHTML = `<div class="status-banner status-danger">Обучение завершено по итогам 2-го тура олимпиады.</div>`;
+        content.classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("studentStrikesText").textContent = `${currentProfile.unexcused_absences} / 3`;
+
+      const {data: enrollments} = await sb
+        .from("enrollments")
+        .select("course_id, status, courses(id, title_ru, title_kz, category)")
+        .eq("student_id", currentProfile.id)
+        .eq("status", "approved");
+
+      const coursesBox = document.getElementById("studentCoursesList");
+      if (!enrollments || enrollments.length === 0) {
+        coursesBox.innerHTML = "<p style='font-size:13px;color:var(--muted)'>Одобренных курсов пока нет.</p>";
+        document.getElementById("studentSessionsList").innerHTML = "";
+        return;
+      }
+
+      coursesBox.innerHTML = enrollments.map(e => `
+    <div class="item-row">
+      <strong>${currentProfile.language === "kz" ? e.courses.title_kz : e.courses.title_ru}</strong>
+      <span class="role-badge">${e.courses.category === "mandatory" ? "Обязательный" : "Профиль"}</span>
+    </div>
+  `).join("");
+
+      const courseIds = enrollments.map(e => e.course_id);
+      const {data: sessions} = await sb
+        .from("sessions")
+        .select("*, courses(title_ru, title_kz)")
+        .in("course_id", courseIds)
+        .order("scheduled_at", {ascending: true});
+
+      const sessBox = document.getElementById("studentSessionsList");
+      if (!sessions || sessions.length === 0) {
+        sessBox.innerHTML = "<p style='font-size:13px;color:var(--muted)'>Запланированных созвонов пока нет.</p>";
+        return;
+      }
+
+      sessBox.innerHTML = sessions.map(s => {
+        const cTitle = currentProfile.language === "kz" ? s.courses.title_kz : s.courses.title_ru;
+        const dt = new Date(s.scheduled_at).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+        return `
+      <div class="item-row" style="display:block">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+          <strong>${cTitle}: ${s.title}</strong>
+          <span style="font-size:12px;color:var(--muted);font-weight:700">${dt}</span>
+        </div>
+        <div class="links-row">
+          <a class="tag-link" href="${s.meet_url}" target="_blank">Войти в Google Meet →</a>
+          ${s.materials_drive_url ? `<a class="tag-link drive" href="${s.materials_drive_url}" target="_blank">Материалы (Диск)</a>` : ""}
+          ${s.recording_drive_url ? `<a class="tag-link rec" href="${s.recording_drive_url}" target="_blank">Запись созвона</a>` : ""}
+        </div>
+        ${s.homework_enabled ? `
+          <div class="hw-box">
+            <strong>Домашнее задание:</strong> ${s.homework_text || "Смотреть по ссылке"}
+            ${s.homework_drive_url ? ` — <a href="${s.homework_drive_url}" target="_blank" style="text-decoration:underline;font-weight:800">Открыть файл ДЗ</a>` : ""}
+          </div>
+        ` : ""}
+      </div>
+    `;
+      }).join("");
+    }
+
+    /* ================= КАБИНЕТ ТЬЮТОРА ================= */
+    async function loadTutorDashboard() {
+      showOnly("tutorView");
+
+      const {data: assigned} = await sb
+        .from("tutor_courses")
+        .select("course_id, courses(id, title_ru, title_kz, language)")
+        .eq("tutor_id", currentProfile.id);
+
+      let courses = (assigned || []).map(a => a.courses);
+      if (courses.length === 0) {
+        const {data: allActive} = await sb.from("courses").select("*").eq("status", "active");
+        courses = allActive || [];
+      }
+
+      document.getElementById("tutorCourseSelect").innerHTML = courses.map(c =>
+        `<option value="${c.id}">${c.title_ru} (${c.language.toUpperCase()})</option>`
+      ).join("");
+
+      loadTutorSessions();
+    }
+
+    async function loadTutorSessions() {
+      const {data: sessions} = await sb
+        .from("sessions")
+        .select("*, courses(title_ru, language)")
+        .eq("tutor_id", currentProfile.id)
+        .order("scheduled_at", {ascending: false});
+
+      const list = document.getElementById("tutorSessionsList");
+      if (!sessions || sessions.length === 0) {
+        list.innerHTML = "<p style='font-size:13px;color:var(--muted)'>Вы ещё не создали ни одного занятия.</p>";
+        return;
+      }
+
+      list.innerHTML = sessions.map(s => `
+    <div class="item-row">
+      <div>
+        <strong>${s.courses.title_ru} (${s.courses.language.toUpperCase()})</strong>
+        <div style="font-size:12px;color:var(--muted)">${s.title} • ${new Date(s.scheduled_at).toLocaleString("ru-RU")}</div>
+      </div>
+      <button class="btn btn-sm" onclick="openAttendance('${s.id}', ${s.course_id}, '${s.title.replace(/'/g, "")}')">Посещаемость</button>
+    </div>
+  `).join("");
+    }
+
+    async function createSession(e) {
+      e.preventDefault();
+      const msg = document.getElementById("tutorMsg");
+      const hwOn = document.getElementById("sessHwToggle").checked;
+
+      const payload = {
+        course_id: Number(document.getElementById("tutorCourseSelect").value),
+        tutor_id: currentProfile.id,
+        title: document.getElementById("sessTitle").value.trim(),
+        scheduled_at: new Date(document.getElementById("sessDate").value).toISOString(),
+        meet_url: document.getElementById("sessMeet").value.trim(),
+        materials_drive_url: document.getElementById("sessMaterials").value.trim() || null,
+        recording_drive_url: document.getElementById("sessRecording").value.trim() || null,
+        homework_enabled: hwOn,
+        homework_text: hwOn ? document.getElementById("sessHwText").value.trim() : null,
+        homework_drive_url: hwOn ? document.getElementById("sessHwUrl").value.trim() : null
+      };
+
+      const {error} = await sb.from("sessions").insert(payload);
+      if (error) {
+        msg.innerHTML = `<div class="alert alert-err">${error.message}</div>`;
+        return;
+      }
+      msg.innerHTML = `<div class="alert alert-ok">Занятие опубликовано!</div>`;
+      e.target.reset();
+      document.getElementById("hwFields").classList.add("hidden");
+      loadTutorSessions();
+    }
+
+    async function openAttendance(sessionId, courseId, title) {
+      const card = document.getElementById("attendanceCard");
+      card.classList.remove("hidden");
+      document.getElementById("attSessionTitle").textContent = `Посещаемость: ${title}`;
+
+      const {data: enrolled} = await sb
+        .from("enrollments")
+        .select("student_id, profiles(id, full_name, status, unexcused_absences)")
+        .eq("course_id", courseId)
+        .eq("status", "approved");
+
+      const {data: existingAtt} = await sb
+        .from("attendance")
+        .select("student_id, status")
+        .eq("session_id", sessionId);
+
+      const attMap = {};
+      (existingAtt || []).forEach(a => attMap[a.student_id] = a.status);
+
+      const students = (enrolled || []).map(e => e.profiles).filter(p => p && p.status === "active");
+      const box = document.getElementById("attendanceStudentsList");
+
+      if (students.length === 0) {
+        box.innerHTML = "<p style='font-size:13px;color:var(--muted)'>На этот предмет пока нет активных учеников.</p>";
+        return;
+      }
+
+      box.innerHTML = students.map(st => {
+        const cur = attMap[st.id] || "";
+        return `
+      <div class="item-row">
+        <div>
+          <strong>${st.full_name}</strong>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px">(Пропусков: ${st.unexcused_absences}/3)</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm ${cur === 'present' ? 'btn-success' : 'btn-outline'}" onclick="setAtt('${sessionId}', '${st.id}', 'present', ${courseId}, '${title}')">Был</button>
+          <button class="btn btn-sm ${cur === 'absent_unexcused' ? 'btn-danger' : 'btn-outline'}" onclick="setAtt('${sessionId}', '${st.id}', 'absent_unexcused', ${courseId}, '${title}')">Пропуск без причины</button>
+          <button class="btn btn-sm ${cur === 'absent_excused' ? '' : 'btn-outline'}" onclick="setAtt('${sessionId}', '${st.id}', 'absent_excused', ${courseId}, '${title}')">Уважительная</button>
+        </div>
+      </div>
+    `;
+      }).join("");
+    }
+
+    async function setAtt(sessionId, studentId, status, courseId, title) {
+      await sb.from("attendance").upsert(
+        {session_id: sessionId, student_id: studentId, status},
+        {onConflict: "session_id,student_id"}
+      );
+      openAttendance(sessionId, courseId, title);
+    }
+
+    /* ================= ПАНЕЛЬ ДИРЕКТОРА ================= */
+    function switchDirTab(tab, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["apps", "students", "tutors", "blocked"].forEach(t => {
+        document.getElementById("dirTab-" + t).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    async function loadDirectorDashboard() {
+      showOnly("directorView");
+      loadDirectorApps();
+      loadDirectorStudents();
+      loadDirectorTutors();
+      loadDirectorBlocked();
+    }
+
+    async function loadDirectorApps() {
+      const {data: pending} = await sb
+        .from("profiles")
+        .select("*, enrollments(id, course_id, courses(title_ru, category))")
+        .eq("role", "student")
+        .eq("status", "pending");
+
+      const box = document.getElementById("dirAppsList");
+      if (!pending || pending.length === 0) {
+        box.innerHTML = "<p style='font-size:13px;color:var(--muted)'>Новых заявок нет.</p>";
+        return;
+      }
+
+      box.innerHTML = pending.map(st => {
+        const coursesStr = (st.enrollments || []).map(e => e.courses.title_ru).join(", ") || "Не выбраны";
+        return `
+      <div class="item-row">
+        <div>
+          <strong>${st.full_name}</strong> (${st.language.toUpperCase()} • ${st.stage})
+          <div style="font-size:12px;color:var(--muted)">Тел: ${st.phone} | Email: ${st.email} | TG: ${st.telegram || "-"}</div>
+          <div style="font-size:12px;margin-top:4px"><strong>Курсы:</strong> ${coursesStr}</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-success btn-sm" onclick="decideStudent('${st.id}', true)">Принять</button>
+          <button class="btn btn-danger btn-sm" onclick="decideStudent('${st.id}', false)">Отклонить</button>
+        </div>
+      </div>
+    `;
+      }).join("");
+    }
+
+    async function decideStudent(studentId, approve) {
+      await sb.from("profiles").update({status: approve ? "active" : "eliminated_round2"}).eq("id", studentId);
+      await sb.from("enrollments").update({status: approve ? "approved" : "rejected"}).eq("student_id", studentId);
+      loadDirectorApps();
+      loadDirectorStudents();
+    }
+
+    async function loadDirectorStudents() {
+      const {data: students} = await sb
+        .from("profiles")
+        .select("*")
+        .eq("role", "student")
+        .neq("status", "pending")
+        .order("created_at", {ascending: false});
+
+      const box = document.getElementById("dirStudentsList");
+      if (!students || students.length === 0) {
+        box.innerHTML = "<p style='font-size:13px;color:var(--muted)'>Принятых учеников пока нет.</p>";
+        return;
+      }
+
+      box.innerHTML = students.map(st => `
+    <div class="item-row">
+      <div>
+        <strong>${st.full_name}</strong> • Статус: <strong>${st.status}</strong> • Этап: <strong>${st.stage}</strong>
+        <div style="font-size:12px;color:var(--muted)">Пропуски без причины: ${st.unexcused_absences}/3 • ${st.phone}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${st.status === "active" && st.stage === "round2" ? `
+          <button class="btn btn-sm" onclick="updateStage('${st.id}', 'final', 'active')">Прошёл в Финал</button>
+          <button class="btn btn-danger btn-sm" onclick="updateStage('${st.id}', 'round2', 'eliminated_round2')">Не прошёл 2-й тур</button>
+        ` : ""}
+      </div>
+    </div>
+  `).join("");
+    }
+
+    async function updateStage(studentId, stage, status) {
+      await sb.from("profiles").update({stage, status}).eq("id", studentId);
+      loadDirectorStudents();
+    }
+
+    async function loadDirectorTutors() {
+      const {data: courses} = await sb.from("courses").select("*").order("id");
+      document.getElementById("dirCourseSelect").innerHTML = (courses || []).map(c =>
+        `<option value="${c.id}">${c.title_ru} (${c.language.toUpperCase()})</option>`
+      ).join("");
+
+      const {data: links} = await sb
+        .from("tutor_courses")
+        .select("tutor_id, course_id, profiles(full_name, email), courses(title_ru, language)");
+
+      document.getElementById("dirTutorsList").innerHTML = (links || []).map(l => `
+    <div class="item-row">
+      <span><strong>${l.profiles.full_name}</strong> (${l.profiles.email}) → ${l.courses.title_ru} (${l.courses.language.toUpperCase()})</span>
+    </div>
+  `).join("");
+    }
+
+    async function assignTutor(e) {
+      e.preventDefault();
+      const msg = document.getElementById("dirTutorMsg");
+      const email = document.getElementById("tutorEmailInput").value.trim().toLowerCase();
+      const courseId = Number(document.getElementById("dirCourseSelect").value);
+
+      const {data: user} = await sb.from("profiles").select("id").ilike("email", email).single();
+      if (!user) {
+        msg.innerHTML = `<div class="alert alert-err">Пользователь с таким email не найден. Сначала он должен зарегистрироваться.</div>`;
+        return;
+      }
+
+      await sb.from("profiles").update({role: "tutor", status: "active"}).eq("id", user.id);
+      await sb.from("tutor_courses").upsert({tutor_id: user.id, course_id: courseId});
+      msg.innerHTML = `<div class="alert alert-ok">Тьютор назначен!</div>`;
+      loadDirectorTutors();
+    }
+
+    async function loadDirectorBlocked() {
+      const {data: blocked} = await sb.from("blocked_contacts").select("*").order("blocked_at", {ascending: false});
+      const box = document.getElementById("dirBlockedList");
+      if (!blocked || blocked.length === 0) {
+        box.innerHTML = "<p style='font-size:13px;color:var(--muted)'>Список пуст.</p>";
+        return;
+      }
+      box.innerHTML = blocked.map(b => `
+    <div class="item-row">
+      <span><strong>${b.phone}</strong> • ${b.email}</span>
+      <span style="font-size:12px;color:var(--danger)">${b.reason}</span>
+    </div>
+  `).join("");
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
