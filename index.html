@@ -1060,12 +1060,13 @@
             <div>
               <div class="subject-top">
                 <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
-                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU</span>
               </div>
-              <h4 data-i18n="sHist">История Казахстана</h4>
-              <p data-i18n="sHistDesc">Хронология, ключевые личности, события и работа с историческими источниками.</p>
+              <h4 data-i18n="sHistRu">История Казахстана (рус.)</h4>
+              <p data-i18n="sHistRuDesc">Подготовка по курсу истории Казахстана на русском языке: хронология, темы и
+                разбор заданий.</p>
             </div>
-            <button class="subject-action" onclick="openModalWithCourse('profile', 'hist')"
+            <button class="subject-action" onclick="openModalWithCourse('profile', 'hist_ru')"
               data-i18n="pickCourse">Выбрать в заявке →</button>
           </div>
 
@@ -1246,8 +1247,8 @@
             <button type="button" class="select-chip" data-val="phys" onclick="toggleProfile(this)">Физика</button>
             <button type="button" class="select-chip" data-val="chem" onclick="toggleProfile(this)">Химия</button>
             <button type="button" class="select-chip" data-val="bio" onclick="toggleProfile(this)">Биология</button>
-            <button type="button" class="select-chip" data-val="hist" onclick="toggleProfile(this)">История
-              Казахстана</button>
+            <button type="button" class="select-chip" data-val="hist_ru" onclick="toggleProfile(this)">История
+              Казахстана (рус.)</button>
             <button type="button" class="select-chip" data-val="geo" onclick="toggleProfile(this)">География</button>
           </div>
         </div>
@@ -1292,10 +1293,10 @@
     const CONTACTS = {
       portalUrl: "https://iqfuturediary.tilda.ws/",
       portalLabel: "iqfuturediary.tilda.ws",
-      telegramUrl: "https://t.me/iqfuture_kz",
-      telegramLabel: "@iqfuture_kz",
-      whatsappUrl: "https://wa.me/77000000000",
-      whatsappLabel: "+7 (700) 000-00-00",
+      telegramUrl: "https://t.me/iqfutureforyou",
+      telegramLabel: "@iqfutureforyou",
+      whatsappUrl: "https://wa.me/77000260811",
+      whatsappLabel: "+7 (700) 026-08-11",
       email: "info@iqfuture.kz"
     };
 
@@ -1375,7 +1376,8 @@
         sChemDesc: "Строение атома, расчётные задачи, классы соединений и реакции.",
         sBio: "Биология",
         sBioDesc: "Цитология, ботаника, зоология, анатомия и основы генетики.",
-        sHist: "История Казахстана",
+        sHistRu: "История Казахстана (рус.)",
+        sHistRuDesc: "Подготовка по курсу истории Казахстана на русском языке: хронология, темы и разбор заданий.",
         sHistDesc: "Хронология, ключевые личности, события и работа с историческими источниками.",
         sGeo: "География",
         sGeoDesc: "Физическая и экономическая география, карты, климат и ресурсы.",

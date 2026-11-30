@@ -781,7 +781,7 @@
 
       const {data: enrolled} = await sb
         .from("enrollments")
-        .select("student_id, profiles(id, full_name, status, unexcused_absences)")
+        .select("student_id, profiles(id, full_name, role, status, unexcused_absences)")
         .eq("course_id", courseId)
         .eq("status", "approved");
 
@@ -793,7 +793,9 @@
       const attMap = {};
       (existingAtt || []).forEach(a => attMap[a.student_id] = a.status);
 
-      const students = (enrolled || []).map(e => e.profiles).filter(p => p && p.status === "active");
+      const students = (enrolled || [])
+        .map(e => e.profiles)
+        .filter(p => p && p.role === "student" && p.status === "active");
       const box = document.getElementById("attendanceStudentsList");
 
       if (students.length === 0) {
