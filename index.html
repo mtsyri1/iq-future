@@ -6,6 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <meta name="description" content="IQ.Future — онлайн-подготовка ко 2-му туру и Финалу олимпиады.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="IQ.Future">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23766eff'/%3E%3Cstop offset='1' stop-color='%23179eea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='white'%3EIQ%3C/text%3E%3C/svg%3E">
   <title>IQ.Future — Подготовка к олимпиаде</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -804,6 +809,340 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* ===== 2026 visual refresh ===== */
+    :root {
+      --navy: #11152f;
+      --blue: #635bff;
+      --blue-hover: #4f46e5;
+      --blue-soft: #eeefff;
+      --indigo: #00a6fb;
+      --bg: #f6f7ff;
+      --surface: #ffffff;
+      --text: #151936;
+      --muted: #68708a;
+      --border: #e5e7f5;
+      --radius-lg: 28px;
+      --radius-md: 18px;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 8% 14%, rgba(99, 91, 255, .09), transparent 23rem),
+        radial-gradient(circle at 92% 42%, rgba(0, 166, 251, .07), transparent 26rem),
+        var(--bg);
+    }
+
+    header {
+      background: rgba(255, 255, 255, .76);
+      border-bottom-color: rgba(229, 231, 245, .8);
+      box-shadow: 0 8px 32px rgba(20, 25, 61, .035);
+    }
+
+    .navbar { height: 78px; }
+
+    .logo { letter-spacing: -1.1px; }
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #766eff 5%, #5147e8 58%, #179eea 140%);
+      box-shadow: 0 10px 20px rgba(89, 81, 242, .28), inset 0 1px 1px rgba(255,255,255,.35);
+    }
+    .nav-links { gap: 28px; }
+    .nav-links a { position: relative; color: #59617a; }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -8px;
+      height: 2px;
+      border-radius: 9px;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--blue), var(--indigo));
+      transition: transform .2s ease;
+    }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .lang-switch { background: #f4f4ff; border-color: #e7e6ff; }
+    .lang-switch button.active { color: var(--blue); box-shadow: 0 3px 10px rgba(81,71,232,.12); }
+    .btn-primary {
+      background: linear-gradient(135deg, #695fff, #5147e8 58%, #3c7eec);
+      border: 1px solid rgba(77, 68, 223, .35);
+      box-shadow: 0 12px 24px rgba(86, 77, 235, .24), inset 0 1px rgba(255,255,255,.22);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #5e55f6, #443bd4 58%, #3275e1); box-shadow: 0 15px 28px rgba(86,77,235,.3); }
+    .btn-outline { border-color: #dedff0; box-shadow: 0 4px 13px rgba(25,32,76,.035); }
+    .btn-outline:hover { border-color: #bcb8ff; background: #fbfbff; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 104px 0 106px;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,.95) 15%, rgba(247,248,255,.84) 60%, rgba(239,246,255,.78)),
+        var(--bg);
+    }
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(1px);
+    }
+    .hero::before {
+      width: 470px; height: 470px;
+      right: -185px; top: -170px;
+      background: radial-gradient(circle, rgba(99,91,255,.22), rgba(99,91,255,0) 68%);
+    }
+    .hero::after {
+      width: 300px; height: 300px;
+      left: 42%; bottom: -215px;
+      background: radial-gradient(circle, rgba(0,166,251,.14), rgba(0,166,251,0) 70%);
+    }
+    .hero-grid { position: relative; z-index: 1; gap: 64px; }
+    .stage-pill {
+      color: #5147e8;
+      background: rgba(238, 239, 255, .82);
+      border-color: #dad9ff;
+      box-shadow: 0 6px 16px rgba(82,72,233,.08);
+    }
+    .pulse-dot { background: #695fff; box-shadow: 0 0 0 5px rgba(105,95,255,.14); }
+    .hero h1 { font-size: clamp(42px, 5.4vw, 65px); line-height: 1.05; letter-spacing: -2.9px; }
+    .hero h1 span { background: linear-gradient(120deg, #5d55f5 10%, #387ee8 95%); -webkit-background-clip: text; }
+    .hero-lead { color: #626a83; font-size: 16.5px; }
+    .hero-cta .btn-primary, .hero-cta .btn-outline { border-radius: 14px; }
+
+    .roadmap-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(207, 210, 246, .9);
+      background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(247,248,255,.87));
+      box-shadow: 0 28px 60px rgba(47, 45, 117, .13), inset 0 1px rgba(255,255,255,.9);
+      backdrop-filter: blur(16px);
+    }
+    .roadmap-card::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0; width: 100px; height: 100px;
+      background: radial-gradient(circle at top right, rgba(99,91,255,.16), transparent 68%);
+    }
+    .roadmap-card h3 { position: relative; z-index: 1; }
+    .step-item { position: relative; background: rgba(255,255,255,.75); border-color: #e7e8f6; transition: transform .2s ease, box-shadow .2s ease; }
+    .step-item:hover { transform: translateX(4px); box-shadow: 0 8px 18px rgba(51,54,114,.08); }
+    .step-num { color: #fff; background: linear-gradient(145deg, #7068ff, #4d44dc); box-shadow: 0 5px 12px rgba(78,68,220,.2); }
+
+    section { position: relative; }
+    .section-kicker { color: #5b53eb; letter-spacing: 1.6px; }
+    .section-head h2 { letter-spacing: -1.7px; }
+    .bento-grid { gap: 22px; }
+    .bento-card, .subject-card, .contact-card {
+      border-color: #e4e6f3;
+      box-shadow: 0 10px 28px rgba(33, 38, 94, .035);
+      transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+    }
+    .bento-card { padding: 30px; }
+    .bento-card:hover, .contact-card:hover { transform: translateY(-5px); border-color: #c9c7ff; box-shadow: 0 19px 37px rgba(62,57,157,.12); }
+    .bento-icon { color: #fff; background: linear-gradient(145deg, #7169ff, #4f46d9); box-shadow: 0 8px 17px rgba(79,70,217,.2); }
+    .subjects-section { background: rgba(255,255,255,.7); }
+    .rule-badge { background: #f0f1ff; color: #5b53e8; }
+    .rule-badge.strict { background: #fff5dd; color: #a76100; }
+    .subject-card { min-height: 202px; background: linear-gradient(145deg, #fff, #fafbff); }
+    .subject-card:hover { border-color: #c2c4ff; box-shadow: 0 19px 35px rgba(69,62,178,.12); }
+    .subject-tag { background: #efefff; color: #5b53e8; }
+    .subject-tag.profile { background: #e7f6ff; color: #087dbf; }
+    .subject-action { color: #5750e9; }
+    .contact-card { background: linear-gradient(145deg, #fff, #fafbff); }
+    .contact-label { color: #5b53e8; }
+    .cta-banner {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.13);
+      background: linear-gradient(125deg, #1c2051, #28236e 48%, #1767ae);
+      box-shadow: 0 24px 50px rgba(28,32,81,.19);
+    }
+    .cta-banner::after { content:""; position:absolute; width:230px; height:230px; right:-65px; top:-120px; border:1px solid rgba(255,255,255,.16); border-radius:50%; box-shadow: 0 0 0 42px rgba(255,255,255,.035), 0 0 0 84px rgba(255,255,255,.025); }
+    .cta-banner > * { position: relative; z-index: 1; }
+
+    .modal-backdrop { background: rgba(18,20,49,.57); backdrop-filter: blur(10px); }
+    .modal { border: 1px solid rgba(255,255,255,.7); background: linear-gradient(150deg, #fff, #fbfbff); box-shadow: 0 30px 75px rgba(13,16,50,.32); }
+    .modal-head { padding-bottom: 15px; border-bottom: 1px solid #ecedf6; }
+    .close-modal { transition: transform .18s ease, background .18s ease; }
+    .close-modal:hover { transform: rotate(90deg); background: #edeeff; }
+    .form-control { border-color: #dde0ef; background: #fafbff; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+    .form-control:focus { border-color: #786fff; box-shadow: 0 0 0 4px rgba(99,91,255,.12); }
+    .select-chip:hover { border-color: #b9b5ff; color: #554ce5; }
+    .select-chip.active { background: linear-gradient(135deg, #685fff, #5046da); border-color: #574ee8; box-shadow: 0 6px 13px rgba(80,70,218,.19); }
+    #loginForm button[type="button"] { color: #5b53e8 !important; }
+    .alert-box { border-radius: 12px; }
+    footer { margin-top: 76px; background: #11152f; border: 0; }
+    footer .logo, .footer-links a { color: #f6f7ff; }
+    .footer-links, .footer-inner p { color: #aeb3d1; }
+
+    @media (max-width: 920px) {
+      .hero { padding: 76px 0 82px; }
+      .hero-grid { gap: 36px; }
+    }
+    @media (max-width: 820px) {
+      .nav-links { top: 78px; background: rgba(255,255,255,.97); }
+      .hero h1 { font-size: clamp(38px, 11vw, 55px); }
+    }
+    @media (max-width: 520px) {
+      .navbar { height: 70px; }
+      .nav-actions { gap: 6px; }
+      .nav-actions .btn-outline { padding: 9px 10px; }
+      .hero { padding: 58px 0 66px; }
+      .hero-cta .btn-primary, .hero-cta .btn-outline { width: 100%; }
+      .bento-card { padding: 24px; }
+      .modal { padding: 22px 18px; }
+      .cta-banner { padding: 32px 24px; }
+    }
+
+    /* Interactive planner, campus and FAQ */
+    .planner-section {
+      background: linear-gradient(145deg, #f4f3ff 0%, #f9fbff 52%, #edf8ff 100%);
+      border-top: 1px solid #e7e8f7;
+      border-bottom: 1px solid #e7e8f7;
+    }
+    .planner-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, .42fr);
+      gap: 28px;
+      padding: 30px;
+      border: 1px solid rgba(202, 201, 247, .85);
+      border-radius: 26px;
+      background: rgba(255,255,255,.78);
+      box-shadow: 0 22px 56px rgba(65,60,153,.10), inset 0 1px rgba(255,255,255,.9);
+      backdrop-filter: blur(14px);
+    }
+    .planner-controls { display: grid; gap: 23px; }
+    .planner-group { display: grid; gap: 10px; }
+    .planner-label { color: var(--navy); font-size: 12px; font-weight: 800; letter-spacing: .25px; }
+    .planner-options { display: flex; flex-wrap: wrap; gap: 9px; }
+    .plan-chip {
+      border: 1px solid #dfe1f1;
+      border-radius: 11px;
+      padding: 9px 13px;
+      color: #3f4665;
+      background: #fbfcff;
+      font-size: 12px;
+      font-weight: 800;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .plan-chip:hover { transform: translateY(-1px); border-color: #b8b4ff; color: #554ce5; }
+    .plan-chip.active { border-color: #6158ee; color: #fff; background: linear-gradient(135deg, #7068ff, #4d43d9); box-shadow: 0 7px 15px rgba(79,68,217,.22); }
+    .planner-result {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      min-height: 220px;
+      padding: 27px;
+      border-radius: 20px;
+      color: #fff;
+      background: linear-gradient(145deg, #26215b, #40369b 60%, #1d74b3);
+      box-shadow: 0 14px 28px rgba(42,37,113,.22);
+    }
+    .planner-result-label { color: #c9c7ff; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .planner-result strong { margin: 8px 0 7px; font-size: clamp(24px, 3.2vw, 32px); line-height: 1.08; letter-spacing: -1.1px; }
+    .planner-result p { min-height: 44px; color: #e5e6ff; font-size: 12px; line-height: 1.55; }
+    .planner-format { margin: 11px 0 18px; color: #fff; font-size: 12px; font-weight: 800; }
+    .planner-format span { color: #9ed7ff; padding: 0 5px; }
+    .planner-result .btn-primary { width: 100%; color: #2d2769; background: #fff; border-color: transparent; box-shadow: none; }
+    .planner-result .btn-primary:hover { background: #eff0ff; }
+
+    .campus-section { overflow: hidden; }
+    .campus-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-rows: 245px 245px;
+      gap: 16px;
+    }
+    .campus-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+      padding: 0;
+      border: 1px solid #e1e4f3;
+      border-radius: 20px;
+      color: #fff;
+      text-align: left;
+      background: #20234e;
+      box-shadow: 0 10px 25px rgba(33,38,94,.08);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .campus-card-main { grid-row: span 2; }
+    .campus-card:hover { transform: translateY(-5px); box-shadow: 0 22px 42px rgba(35,38,99,.18); }
+    .campus-photo, .campus-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .campus-photo { display: block; background: linear-gradient(145deg, #293062, #6560d9 55%, #168fda); }
+    .campus-card:nth-child(2) .campus-photo { background: linear-gradient(145deg, #1c506f, #287bab 50%, #6c6dff); }
+    .campus-card:nth-child(3) .campus-photo { background: linear-gradient(145deg, #45355d, #a465a5 55%, #f2ae75); }
+    .campus-card:nth-child(4) .campus-photo { background: linear-gradient(145deg, #1e5a51, #33917b 50%, #a3ca71); }
+    .campus-photo img { display: block; object-fit: cover; transition: transform .45s ease, opacity .2s ease; }
+    .campus-card:hover .campus-photo img { transform: scale(1.055); }
+    .campus-photo::before { content: "IQHSB"; position: absolute; z-index: 1; left: 20px; top: 18px; color: rgba(255,255,255,.9); font-size: 12px; font-weight: 800; letter-spacing: 1.8px; opacity: 0; transition: opacity .2s ease; }
+    .campus-card.image-fallback .campus-photo::before { opacity: 1; }
+    .campus-caption { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; display: grid; gap: 4px; padding: 55px 20px 19px; background: linear-gradient(transparent, rgba(9,11,34,.84)); }
+    .campus-caption b { font-size: 15px; line-height: 1.25; }
+    .campus-caption small { color: #e5e9ff; font-size: 11px; line-height: 1.45; }
+
+    .faq-section { background: rgba(255,255,255,.68); border-top: 1px solid #e8eaf5; border-bottom: 1px solid #e8eaf5; }
+    .faq-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 64px; align-items: start; }
+    .faq-intro { position: sticky; top: 110px; }
+    .faq-intro h2 { margin: 5px 0 10px; color: var(--navy); font-size: clamp(29px, 4vw, 42px); line-height: 1.08; letter-spacing: -1.5px; }
+    .faq-intro p { max-width: 330px; color: var(--muted); font-size: 14px; }
+    .faq-list { display: grid; gap: 10px; }
+    .faq-item { overflow: hidden; border: 1px solid #e3e5f2; border-radius: 16px; background: #fff; box-shadow: 0 6px 17px rgba(35,39,95,.03); }
+    .faq-question { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 18px; padding: 19px 20px; border: 0; color: var(--navy); background: transparent; text-align: left; font-size: 14px; font-weight: 800; }
+    .faq-question i { display: grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #5b53e8; background: #eeefff; font-size: 20px; font-style: normal; font-weight: 500; transition: transform .25s ease, background .25s ease, color .25s ease; }
+    .faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease; }
+    .faq-answer p { overflow: hidden; padding: 0 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .faq-item.open { border-color: #cbc9ff; box-shadow: 0 10px 25px rgba(83,76,190,.10); }
+    .faq-item.open .faq-answer { grid-template-rows: 1fr; }
+    .faq-item.open .faq-answer p { padding-bottom: 19px; }
+    .faq-item.open .faq-question i { transform: rotate(45deg); color: #fff; background: #5b53e8; }
+
+    .contact-card-copy { display: grid; align-content: start; gap: 5px; }
+    .contact-card-copy .contact-value { display: block; }
+    .copy-contact { width: max-content; margin-top: 6px; padding: 4px 0; border: 0; color: #5b53e8; background: transparent; font-size: 11px; font-weight: 800; }
+    .copy-contact:hover { color: #282172; text-decoration: underline; }
+    .toast { position: fixed; z-index: 500; right: 20px; bottom: 20px; max-width: min(340px, calc(100vw - 40px)); padding: 12px 16px; border: 1px solid rgba(255,255,255,.25); border-radius: 13px; color: #fff; background: #1c2051; box-shadow: 0 15px 35px rgba(20,22,63,.28); font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .lightbox { position: fixed; z-index: 450; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(10,12,33,.86); backdrop-filter: blur(9px); }
+    .lightbox.open { display: flex; }
+    .lightbox-dialog { position: relative; width: min(940px, 100%); padding: 18px 18px 12px; border: 1px solid rgba(255,255,255,.17); border-radius: 22px; background: #151938; box-shadow: 0 25px 70px rgba(0,0,0,.45); }
+    .lightbox-image-wrap { display: grid; min-height: min(65vh, 640px); place-items: center; overflow: hidden; border-radius: 14px; background: linear-gradient(135deg, #2c3269, #176fae); }
+    .lightbox-image-wrap img { display: block; max-width: 100%; max-height: min(65vh, 640px); object-fit: contain; }
+    .lightbox-image-wrap.image-fallback::before { content: "IQHSB"; color: rgba(255,255,255,.9); font-size: 25px; font-weight: 800; letter-spacing: 5px; }
+    .lightbox-dialog p { margin: 12px 44px 2px; color: #eef0ff; text-align: center; font-size: 13px; font-weight: 700; }
+    .lightbox-close, .lightbox-arrow { position: absolute; z-index: 1; display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; color: #fff; background: rgba(18,21,53,.68); font-size: 22px; transition: background .2s ease, transform .2s ease; }
+    .lightbox-close { top: 29px; right: 29px; }
+    .lightbox-arrow { top: 50%; transform: translateY(-50%); }
+    .lightbox-prev { left: 31px; } .lightbox-next { right: 31px; }
+    .lightbox-close:hover, .lightbox-arrow:hover { background: #5b53e8; } .lightbox-arrow:hover { transform: translateY(-50%) scale(1.06); }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .55s ease, transform .55s ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+
+    @media (max-width: 920px) {
+      .planner-card, .faq-layout { grid-template-columns: 1fr; }
+      .faq-layout { gap: 30px; }
+      .faq-intro { position: static; }
+      .campus-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 250px 220px 220px; }
+      .campus-card-main { grid-column: span 2; grid-row: auto; }
+    }
+    @media (max-width: 560px) {
+      .planner-card { padding: 19px; gap: 18px; border-radius: 21px; }
+      .planner-result { min-height: 0; padding: 22px; }
+      .campus-grid { grid-template-columns: 1fr; grid-template-rows: 260px repeat(3, 205px); }
+      .campus-card-main { grid-column: auto; }
+      .lightbox { padding: 10px; }
+      .lightbox-dialog { padding: 10px 10px 8px; border-radius: 16px; }
+      .lightbox-image-wrap { min-height: 55vh; }
+      .lightbox-close { top: 20px; right: 20px; }
+      .lightbox-arrow { top: auto; bottom: 55px; transform: none; } .lightbox-arrow:hover { transform: scale(1.06); }
+      .lightbox-prev { left: 20px; } .lightbox-next { right: 20px; }
+    }
   </style>
 </head>
 
@@ -819,6 +1158,7 @@
       <nav class="nav-links" id="navLinks">
         <a href="#rules" data-i18n="navRules">Правила отбора</a>
         <a href="#subjects" data-i18n="navSubjects">Направления</a>
+        <a href="#campus" data-i18n="navCampus">О школе IQHSB</a>
         <a href="#alumni" id="navAlumniLink" class="hidden" data-i18n="navAlumni">Гранты прошлого потока</a>
         <a href="#contacts" data-i18n="navContacts">Контакты</a>
       </nav>
@@ -1085,6 +1425,101 @@
       </div>
     </section>
 
+    <!-- INTERACTIVE STUDY PLAN -->
+    <section class="planner-section" id="study-plan">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="plannerKicker">ТВОЙ МАРШРУТ</span>
+          <h2 data-i18n="plannerTitle">Собери свой учебный план</h2>
+          <p data-i18n="plannerDesc">Выбери язык, нужные блоки и один профильный предмет — сразу увидишь нагрузку и перенесёшь выбор в заявку.</p>
+        </div>
+        <div class="planner-card reveal">
+          <div class="planner-controls">
+            <div class="planner-group">
+              <span class="planner-label" data-i18n="plannerLang">Язык потока</span>
+              <div class="planner-options" id="plannerLanguage">
+                <button type="button" class="plan-chip active" data-lang="ru" onclick="setPlannerLanguage('ru')">RU</button>
+                <button type="button" class="plan-chip" data-lang="kz" onclick="setPlannerLanguage('kz')">ҚАЗ</button>
+              </div>
+            </div>
+            <div class="planner-group">
+              <span class="planner-label" data-i18n="plannerMandatory">Обязательные блоки</span>
+              <div class="planner-options" id="plannerMandatory">
+                <button type="button" class="plan-chip" data-code="mg" onclick="togglePlannerMandatory(this)">МС</button>
+                <button type="button" class="plan-chip" data-code="logic" onclick="togglePlannerMandatory(this)" data-i18n="plannerLogic">Логика</button>
+                <button type="button" class="plan-chip" data-code="eng" onclick="togglePlannerMandatory(this)" data-i18n="plannerEnglish">Английский</button>
+              </div>
+            </div>
+            <div class="planner-group">
+              <span class="planner-label" data-i18n="plannerProfile">Один профильный предмет</span>
+              <div class="planner-options planner-options-wide" id="plannerProfile">
+                <button type="button" class="plan-chip" data-code="math" onclick="selectPlannerProfile(this)" data-i18n="sMath">Математика</button>
+                <button type="button" class="plan-chip" data-code="phys" onclick="selectPlannerProfile(this)" data-i18n="sPhys">Физика</button>
+                <button type="button" class="plan-chip" data-code="chem" onclick="selectPlannerProfile(this)" data-i18n="sChem">Химия</button>
+                <button type="button" class="plan-chip" data-code="bio" onclick="selectPlannerProfile(this)" data-i18n="sBio">Биология</button>
+                <button type="button" class="plan-chip" data-code="hist" onclick="selectPlannerProfile(this)" data-i18n="sHist">История Казахстана</button>
+                <button type="button" class="plan-chip" data-code="geo" onclick="selectPlannerProfile(this)" data-i18n="sGeo">География</button>
+              </div>
+            </div>
+          </div>
+          <aside class="planner-result" aria-live="polite">
+            <span class="planner-result-label" data-i18n="plannerResultLabel">Твоя нагрузка</span>
+            <strong id="plannerSessions">0 созвонов в неделю</strong>
+            <p id="plannerSummary">Выбери хотя бы один блок, чтобы сформировать план.</p>
+            <span class="planner-format">Google Meet <span>•</span> Google Диск</span>
+            <button type="button" class="btn-primary" onclick="applyPlanToApplication()" data-i18n="plannerApply">Перенести в заявку →</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- IQHSB CAMPUS -->
+    <section class="campus-section" id="campus">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="campusKicker">ЦЕЛЬ ПОДГОТОВКИ</span>
+          <h2 data-i18n="campusTitle">Твоя цель — IQanat High School of Burabay</h2>
+          <p data-i18n="campusDesc">Подготовка к олимпиаде — шаг к сильному сообществу, современному кампусу и обучению на полном гранте.</p>
+        </div>
+        <div class="campus-grid">
+          <button class="campus-card campus-card-main reveal" type="button" onclick="openLightbox(0)" aria-label="Открыть фото кампуса">
+            <span class="campus-photo"><img src="images/iqhsb-campus.jpg" alt="Кампус IQanat High School of Burabay" onerror="handleCampusImageError(this)"></span>
+            <span class="campus-caption"><b data-i18n="campusCard1Title">Кампус в сосновом бору Борового</b><small data-i18n="campusCard1Text">Пространство для учёбы, роста и новых идей.</small></span>
+          </button>
+          <button class="campus-card reveal" type="button" onclick="openLightbox(1)" aria-label="Открыть фото классов">
+            <span class="campus-photo"><img src="images/iqhsb-study.jpg" alt="Классы и STEM-лаборатории IQHSB" onerror="handleCampusImageError(this)"></span>
+            <span class="campus-caption"><b data-i18n="campusCard2Title">STEM и Cambridge IGCSE / A-Level</b><small data-i18n="campusCard2Text">Современные классы и серьёзная академическая среда.</small></span>
+          </button>
+          <button class="campus-card reveal" type="button" onclick="openLightbox(2)" aria-label="Открыть фото Students House">
+            <span class="campus-photo"><img src="images/iqhsb-dorm.jpg" alt="Students House IQHSB" onerror="handleCampusImageError(this)"></span>
+            <span class="campus-caption"><b data-i18n="campusCard3Title">Students House и сильные сверстники</b><small data-i18n="campusCard3Text">Сообщество учеников со всего Казахстана.</small></span>
+          </button>
+          <button class="campus-card reveal" type="button" onclick="openLightbox(3)" aria-label="Открыть фото школьной жизни">
+            <span class="campus-photo"><img src="images/iqhsb-life.jpg" alt="Внеучебная жизнь IQHSB" onerror="handleCampusImageError(this)"></span>
+            <span class="campus-caption"><b data-i18n="campusCard4Title">Учёба, спорт и клубы</b><small data-i18n="campusCard4Text">Яркая внеучебная жизнь и энергия финального этапа.</small></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+      <div class="container faq-layout">
+        <div class="faq-intro">
+          <span class="section-kicker" data-i18n="faqKicker">ОТВЕТЫ НА ВОПРОСЫ</span>
+          <h2 data-i18n="faqTitle">Частые вопросы</h2>
+          <p data-i18n="faqDesc">Всё важное о подготовке, расписании и правилах — в одном месте.</p>
+        </div>
+        <div class="faq-list">
+          <article class="faq-item reveal"><button class="faq-question" type="button" onclick="toggleFaq(this)" aria-expanded="false"><span data-i18n="faq1q">Бесплатно ли обучение на курсе?</span><i>+</i></button><div class="faq-answer"><p data-i18n="faq1a">Да, участие в IQ.Future бесплатно. Главное — пройти отбор и соблюдать правила курса.</p></div></article>
+          <article class="faq-item reveal"><button class="faq-question" type="button" onclick="toggleFaq(this)" aria-expanded="false"><span data-i18n="faq2q">В какое время проходят созвоны?</span><i>+</i></button><div class="faq-answer"><p data-i18n="faq2a">Расписание публикует тьютор заранее. Созвоны планируются так, чтобы их было удобно совмещать со школой.</p></div></article>
+          <article class="faq-item reveal"><button class="faq-question" type="button" onclick="toggleFaq(this)" aria-expanded="false"><span data-i18n="faq3q">Как подтвердить уважительную причину пропуска?</span><i>+</i></button><div class="faq-answer"><p data-i18n="faq3a">Напиши тьютору заранее и приложи подтверждение, если оно необходимо. Тогда пропуск не станет страйком.</p></div></article>
+          <article class="faq-item reveal"><button class="faq-question" type="button" onclick="toggleFaq(this)" aria-expanded="false"><span data-i18n="faq4q">Как быстро директор рассматривает заявку?</span><i>+</i></button><div class="faq-answer"><p data-i18n="faq4a">Заявки проверяются по мере поступления. Статус появится в личном кабинете после решения директора.</p></div></article>
+          <article class="faq-item reveal"><button class="faq-question" type="button" onclick="toggleFaq(this)" aria-expanded="false"><span data-i18n="faq5q">Что будет после результатов 2-го тура?</span><i>+</i></button><div class="faq-answer"><p data-i18n="faq5a">Финалисты продолжают подготовку к финалу, а обучение тех, кто не прошёл дальше, завершается по правилам курса.</p></div></article>
+        </div>
+      </div>
+    </section>
+
     <!-- ALUMNI SECTION (HIDDEN BY DEFAULT; ENABLE VIA SHOW_ALUMNI_RESULTS = true) -->
     <section class="alumni-section hidden" id="alumni">
       <div class="container">
@@ -1124,15 +1559,17 @@
             <div class="contact-value" id="contactPortalText">iqfuturediary.tilda.ws</div>
           </a>
 
-          <a id="contactTgLink" href="#" target="_blank" rel="noopener" class="contact-card">
+          <div class="contact-card contact-card-copy">
             <div class="contact-label">Telegram</div>
-            <div class="contact-value" id="contactTgText">@iqfuture_kz</div>
-          </a>
+            <a id="contactTgLink" href="#" target="_blank" rel="noopener" class="contact-value"><span id="contactTgText">@iqfuture_kz</span></a>
+            <button class="copy-contact" type="button" onclick="copyContact('telegram')" data-i18n="copyContact">Скопировать</button>
+          </div>
 
-          <a id="contactWaLink" href="#" target="_blank" rel="noopener" class="contact-card">
+          <div class="contact-card contact-card-copy">
             <div class="contact-label">WhatsApp</div>
-            <div class="contact-value" id="contactWaText">+7 (700) 000-00-00</div>
-          </a>
+            <a id="contactWaLink" href="#" target="_blank" rel="noopener" class="contact-value"><span id="contactWaText">+7 (700) 000-00-00</span></a>
+            <button class="copy-contact" type="button" onclick="copyContact('whatsapp')" data-i18n="copyContact">Скопировать</button>
+          </div>
 
           <a id="contactTtLink" href="https://www.tiktok.com/@iq.future" target="_blank" rel="noopener"
             class="contact-card">
@@ -1190,94 +1627,105 @@
       <form id="applyForm" onsubmit="submitApplication(event)">
         <div class="form-row">
           <div class="form-group">
-            <label>ФИО ученика *</label>
-            <input class="form-control" id="appName" required placeholder="Асанов Алихан">
+            <label data-modal-i18n="appNameLabel">ФИО ученика *</label>
+            <input class="form-control" id="appName" required placeholder="Асанов Алихан" data-modal-placeholder="appNamePh">
           </div>
           <div class="form-group">
-            <label>Текущий этап набора</label>
+            <label data-modal-i18n="appStageLabel">Текущий этап набора</label>
             <input class="form-control" id="appStageDisplay" value="2-й тур олимпиады" readonly>
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label>Номер телефона (WhatsApp) *</label>
+            <label data-modal-i18n="appPhoneLabel">Номер телефона (WhatsApp) *</label>
             <input class="form-control" id="appPhone" required placeholder="+7 777 123 45 67">
           </div>
           <div class="form-group">
-            <label>Электронная почта *</label>
+            <label data-modal-i18n="appEmailLabel">Электронная почта *</label>
             <input class="form-control" type="email" id="appEmail" required placeholder="student@mail.kz">
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label>Ник в Telegram</label>
+            <label data-modal-i18n="appTelegramLabel">Ник в Telegram</label>
             <input class="form-control" id="appTelegram" placeholder="@username">
           </div>
           <div class="form-group">
-            <label>Язык обучения *</label>
+            <label data-modal-i18n="appLangLabel">Язык обучения *</label>
             <select class="form-control" id="appLang">
-              <option value="kz">Қазақша (ҚАЗ поток)</option>
-              <option value="ru">Русский (RU поток)</option>
+              <option value="kz" data-modal-i18n="appLangKz">Қазақша (ҚАЗ поток)</option>
+              <option value="ru" data-modal-i18n="appLangRu">Русский (RU поток)</option>
             </select>
           </div>
         </div>
 
         <div class="form-group">
-          <label>Пароль для входа в кабинет (минимум 6 символов) *</label>
+          <label data-modal-i18n="appPasswordLabel">Пароль для входа в кабинет (минимум 6 символов) *</label>
           <input class="form-control" type="password" id="appPassword" minlength="6" required placeholder="••••••">
         </div>
 
         <div class="form-group">
-          <label>Обязательные блоки (можно выбрать любые или ни одного)</label>
+          <label data-modal-i18n="mandatoryLabel">Обязательные блоки (можно выбрать любые или ни одного)</label>
           <div class="chip-group" id="mandatoryChips">
-            <button type="button" class="select-chip" data-val="mg" onclick="toggleMandatory(this)">Мат. грамотность
+            <button type="button" class="select-chip" data-val="mg" onclick="toggleMandatory(this)" data-modal-i18n="chipMg">Мат. грамотность
               (МС)</button>
-            <button type="button" class="select-chip" data-val="logic" onclick="toggleMandatory(this)">Логика</button>
-            <button type="button" class="select-chip" data-val="eng" onclick="toggleMandatory(this)">Английский
+            <button type="button" class="select-chip" data-val="logic" onclick="toggleMandatory(this)" data-modal-i18n="chipLogic">Логика</button>
+            <button type="button" class="select-chip" data-val="eng" onclick="toggleMandatory(this)" data-modal-i18n="chipEng">Английский
               язык</button>
           </div>
         </div>
 
         <div class="form-group">
-          <label>Профильный предмет (не более 1 предмета; можно не выбирать)</label>
+          <label data-modal-i18n="profileLabel">Профильный предмет (не более 1 предмета; можно не выбирать)</label>
           <div class="chip-group" id="profileChips">
-            <button type="button" class="select-chip" data-val="math" onclick="toggleProfile(this)">Математика</button>
-            <button type="button" class="select-chip" data-val="phys" onclick="toggleProfile(this)">Физика</button>
-            <button type="button" class="select-chip" data-val="chem" onclick="toggleProfile(this)">Химия</button>
-            <button type="button" class="select-chip" data-val="bio" onclick="toggleProfile(this)">Биология</button>
-            <button type="button" class="select-chip" data-val="hist" onclick="toggleProfile(this)">История
+            <button type="button" class="select-chip" data-val="math" onclick="toggleProfile(this)" data-modal-i18n="chipMath">Математика</button>
+            <button type="button" class="select-chip" data-val="phys" onclick="toggleProfile(this)" data-modal-i18n="chipPhys">Физика</button>
+            <button type="button" class="select-chip" data-val="chem" onclick="toggleProfile(this)" data-modal-i18n="chipChem">Химия</button>
+            <button type="button" class="select-chip" data-val="bio" onclick="toggleProfile(this)" data-modal-i18n="chipBio">Биология</button>
+            <button type="button" class="select-chip" data-val="hist" onclick="toggleProfile(this)" data-modal-i18n="chipHist">История
               Казахстана</button>
-            <button type="button" class="select-chip" data-val="geo" onclick="toggleProfile(this)">География</button>
+            <button type="button" class="select-chip" data-val="geo" onclick="toggleProfile(this)" data-modal-i18n="chipGeo">География</button>
           </div>
         </div>
 
         <button type="submit" id="applySubmitBtn" class="btn-primary"
-          style="width:100%;padding:13px;margin-top:6px">Отправить заявку директору</button>
+          style="width:100%;padding:13px;margin-top:6px" data-modal-i18n="appSubmit">Отправить заявку директору</button>
         <div id="applyAlert" class="alert-box"></div>
       </form>
 
       <!-- LOGIN FORM -->
       <form id="loginForm" class="hidden" onsubmit="submitLogin(event)">
         <div class="form-group">
-          <label>Email</label>
+          <label data-modal-i18n="loginEmailLabel">Email</label>
           <input class="form-control" type="email" id="loginEmail" required placeholder="user@iqfuture.kz">
         </div>
         <div class="form-group">
-          <label>Пароль</label>
+          <label data-modal-i18n="loginPasswordLabel">Пароль</label>
           <input class="form-control" type="password" id="loginPassword" required placeholder="••••••••">
         </div>
         <div style="text-align:right;margin-bottom:12px">
           <button type="button" onclick="requestPasswordReset()"
-            style="background:none;border:0;color:var(--blue);font-size:12px;font-weight:700">Забыли пароль?</button>
+            style="background:none;border:0;color:var(--blue);font-size:12px;font-weight:700" data-modal-i18n="forgotPassword">Забыли пароль?</button>
         </div>
-        <button type="submit" id="loginSubmitBtn" class="btn-primary" style="width:100%;padding:13px">Войти в личный
+        <button type="submit" id="loginSubmitBtn" class="btn-primary" style="width:100%;padding:13px" data-modal-i18n="loginSubmit">Войти в личный
           кабинет</button>
         <div id="loginAlert" class="alert-box"></div>
       </form>
     </div>
   </div>
+
+  <div class="lightbox" id="campusLightbox" onclick="if(event.target===this) closeLightbox()" aria-hidden="true">
+    <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+      <button class="lightbox-close" type="button" onclick="closeLightbox()" aria-label="Закрыть">×</button>
+      <button class="lightbox-arrow lightbox-prev" type="button" onclick="moveLightbox(-1)" aria-label="Предыдущее фото">←</button>
+      <div class="lightbox-image-wrap" id="lightboxImageWrap"><img id="lightboxImage" alt=""></div>
+      <button class="lightbox-arrow lightbox-next" type="button" onclick="moveLightbox(1)" aria-label="Следующее фото">→</button>
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+  <div class="toast" id="siteToast" role="status" aria-live="polite"></div>
 
   <script>
     const SUPABASE_URL = "https://sjrjgqjbueurqwyioooq.supabase.co";
@@ -1456,7 +1904,134 @@
       }
     };
 
+    Object.assign(i18n.ru, {
+      navCampus: "О школе IQHSB",
+      plannerKicker: "ТВОЙ МАРШРУТ",
+      plannerTitle: "Собери свой учебный план",
+      plannerDesc: "Выбери язык, нужные блоки и один профильный предмет — сразу увидишь нагрузку и перенесёшь выбор в заявку.",
+      plannerLang: "Язык потока",
+      plannerMandatory: "Обязательные блоки",
+      plannerLogic: "Логика",
+      plannerEnglish: "Английский",
+      plannerProfile: "Один профильный предмет",
+      plannerResultLabel: "Твоя нагрузка",
+      plannerApply: "Перенести в заявку →",
+      campusKicker: "ЦЕЛЬ ПОДГОТОВКИ",
+      campusTitle: "Твоя цель — IQanat High School of Burabay",
+      campusDesc: "Подготовка к олимпиаде — шаг к сильному сообществу, современному кампусу и обучению на полном гранте.",
+      campusCard1Title: "Кампус в сосновом бору Борового",
+      campusCard1Text: "Пространство для учёбы, роста и новых идей.",
+      campusCard2Title: "STEM и Cambridge IGCSE / A-Level",
+      campusCard2Text: "Современные классы и серьёзная академическая среда.",
+      campusCard3Title: "Students House и сильные сверстники",
+      campusCard3Text: "Сообщество учеников со всего Казахстана.",
+      campusCard4Title: "Учёба, спорт и клубы",
+      campusCard4Text: "Яркая внеучебная жизнь и энергия финального этапа.",
+      faqKicker: "ОТВЕТЫ НА ВОПРОСЫ",
+      faqTitle: "Частые вопросы",
+      faqDesc: "Всё важное о подготовке, расписании и правилах — в одном месте.",
+      faq1q: "Бесплатно ли обучение на курсе?",
+      faq1a: "Да, участие в IQ.Future бесплатно. Главное — пройти отбор и соблюдать правила курса.",
+      faq2q: "В какое время проходят созвоны и удобно ли совмещать их со школой?",
+      faq2a: "Расписание публикует тьютор заранее. Созвоны планируются так, чтобы их было удобно совмещать со школой.",
+      faq3q: "Как подтвердить уважительную причину пропуска, чтобы не получить страйк?",
+      faq3a: "Напиши тьютору заранее и приложи подтверждение, если оно необходимо. Тогда пропуск не станет страйком.",
+      faq4q: "Как быстро директор проверяет и одобряет заявку?",
+      faq4a: "Заявки проверяются по мере поступления. Статус появится в личном кабинете после решения директора.",
+      faq5q: "Что происходит с аккаунтом после публикации результатов 2-го тура?",
+      faq5a: "Финалисты продолжают подготовку к финалу. Ученики, не прошедшие в финал, завершают обучение, а доступ к курсу закрывается по правилам платформы.",
+      copyContact: "Скопировать"
+    });
+
+    Object.assign(i18n.kz, {
+      navCampus: "IQHSB туралы",
+      plannerKicker: "СЕНІҢ БАҒЫТЫҢ",
+      plannerTitle: "Өз оқу жоспарыңды құрастыр",
+      plannerDesc: "Тілді, қажет блоктарды және бір бейіндік пәнді таңда — жүктемені бірден көріп, таңдауды өтінімге өткіз.",
+      plannerLang: "Лек тілі",
+      plannerMandatory: "Міндетті блоктар",
+      plannerLogic: "Логика",
+      plannerEnglish: "Ағылшын тілі",
+      plannerProfile: "Бір бейіндік пән",
+      plannerResultLabel: "Сенің жүктемең",
+      plannerApply: "Өтінімге өткізу →",
+      campusKicker: "ДАЙЫНДЫҚ МАҚСАТЫ",
+      campusTitle: "Сенің мақсатың — IQanat High School of Burabay",
+      campusDesc: "Олимпиадаға дайындық — мықты ортаға, заманауи кампусқа және толық гранттағы оқуға жасалған қадам.",
+      campusCard1Title: "Бурабайдың қарағайлы орманындағы кампус",
+      campusCard1Text: "Оқу, даму және жаңа идеялар кеңістігі.",
+      campusCard2Title: "STEM және Cambridge IGCSE / A-Level",
+      campusCard2Text: "Заманауи сыныптар мен терең академиялық орта.",
+      campusCard3Title: "Students House және мықты орта",
+      campusCard3Text: "Қазақстанның түкпір-түкпірінен жиналған оқушылар қауымдастығы.",
+      campusCard4Title: "Оқу, спорт және клубтар",
+      campusCard4Text: "Мектептен тыс жарқын өмір және финал кезеңінің атмосферасы.",
+      faqKicker: "СҰРАҚТАРҒА ЖАУАП",
+      faqTitle: "Жиі қойылатын сұрақтар",
+      faqDesc: "Дайындық, кесте және ережелер туралы маңызды ақпарат — бір жерде.",
+      faq1q: "Курста оқу тегін бе?",
+      faq1a: "Иә, IQ.Future-ға қатысу тегін. Ең бастысы — іріктеуден өтіп, курс ережелерін сақтау.",
+      faq2q: "Созвондар қай уақытта өтеді және мектеппен үйлесуі ыңғайлы ма?",
+      faq2a: "Кестені тьютор алдын ала жариялайды. Созвондар мектеппен ыңғайлы үйлесетіндей жоспарланады.",
+      faq3q: "Страйк алмас үшін қатыспаудың себебін қалай растаймын?",
+      faq3a: "Тьюторға алдын ала жазып, қажет болса растауды тірке. Сонда қатыспау страйк болып саналмайды.",
+      faq4q: "Директор өтінімді қаншалықты тез тексеріп, мақұлдайды?",
+      faq4a: "Өтінімдер түскен ретімен тексеріледі. Директор шешімінен кейін мәртебе жеке кабинетте көрінеді.",
+      faq5q: "2-тур нәтижелері жарияланғаннан кейін аккаунтқа не болады?",
+      faq5a: "Финалистер финалға дайындықты жалғастырады. Финалға өтпеген оқушылардың оқуы аяқталып, курсқа қолжетімділік платформа ережесіне сай жабылады.",
+      copyContact: "Көшіру"
+    });
+
+    const modalI18n = {
+      ru: {
+        applyTitle: "Подача заявки на курс", loginTitle: "Вход в личный кабинет",
+        appNameLabel: "ФИО ученика *", appNamePh: "Асанов Алихан", appStageLabel: "Текущий этап набора",
+        appPhoneLabel: "Номер телефона (WhatsApp) *", appEmailLabel: "Электронная почта *", appTelegramLabel: "Ник в Telegram",
+        appLangLabel: "Язык обучения *", appLangKz: "Қазақша (ҚАЗ поток)", appLangRu: "Русский (RU поток)",
+        appPasswordLabel: "Пароль для входа в кабинет (минимум 6 символов) *", mandatoryLabel: "Обязательные блоки (можно выбрать любые или ни одного)",
+        profileLabel: "Профильный предмет (не более 1 предмета; можно не выбирать)", chipMg: "Мат. грамотность (МС)", chipLogic: "Логика", chipEng: "Английский язык",
+        chipMath: "Математика", chipPhys: "Физика", chipChem: "Химия", chipBio: "Биология", chipHist: "История Казахстана", chipGeo: "География",
+        appSubmit: "Отправить заявку директору", loginEmailLabel: "Email", loginPasswordLabel: "Пароль", forgotPassword: "Забыли пароль?", loginSubmit: "Войти в личный кабинет",
+        chooseSubject: "Выбери хотя бы один обязательный блок или один профильный предмет.", blocked: "Этот номер телефона или email заблокирован после исключения с курса. Повторная регистрация недоступна.",
+        blockedCheckError: "Не удалось проверить ограничение на повторную регистрацию. Попробуй позже.", applySuccess: "Заявка отправлена! Открываем кабинет...", invalidLogin: "Неверный email или пароль.",
+        resetEmailNeeded: "Сначала введи свой email в поле выше, затем нажми «Забыли пароль?».", resetSent: "Если аккаунт с этим email существует, письмо уже отправлено. Проверь «Входящие» и «Спам» — ссылка действительна ограниченное время.",
+        signupError: "Ошибка регистрации: ", enrollError: "Ошибка записи на курсы: ", resetError: "Ошибка отправки письма: ",
+        plannerEmpty: "Выбери хотя бы один блок, чтобы сформировать план.", plannerZero: "0 созвонов в неделю", plannerCalls: "{min}–{max} созвонов в неделю", plannerPicked: "Выбрано: {items}. Формат: Google Meet + Google Диск.", copied: "Скопировано"
+      },
+      kz: {
+        applyTitle: "Курсқа өтінім беру", loginTitle: "Жеке кабинетке кіру",
+        appNameLabel: "Оқушының аты-жөні *", appNamePh: "Асанов Алихан", appStageLabel: "Қабылдаудың қазіргі кезеңі",
+        appPhoneLabel: "Телефон нөмірі (WhatsApp) *", appEmailLabel: "Электрондық пошта *", appTelegramLabel: "Telegram лақап аты",
+        appLangLabel: "Оқу тілі *", appLangKz: "Қазақша (ҚАЗ легі)", appLangRu: "Орысша (RU легі)",
+        appPasswordLabel: "Жеке кабинетке кіру құпиясөзі (кемінде 6 таңба) *", mandatoryLabel: "Міндетті блоктар (қалағаныңды немесе ешқайсысын таңдамауға болады)",
+        profileLabel: "Бейіндік пән (1 пәннен артық емес; таңдамауға болады)", chipMg: "Мат. сауаттылық (МС)", chipLogic: "Логика", chipEng: "Ағылшын тілі",
+        chipMath: "Математика", chipPhys: "Физика", chipChem: "Химия", chipBio: "Биология", chipHist: "Қазақстан тарихы", chipGeo: "География",
+        appSubmit: "Өтінімді директорға жіберу", loginEmailLabel: "Email", loginPasswordLabel: "Құпиясөз", forgotPassword: "Құпиясөзді ұмыттың ба?", loginSubmit: "Жеке кабинетке кіру",
+        chooseSubject: "Кемінде бір міндетті блокты немесе бір бейіндік пәнді таңда.", blocked: "Бұл телефон нөмірі немесе email курстан шығарылғаннан кейін бұғатталған. Қайта тіркелу қолжетімсіз.",
+        blockedCheckError: "Қайта тіркелуге шектеуді тексеру мүмкін болмады. Кейінірек қайталап көр.", applySuccess: "Өтінім жіберілді! Жеке кабинет ашылуда...", invalidLogin: "Email немесе құпиясөз қате.",
+        resetEmailNeeded: "Алдымен жоғарыдағы өріске email-іңді енгізіп, «Құпиясөзді ұмыттың ба?» батырмасын бас.", resetSent: "Егер бұл email-мен аккаунт болса, хат жіберілді. «Кіріс» және «Спам» бумаларын тексер — сілтеме шектеулі уақытқа жарамды.",
+        signupError: "Тіркелу қатесі: ", enrollError: "Курстарға жазылу қатесі: ", resetError: "Хат жіберу қатесі: ",
+        plannerEmpty: "Жоспар құру үшін кемінде бір блокты таңда.", plannerZero: "Аптасына 0 созвон", plannerCalls: "Аптасына {min}–{max} созвон", plannerPicked: "Таңдалды: {items}. Формат: Google Meet + Google Диск.", copied: "Көшірілді"
+      }
+    };
+
+    let currentLang = "ru";
+    const plannerState = {language: "ru", mandatory: new Set(), profile: null};
+
+    function translateModal(lang) {
+      const dict = modalI18n[lang];
+      document.querySelectorAll("[data-modal-i18n]").forEach(el => {
+        const key = el.dataset.modalI18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-modal-placeholder]").forEach(el => {
+        const key = el.dataset.modalPlaceholder;
+        if (dict[key]) el.placeholder = dict[key];
+      });
+    }
+
     function setLanguage(lang) {
+      currentLang = lang;
       document.documentElement.lang = lang;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.dataset.i18n;
@@ -1475,6 +2050,8 @@
 
       document.getElementById("ruBtn").classList.toggle("active", lang === "ru");
       document.getElementById("kzBtn").classList.toggle("active", lang === "kz");
+      translateModal(lang);
+      renderPlanner();
       try {localStorage.setItem("iqf_lang", lang);} catch (e) { }
     }
 
@@ -1487,7 +2064,8 @@
       const isApply = mode === "apply";
       document.getElementById("applyForm").classList.toggle("hidden", !isApply);
       document.getElementById("loginForm").classList.toggle("hidden", isApply);
-      document.getElementById("modalTitle").textContent = isApply ? "Подача заявки на курс" : "Вход в личный кабинет";
+      document.getElementById("modalTitle").textContent = isApply ? modalI18n[currentLang].applyTitle : modalI18n[currentLang].loginTitle;
+      if (isApply) document.getElementById("appLang").value = currentLang;
       document.getElementById("applyAlert").className = "alert-box";
       document.getElementById("loginAlert").className = "alert-box";
     }
@@ -1518,6 +2096,170 @@
       if (!wasActive) btn.classList.add("active");
     }
 
+    function setPlannerLanguage(lang) {
+      plannerState.language = lang;
+      document.querySelectorAll("#plannerLanguage .plan-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+      renderPlanner();
+    }
+
+    function togglePlannerMandatory(btn) {
+      const {code} = btn.dataset;
+      if (plannerState.mandatory.has(code)) plannerState.mandatory.delete(code);
+      else plannerState.mandatory.add(code);
+      btn.classList.toggle("active", plannerState.mandatory.has(code));
+      renderPlanner();
+    }
+
+    function selectPlannerProfile(btn) {
+      const {code} = btn.dataset;
+      plannerState.profile = plannerState.profile === code ? null : code;
+      document.querySelectorAll("#plannerProfile .plan-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.code === plannerState.profile);
+      });
+      renderPlanner();
+    }
+
+    function getCourseName(code, lang) {
+      const names = {mg: "sMg", logic: "sLogic", eng: "sEng", math: "sMath", phys: "sPhys", chem: "sChem", bio: "sBio", hist: "sHist", geo: "sGeo"};
+      return i18n[lang][names[code]] || code;
+    }
+
+    function renderPlanner() {
+      const output = document.getElementById("plannerSessions");
+      const summary = document.getElementById("plannerSummary");
+      if (!output || !summary) return;
+      const selected = [...plannerState.mandatory, plannerState.profile].filter(Boolean);
+      const dict = modalI18n[currentLang];
+      const callsMin = selected.length * 2;
+      const callsMax = selected.length * 3;
+      output.textContent = selected.length
+        ? dict.plannerCalls.replace("{min}", callsMin).replace("{max}", callsMax)
+        : dict.plannerZero;
+      summary.textContent = selected.length
+        ? dict.plannerPicked.replace("{items}", selected.map(code => getCourseName(code, currentLang)).join(", "))
+        : dict.plannerEmpty;
+    }
+
+    function applyPlanToApplication() {
+      openModal("apply");
+      document.getElementById("appLang").value = plannerState.language;
+      document.querySelectorAll("#mandatoryChips .select-chip").forEach(chip => {
+        chip.classList.toggle("active", plannerState.mandatory.has(chip.dataset.val));
+      });
+      document.querySelectorAll("#profileChips .select-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.val === plannerState.profile);
+      });
+    }
+
+    function toggleFaq(button) {
+      const item = button.closest(".faq-item");
+      const isOpen = item.classList.toggle("open");
+      button.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("siteToast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    async function copyContact(type) {
+      const value = type === "telegram" ? CONTACTS.telegramLabel : CONTACTS.whatsappLabel;
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch (error) {
+        const input = document.createElement("textarea");
+        input.value = value;
+        input.setAttribute("readonly", "");
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+      }
+      showToast(modalI18n[currentLang].copied);
+    }
+
+    const campusImages = [
+      "images/iqhsb-campus.jpg",
+      "images/iqhsb-study.jpg",
+      "images/iqhsb-dorm.jpg",
+      "images/iqhsb-life.jpg"
+    ];
+    let lightboxIndex = 0;
+
+    function handleCampusImageError(image) {
+      image.style.display = "none";
+      image.closest(".campus-card")?.classList.add("image-fallback");
+    }
+
+    function openLightbox(index) {
+      lightboxIndex = index;
+      const box = document.getElementById("campusLightbox");
+      box.classList.add("open");
+      box.setAttribute("aria-hidden", "false");
+      renderLightbox();
+    }
+
+    function renderLightbox() {
+      const img = document.getElementById("lightboxImage");
+      const wrap = document.getElementById("lightboxImageWrap");
+      const caption = document.getElementById("lightboxCaption");
+      const num = lightboxIndex + 1;
+      wrap.classList.remove("image-fallback");
+      img.style.display = "block";
+      img.src = campusImages[lightboxIndex];
+      img.alt = i18n[currentLang][`campusCard${num}Title`];
+      img.onerror = () => {
+        img.style.display = "none";
+        wrap.classList.add("image-fallback");
+      };
+      caption.textContent = `${i18n[currentLang][`campusCard${num}Title`]} — ${i18n[currentLang][`campusCard${num}Text`]}`;
+    }
+
+    function moveLightbox(direction) {
+      lightboxIndex = (lightboxIndex + direction + campusImages.length) % campusImages.length;
+      renderLightbox();
+    }
+
+    function closeLightbox() {
+      const box = document.getElementById("campusLightbox");
+      box.classList.remove("open");
+      box.setAttribute("aria-hidden", "true");
+    }
+
+    function initLandingInteractions() {
+      const revealElements = document.querySelectorAll(".bento-card, .subject-card, .contact-card, .planner-card, .campus-card, .faq-item");
+      if (!("IntersectionObserver" in window)) {
+        revealElements.forEach(el => el.classList.add("is-visible"));
+        return;
+      }
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {threshold: .12});
+      revealElements.forEach(el => {
+        el.classList.add("reveal");
+        observer.observe(el);
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeLightbox();
+        if (!document.getElementById("campusLightbox").classList.contains("open")) return;
+        if (event.key === "ArrowLeft") moveLightbox(-1);
+        if (event.key === "ArrowRight") moveLightbox(1);
+      });
+    }
+
     function normalizePhone(raw) {
       let digits = raw.replace(/\D/g, "");
       if (digits.startsWith("8") && digits.length === 11) digits = "7" + digits.slice(1);
@@ -1542,18 +2284,35 @@
 
       if (allCodes.length === 0) {
         alertBox.className = "alert-box error";
-        alertBox.textContent = "Выбери хотя бы один обязательный блок или один профильный предмет.";
+        alertBox.textContent = modalI18n[currentLang].chooseSubject;
         return;
       }
 
       btn.disabled = true;
       alertBox.className = "alert-box";
 
+      const [phoneCheck, emailCheck] = await Promise.all([
+        sb.from("blocked_contacts").select("phone").eq("phone", phone).limit(1),
+        sb.from("blocked_contacts").select("email").eq("email", email).limit(1)
+      ]);
+      if (phoneCheck.error || emailCheck.error) {
+        btn.disabled = false;
+        alertBox.className = "alert-box error";
+        alertBox.textContent = modalI18n[currentLang].blockedCheckError;
+        return;
+      }
+      if ((phoneCheck.data || []).length || (emailCheck.data || []).length) {
+        btn.disabled = false;
+        alertBox.className = "alert-box error";
+        alertBox.textContent = modalI18n[currentLang].blocked;
+        return;
+      }
+
       const {data: authData, error: authErr} = await sb.auth.signUp({email, password});
       if (authErr || !authData?.user) {
         btn.disabled = false;
         alertBox.className = "alert-box error";
-        alertBox.textContent = "Ошибка регистрации: " + (authErr?.message || "не удалось создать аккаунт");
+        alertBox.textContent = modalI18n[currentLang].signupError + (authErr?.message || "не удалось создать аккаунт");
         return;
       }
 
@@ -1593,13 +2352,13 @@
         if (enrErr) {
           btn.disabled = false;
           alertBox.className = "alert-box error";
-          alertBox.textContent = "Ошибка записи на курсы: " + enrErr.message;
+          alertBox.textContent = modalI18n[currentLang].enrollError + enrErr.message;
           return;
         }
       }
 
       alertBox.className = "alert-box success";
-      alertBox.textContent = "Заявка отправлена! Открываем кабинет...";
+      alertBox.textContent = modalI18n[currentLang].applySuccess;
       setTimeout(() => {window.location.href = "app.html";}, 900);
     }
 
@@ -1617,7 +2376,7 @@
       if (error) {
         btn.disabled = false;
         alertBox.className = "alert-box error";
-        alertBox.textContent = "Неверный email или пароль.";
+        alertBox.textContent = modalI18n[currentLang].invalidLogin;
         return;
       }
       window.location.href = "app.html";
@@ -1628,25 +2387,27 @@
 
       if (!email) {
         alertBox.className = "alert-box error";
-        alertBox.textContent = "Сначала введи свой email в поле выше, затем нажми «Забыли пароль?».";
+        alertBox.textContent = modalI18n[currentLang].resetEmailNeeded;
         return;
       }
 
-      const redirectTo = window.location.href.replace(/[^/]*$/, "app.html");
+      // Всегда открываем форму нового пароля, даже если главная страница лежит в подпапке.
+      const redirectTo = new URL("app.html", window.location.href).href;
       const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo});
 
       if (error) {
         alertBox.className = "alert-box error";
-        alertBox.textContent = "Ошибка отправки письма: " + error.message;
+        alertBox.textContent = modalI18n[currentLang].resetError + error.message;
         return;
       }
 
       alertBox.className = "alert-box success";
-      alertBox.textContent = "Письмо для сброса пароля отправлено на " + email + ". Перейди по ссылке из письма.";
+      alertBox.textContent = modalI18n[currentLang].resetSent;
     }
     let savedLang = "ru";
     try {savedLang = localStorage.getItem("iqf_lang") || "ru";} catch (e) { }
     setLanguage(savedLang);
+    initLandingInteractions();
   </script>
 </body>
 
