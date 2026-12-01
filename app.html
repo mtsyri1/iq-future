@@ -479,12 +479,36 @@
     .stat-card strong { display: block; margin-top: 7px; color: #29245f; font-size: 31px; line-height: 1; letter-spacing: -1px; }
     .stat-card small { display: block; margin-top: 6px; color: #6d7590; font-size: 11px; font-weight: 600; line-height: 1.35; }
     .stat-card strong.stat-value-sm { margin-top: 8px; font-size: 16px; line-height: 1.25; letter-spacing: -.2px; }
-    .student-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; margin-bottom: 16px; border-radius: 20px; background: linear-gradient(120deg, #29245f, #5a50e8 62%, #8f7bff); color: #fff; box-shadow: 0 16px 36px rgba(41,36,95,.22); }
+    .student-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; margin-bottom: 16px; border-radius: 20px; background: linear-gradient(120deg, rgba(41,36,95,.93), rgba(90,80,232,.86) 62%, rgba(143,123,255,.74)), url("images/iqhsb-campus.jpg") center/cover; color: #fff; box-shadow: 0 16px 36px rgba(41,36,95,.22); }
+    .tutor-hero { background: linear-gradient(120deg, rgba(23,34,82,.93), rgba(32,104,178,.86) 58%, rgba(72,186,178,.72)), url("images/iqhsb-study.jpg") center/cover; box-shadow: 0 16px 36px rgba(23,34,82,.22); }
+    .tutor-hero .student-hero-badge { color: #0f4c81; }
     .student-hero h2 { margin: 7px 0 5px; color: #fff; font-size: 22px; line-height: 1.2; letter-spacing: -.4px; }
     .student-hero p { margin: 0; color: rgba(255,255,255,.8); font-size: 13px; }
     .student-hero .hero-eyebrow { display: inline-block; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: 10px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; }
     .student-hero-badge { flex-shrink: 0; padding: 8px 12px; border-radius: 999px; background: #fff; color: #3c34b8; font-size: 11px; font-weight: 900; }
     .student-stats { margin-bottom: 16px; }
+    .tutor-groups-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .tutor-groups-head h3 { margin: 0; }
+    .tutor-search { width: min(280px, 100%); }
+    .tutor-groups { display: grid; gap: 11px; }
+    .tutor-group { overflow: hidden; border: 1px solid #e3e5f3; border-radius: 15px; background: #fbfbff; }
+    .tutor-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 13px 15px; border: 0; background: linear-gradient(120deg, #f2f3ff, #fbfbff); text-align: left; cursor: pointer; }
+    .tutor-group-head:hover { background: #eceeff; }
+    .tutor-group-head strong { display: block; color: #2b2f63; font-size: 14px; }
+    .tutor-group-head small { display: block; margin-top: 3px; color: #6d7590; font-size: 11px; font-weight: 600; }
+    .tutor-group-count { flex-shrink: 0; display: grid; min-width: 34px; height: 34px; padding: 0 9px; place-items: center; border-radius: 999px; color: #fff; background: #4f46d8; font-size: 12px; font-weight: 900; }
+    .tutor-group-body { display: grid; gap: 7px; padding: 11px 13px 13px; }
+    .tutor-group.collapsed .tutor-group-body { display: none; }
+    .tutor-student { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid #e8eaf6; border-radius: 11px; background: #fff; }
+    .tutor-student-avatar { flex-shrink: 0; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; color: #3c34b8; background: #eceeff; font-size: 11px; font-weight: 900; }
+    .tutor-student-name { flex: 1; min-width: 0; }
+    .tutor-student-name b { display: block; overflow: hidden; color: #2b2f63; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+    .tutor-student-name small { color: #7a819c; font-size: 10.5px; font-weight: 600; }
+    .tutor-student-status { flex-shrink: 0; padding: 3px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 900; letter-spacing: .3px; text-transform: uppercase; }
+    .tutor-student-status.ok { color: #127a4b; background: #e5f8ee; }
+    .tutor-student-status.warn { color: #a35a00; background: #fff2dc; }
+    .tutor-student-status.danger { color: #b42318; background: #fee9e7; }
+    .tutor-empty { padding: 16px; border: 1px dashed #d8dcf0; border-radius: 12px; color: #6d7590; font-size: 12px; text-align: center; }
     .director-filters { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(140px, .45fr) minmax(105px, .3fr); gap: 9px; margin-bottom: 16px; }
     .app-modal { position: fixed; z-index: 180; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15,18,49,.58); backdrop-filter: blur(7px); }
     .app-modal.hidden { display: none; }
@@ -494,7 +518,7 @@
     #editHwFields { padding: 13px; margin-bottom: 16px; border: 1px solid #e2e4f2; border-radius: 13px; background: #fafbff; }
     #editHwFields.hidden { display: none; }
     @media (max-width: 850px) { .director-stats { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 600px) { .director-stats { gap: 9px; } .stat-card { min-height: 88px; padding: 13px; border-radius: 14px; } .stat-card strong { font-size: 25px; } .stat-card strong.stat-value-sm { font-size: 14px; } .student-hero { flex-direction: column; align-items: flex-start; padding: 18px; } .student-hero h2 { font-size: 19px; } .director-filters { grid-template-columns: 1fr; } .app-modal-dialog { padding: 19px; border-radius: 18px; } }
+    @media (max-width: 600px) { .director-stats { gap: 9px; } .stat-card { min-height: 88px; padding: 13px; border-radius: 14px; } .stat-card strong { font-size: 25px; } .stat-card strong.stat-value-sm { font-size: 14px; } .student-hero { flex-direction: column; align-items: flex-start; padding: 18px; } .student-hero h2 { font-size: 19px; } .director-filters { grid-template-columns: 1fr; } .app-modal-dialog { padding: 19px; border-radius: 18px; } .tutor-groups-head { align-items: flex-start; } .tutor-search { width: 100%; } }
   </style>
 </head>
 
@@ -615,6 +639,30 @@
 
     <!-- КАБИНЕТ ТЬЮТОРА -->
     <div id="tutorView" class="hidden">
+      <div class="student-hero tutor-hero">
+        <div>
+          <span class="hero-eyebrow" data-app-i18n="tutorOverviewEyebrow">Кабинет тьютора</span>
+          <h2 id="tutorHeroTitle">Мои группы</h2>
+          <p data-app-i18n="tutorHeroLead">Группы, ученики и созвоны — всё в одном экране.</p>
+        </div>
+        <span class="student-hero-badge" id="tutorHeroBadge">—</span>
+      </div>
+
+      <div class="director-stats student-stats">
+        <div class="stat-card"><span data-app-i18n="tutorStatGroups">Группы</span><strong id="tutorStatGroups">—</strong></div>
+        <div class="stat-card"><span data-app-i18n="tutorStatStudents">Ученики</span><strong id="tutorStatStudents">—</strong></div>
+        <div class="stat-card"><span data-app-i18n="tutorStatSessions">Занятия</span><strong id="tutorStatSessions">—</strong></div>
+        <div class="stat-card"><span data-app-i18n="tutorStatNext">Ближайший созвон</span><strong class="stat-value-sm" id="tutorStatNext">—</strong><small id="tutorStatNextMeta"></small></div>
+      </div>
+
+      <div class="card" id="tutorGroupsCard">
+        <div class="tutor-groups-head">
+          <h3 data-app-i18n="tutorGroupsTitle">Мои группы и ученики</h3>
+          <input class="input tutor-search" id="tutorStudentSearch" type="search" oninput="renderTutorGroups()" placeholder="Найти ученика или группу" data-app-placeholder="tutorSearch">
+        </div>
+        <div class="tutor-groups" id="tutorGroupsList"><p class="tutor-empty">Загрузка...</p></div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <h3 data-app-i18n="createSession">Создать онлайн-созвон</h3>
@@ -767,6 +815,8 @@
     let directorStudents = [];
     let directorStatsTimer = null;
     let tutorSessions = [];
+    let tutorGroups = [];
+    let tutorOpenGroups = {};
 
     const APP_I18N = {
       ru: {
@@ -774,6 +824,7 @@
         newPassword: "Новый пароль", newPasswordLead: "Придумай новый пароль для входа в IQ.Future (минимум 6 символов).", newPasswordLabel: "Новый пароль *", savePassword: "Сохранить пароль и войти",
         scheduleTitle: "Расписание созвонов и материалы", upcomingTitle: "Ближайшие созвоны", archiveTitle: "Прошедшие занятия и записи", attendanceTitle: "Посещаемость и дисциплина", strikes: "Пропуски без причины:", strikesHelp: "За 3 пропуска без уважительной причины аккаунт автоматически исключается без права повторной регистрации.", myCourses: "Мои курсы", overviewTitle: "Обзор обучения", heroLead: "Расписание, посещаемость и материалы — всё в одном месте.", heroGreeting: "Привет, {name}!", nextSessionLabel: "Ближайший созвон", nextNone: "Пока нет", recordingsLabel: "Записи занятий",
         createSession: "Создать онлайн-созвон", courseAndFlow: "Предмет и поток", sessionTitle: "Тема занятия", sessionDate: "Дата и время начала", meetLink: "Ссылка на Google Meet *", materialsLink: "Ссылка на материалы (Google Диск)", recordingLink: "Ссылка на запись созвона (Google Диск / YouTube)", addHomework: "Добавить домашнее задание (по желанию)", homeworkText: "Описание ДЗ", homeworkLink: "Ссылка на файл ДЗ на Google Диске", publishSession: "Опубликовать занятие", mySessions: "Мои занятия и посещаемость", editSession: "Редактировать занятие", saveChanges: "Сохранить изменения",
+        tutorOverviewEyebrow: "Кабинет тьютора", tutorHeroLead: "Группы, ученики и созвоны — всё в одном экране.", tutorHeroGreeting: "Здравствуйте, {name}!", tutorStatGroups: "Группы", tutorStatStudents: "Ученики", tutorStatSessions: "Занятия", tutorStatNext: "Ближайший созвон", tutorGroupsTitle: "Мои группы и ученики", tutorSearch: "Найти ученика или группу", tutorBadgeStudents: "учеников", tutorStudentsWord: "учеников", tutorPendingWord: "на проверке", tutorStrikesWord: "пропусков без причины", tutorNoStudents: "В группе пока нет одобренных учеников.", tutorNoGroups: "Пока нет назначенных групп.", tutorEmptySearch: "Ничего не найдено.",
         pendingApps: "Новые заявки", activeRu: "Активные RU", activeKz: "Активные ҚАЗ", expelled: "Исключены", allStudents: "Все ученики и 2-й тур", tutorAssignment: "Назначение тьюторов", blacklist: "Чёрный список (3 пропуска)", studentManagement: "Управление составом учеников", studentSearch: "Поиск по ФИО или телефону", allStatuses: "Все статусы", allLanguages: "Все языки", statusActive: "Активен", statusExpelled: "Исключён", statusRound2: "Не прошёл 2-й тур",
         pendingBanner: "Ваша заявка на проверке у директора курса. Доступ к созвонам откроется после одобрения.", expelledBanner: "Вы исключены с курса за 3 пропуска без уважительной причины.", eliminatedBanner: "Обучение завершено по итогам 2-го тура олимпиады.", noCourses: "Одобренных курсов пока нет.", noUpcoming: "Ближайших созвонов пока нет.", noArchive: "В архиве пока нет занятий.", allCourses: "Все", mandatory: "Обязательный", profile: "Профильный", today: "Сегодня", startsIn: "До начала: ", started: "Уже началось", meet: "Войти в Google Meet →", materials: "Материалы", recording: "Запись созвона", homework: "Домашнее задание:", openHomework: "Открыть файл ДЗ", homeworkDefault: "Смотреть по ссылке",
         noTutorSessions: "Вы ещё не создали ни одного занятия.", attendance: "Посещаемость", present: "Был", unexcused: "Пропуск без причины", excused: "Уважительная", noActiveStudents: "На этот предмет пока нет активных учеников.", sessionSaved: "Занятие опубликовано!", changesSaved: "Изменения сохранены.", deleteSession: "Удалить", edit: "Редактировать", deleteConfirm: "Удалить это занятие? Это действие нельзя отменить.", deleted: "Занятие удалено.",
@@ -791,6 +842,7 @@
         newPassword: "Жаңа құпиясөз", newPasswordLead: "IQ.Future-ға кіруге арналған жаңа құпиясөз ойлап тап (кемінде 6 таңба).", newPasswordLabel: "Жаңа құпиясөз *", savePassword: "Құпиясөзді сақтау және кіру",
         scheduleTitle: "Созвон кестесі және материалдар", upcomingTitle: "Жақын созвондар", archiveTitle: "Өткен сабақтар мен жазбалар", attendanceTitle: "Қатысу және тәртіп", strikes: "Себепсіз қатыспау:", strikesHelp: "Себепсіз 3 рет қатыспаған аккаунт қайта тіркелу құқығынсыз автоматты түрде шығарылады.", myCourses: "Менің курстарым", overviewTitle: "Оқу шолуы", heroLead: "Кесте, қатысу және материалдар — бәрі бір жерде.", heroGreeting: "Сәлем, {name}!", nextSessionLabel: "Жақын созвон", nextNone: "Әзірге жоқ", recordingsLabel: "Сабақ жазбалары",
         createSession: "Онлайн созвон құру", courseAndFlow: "Пән және лек", sessionTitle: "Сабақ тақырыбы", sessionDate: "Басталу күні мен уақыты", meetLink: "Google Meet сілтемесі *", materialsLink: "Материалдарға сілтеме (Google Диск)", recordingLink: "Созвон жазбасына сілтеме (Google Диск / YouTube)", addHomework: "Үй тапсырмасын қосу (қалауыңша)", homeworkText: "Үй тапсырмасының сипаттамасы", homeworkLink: "Google Дисктегі ҮТ файлына сілтеме", publishSession: "Сабақты жариялау", mySessions: "Менің сабақтарым және қатысу", editSession: "Сабақты өңдеу", saveChanges: "Өзгерістерді сақтау",
+        tutorOverviewEyebrow: "Тьютор кабинеті", tutorHeroLead: "Топтар, оқушылар және созвондар — бәрі бір экранда.", tutorHeroGreeting: "Сәлеметсіз бе, {name}!", tutorStatGroups: "Топтар", tutorStatStudents: "Оқушылар", tutorStatSessions: "Сабақтар", tutorStatNext: "Жақын созвон", tutorGroupsTitle: "Менің топтарым мен оқушыларым", tutorSearch: "Оқушыны немесе топты іздеу", tutorBadgeStudents: "оқушы", tutorStudentsWord: "оқушы", tutorPendingWord: "тексеруде", tutorStrikesWord: "себепсіз қатыспау", tutorNoStudents: "Топта әзірге мақұлданған оқушы жоқ.", tutorNoGroups: "Әзірге тағайындалған топ жоқ.", tutorEmptySearch: "Ештеңе табылмады.",
         pendingApps: "Жаңа өтінімдер", activeRu: "Белсенді RU", activeKz: "Белсенді ҚАЗ", expelled: "Шығарылғандар", allStudents: "Барлық оқушылар және 2-тур", tutorAssignment: "Тьюторларды тағайындау", blacklist: "Қара тізім (3 рет қатыспау)", studentManagement: "Оқушылар құрамын басқару", studentSearch: "Аты-жөні немесе телефон бойынша іздеу", allStatuses: "Барлық мәртебе", allLanguages: "Барлық тіл", statusActive: "Белсенді", statusExpelled: "Шығарылған", statusRound2: "2-турдан өтпеді",
         pendingBanner: "Өтінімің курс директорының тексеруінде. Созвондарға қолжетімділік мақұлданғаннан кейін ашылады.", expelledBanner: "Себепсіз 3 рет қатыспағаның үшін курстан шығарылдың.", eliminatedBanner: "Оқу олимпиаданың 2-туры нәтижесі бойынша аяқталды.", noCourses: "Әзірге мақұлданған курс жоқ.", noUpcoming: "Жақын созвондар әзірге жоқ.", noArchive: "Мұрағатта сабақтар әзірге жоқ.", allCourses: "Барлығы", mandatory: "Міндетті", profile: "Бейіндік", today: "Бүгін", startsIn: "Басталуына: ", started: "Басталып кетті", meet: "Google Meet-ке кіру →", materials: "Материалдар", recording: "Созвон жазбасы", homework: "Үй тапсырмасы:", openHomework: "ҮТ файлын ашу", homeworkDefault: "Сілтемеден қара",
         noTutorSessions: "Әлі бірде-бір сабақ құрмадың.", attendance: "Қатысу", present: "Қатысты", unexcused: "Себепсіз қатыспады", excused: "Себепті", noActiveStudents: "Бұл пәнде белсенді оқушылар әзірге жоқ.", sessionSaved: "Сабақ жарияланды!", changesSaved: "Өзгерістер сақталды.", deleteSession: "Жою", edit: "Өңдеу", deleteConfirm: "Бұл сабақты жою керек пе? Бұл әрекетті қайтару мүмкін емес.", deleted: "Сабақ жойылды.",
@@ -1114,16 +1166,138 @@
         .eq("tutor_id", currentProfile.id);
 
       let courses = (assigned || []).map(a => a.courses).filter(Boolean);
+      let fallback = false;
       if (courses.length === 0) {
         const {data: allActive} = await sb.from("courses").select("*").eq("status", "active");
         courses = allActive || [];
+        fallback = true;
       }
 
       document.getElementById("tutorCourseSelect").innerHTML = courses.map(c =>
         `<option value="${c.id}">${escapeHtml(courseTitle(c))} (${String(c.language || "").toUpperCase()})</option>`
       ).join("");
 
+      await loadTutorGroups(courses, fallback);
       loadTutorSessions();
+    }
+
+    async function loadTutorGroups(courses, fallback) {
+      const ids = courses.map(c => c.id);
+      let rows = [];
+      if (ids.length) {
+        const {data} = await sb
+          .from("enrollments")
+          .select("course_id, status, profiles(id, full_name, status, unexcused_absences, phone)")
+          .in("course_id", ids);
+        rows = data || [];
+      }
+
+      tutorGroups = courses.map(course => {
+        const courseRows = rows.filter(row => String(row.course_id) === String(course.id));
+        const seen = new Set();
+        const students = [];
+        courseRows.forEach(row => {
+          if (row.status !== "approved" || !row.profiles || seen.has(row.profiles.id)) return;
+          seen.add(row.profiles.id);
+          students.push(row.profiles);
+        });
+        return {
+          course,
+          students,
+          pending: courseRows.filter(row => row.status === "pending").length
+        };
+      });
+      if (fallback) tutorGroups = tutorGroups.filter(group => group.students.length || group.pending);
+      renderTutorDashboard();
+    }
+
+    function renderTutorDashboard() {
+      if (!currentProfile) return;
+      const title = document.getElementById("tutorHeroTitle");
+      if (title) title.textContent = t("tutorHeroGreeting").replace("{name}", () => currentProfile.full_name || "");
+
+      const totalStudents = tutorGroups.reduce((sum, group) => sum + group.students.length, 0);
+      const badge = document.getElementById("tutorHeroBadge");
+      if (badge) badge.textContent = `${totalStudents} ${t("tutorBadgeStudents")}`;
+
+      document.getElementById("tutorStatGroups").textContent = tutorGroups.length;
+      document.getElementById("tutorStatStudents").textContent = totalStudents;
+      document.getElementById("tutorStatSessions").textContent = tutorSessions.length;
+
+      const next = tutorSessions
+        .filter(s => new Date(s.scheduled_at).getTime() >= Date.now() - 2 * 60 * 60 * 1000)
+        .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at))[0];
+      document.getElementById("tutorStatNext").textContent = next ? formatSessionDate(next.scheduled_at) : t("nextNone");
+      document.getElementById("tutorStatNextMeta").textContent = next ? `${courseTitle(next.courses)} · ${timeUntilSession(next.scheduled_at)}` : "";
+
+      renderTutorGroups();
+    }
+
+    function renderTutorGroups() {
+      const list = document.getElementById("tutorGroupsList");
+      if (!list) return;
+      if (!tutorGroups.length) {
+        list.innerHTML = `<p class="tutor-empty">${t("tutorNoGroups")}</p>`;
+        return;
+      }
+
+      const query = (document.getElementById("tutorStudentSearch")?.value || "").trim().toLowerCase();
+      const matches = value => !query || String(value || "").toLowerCase().includes(query);
+      let html = "";
+      let visibleGroups = 0;
+
+      tutorGroups.forEach(group => {
+        const courseName = courseTitle(group.course);
+        const lang = String(group.course.language || "").toUpperCase();
+        const groupMatches = matches(courseName) || matches(lang);
+        const students = group.students.filter(student => groupMatches || matches(student.full_name));
+        if (query && !groupMatches && students.length === 0) return;
+        visibleGroups++;
+
+        const open = query ? true : tutorOpenGroups[group.course.id] !== false;
+        const meta = [`${students.length} ${t("tutorStudentsWord")}`];
+        if (group.pending) meta.push(`${group.pending} ${t("tutorPendingWord")}`);
+        if (lang) meta.push(lang);
+
+        const studentHtml = students.map(student => {
+          const name = student.full_name || "—";
+          const initials = name.split(/\s+/).filter(Boolean).map(part => part[0]).slice(0, 2).join("").toUpperCase();
+          const strikes = Number(student.unexcused_absences) || 0;
+          const statusClass = student.status === "active" ? "ok" : student.status === "expelled" ? "danger" : "warn";
+          const statusLabel = student.status === "active" ? t("stActive")
+            : student.status === "expelled" ? t("stExpelled")
+            : student.status === "eliminated_round2" ? t("stEliminated") : t("stPending");
+          const sub = strikes ? `${strikes} ${t("tutorStrikesWord")}` : (student.phone ? escapeHtml(student.phone) : t("stActive"));
+          return `
+            <div class="tutor-student">
+              <span class="tutor-student-avatar">${escapeHtml(initials || "?")}</span>
+              <span class="tutor-student-name"><b>${escapeHtml(name)}</b><small>${sub}</small></span>
+              <span class="tutor-student-status ${statusClass}">${statusLabel}</span>
+            </div>`;
+        }).join("") || `<p class="tutor-empty">${t("tutorNoStudents")}</p>`;
+
+        html += `
+          <section class="tutor-group ${open ? "" : "collapsed"}">
+            <button class="tutor-group-head" type="button" data-tutor-group="${group.course.id}" aria-expanded="${open}">
+              <span><strong>${escapeHtml(courseName)}</strong><small>${escapeHtml(meta.join(" · "))}</small></span>
+              <span class="tutor-group-count">${students.length}</span>
+            </button>
+            <div class="tutor-group-body">${studentHtml}</div>
+          </section>`;
+      });
+
+      if (!visibleGroups) {
+        list.innerHTML = `<p class="tutor-empty">${t("tutorEmptySearch")}</p>`;
+        return;
+      }
+      list.innerHTML = html;
+      list.querySelectorAll("[data-tutor-group]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.tutorGroup;
+          tutorOpenGroups[id] = tutorOpenGroups[id] === false;
+          renderTutorGroups();
+        });
+      });
     }
 
     async function loadTutorSessions() {
@@ -1134,6 +1308,7 @@
         .order("scheduled_at", {ascending: false});
 
       tutorSessions = sessions || [];
+      renderTutorDashboard();
       const list = document.getElementById("tutorSessionsList");
       if (tutorSessions.length === 0) {
         list.innerHTML = `<p style="font-size:13px;color:var(--muted)">${t("noTutorSessions")}</p>`;

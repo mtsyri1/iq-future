@@ -1085,6 +1085,22 @@
     .campus-caption { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; display: grid; gap: 4px; padding: 55px 20px 19px; background: linear-gradient(transparent, rgba(9,11,34,.84)); }
     .campus-caption b { font-size: 15px; line-height: 1.25; }
     .campus-caption small { color: #e5e9ff; font-size: 11px; line-height: 1.45; }
+    .campus-strip-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin: 26px 0 14px; }
+    .campus-strip-head h3 { margin: 0; color: var(--navy); font-size: 17px; }
+    .campus-strip-head h3 .campus-photo-count { display: inline-grid; min-width: 26px; height: 26px; margin: 0 0 0 8px; padding: 0 8px; place-items: center; border-radius: 999px; color: #3730a3; background: #eceeff; font-size: 12px; font-weight: 800; vertical-align: middle; }
+    .campus-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .campus-filter { padding: 7px 14px; border: 1px solid #dfe2f2; border-radius: 999px; color: #4c5478; background: #fff; font-size: 12px; font-weight: 700; transition: border-color .2s ease, color .2s ease, background .2s ease; }
+    .campus-filter:hover { border-color: #9a93ff; color: #3730a3; }
+    .campus-filter.active { border-color: #312b8f; color: #fff; background: #312b8f; }
+    .campus-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .campus-thumb { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 14px; background: #20234e; aspect-ratio: 1.42; box-shadow: 0 8px 20px rgba(33,38,94,.1); transition: transform .25s ease, box-shadow .25s ease; }
+    .campus-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+    .campus-thumb:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(35,38,99,.2); }
+    .campus-thumb:hover img { transform: scale(1.08); }
+    .campus-thumb span { position: absolute; right: 0; bottom: 0; left: 0; padding: 26px 10px 9px; color: #fff; font-size: 11px; font-weight: 700; text-align: left; background: linear-gradient(transparent, rgba(10,12,40,.85)); }
+    .campus-thumb::after { content: "⤢"; position: absolute; top: 8px; right: 8px; display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; color: #fff; background: rgba(10,12,40,.55); font-size: 12px; opacity: 0; transition: opacity .2s ease; }
+    .campus-thumb:hover::after { opacity: 1; }
+    .campus-thumb.is-filtered { display: none; }
 
     .faq-section { background: rgba(255,255,255,.68); border-top: 1px solid #e8eaf5; border-bottom: 1px solid #e8eaf5; }
     .faq-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 64px; align-items: start; }
@@ -1121,6 +1137,12 @@
     .lightbox-arrow { top: 50%; transform: translateY(-50%); }
     .lightbox-prev { left: 31px; } .lightbox-next { right: 31px; }
     .lightbox-close:hover, .lightbox-arrow:hover { background: #5b53e8; } .lightbox-arrow:hover { transform: translateY(-50%) scale(1.06); }
+    .lightbox-counter { position: absolute; top: 32px; left: 32px; padding: 5px 11px; border-radius: 999px; color: #cfd4ff; background: rgba(18,21,53,.7); font-size: 11px; font-weight: 800; letter-spacing: .5px; }
+    .lightbox-thumbs { display: flex; gap: 6px; margin: 10px 44px 4px; padding-bottom: 3px; overflow-x: auto; scrollbar-width: thin; }
+    .lightbox-thumb { flex: 0 0 62px; height: 44px; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 8px; background: #20234e; opacity: .55; transition: opacity .2s ease, border-color .2s ease, transform .2s ease; }
+    .lightbox-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .lightbox-thumb:hover { opacity: .9; transform: translateY(-2px); }
+    .lightbox-thumb.active { opacity: 1; border-color: #7d74ff; }
     .reveal { opacity: 0; transform: translateY(16px); transition: opacity .55s ease, transform .55s ease; }
     .reveal.is-visible { opacity: 1; transform: none; }
 
@@ -1130,16 +1152,21 @@
       .faq-intro { position: static; }
       .campus-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 250px 220px 220px; }
       .campus-card-main { grid-column: span 2; grid-row: auto; }
+      .campus-strip { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 560px) {
       .planner-card { padding: 19px; gap: 18px; border-radius: 21px; }
       .planner-result { min-height: 0; padding: 22px; }
       .campus-grid { grid-template-columns: 1fr; grid-template-rows: 260px repeat(3, 205px); }
       .campus-card-main { grid-column: auto; }
+      .campus-strip { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+      .campus-strip-head h3 { font-size: 15px; }
       .lightbox { padding: 10px; }
       .lightbox-dialog { padding: 10px 10px 8px; border-radius: 16px; }
       .lightbox-image-wrap { min-height: 55vh; }
       .lightbox-close { top: 20px; right: 20px; }
+      .lightbox-counter { top: 23px; left: 20px; }
+      .lightbox-thumbs { margin: 9px 16px 3px; }
       .lightbox-arrow { top: auto; bottom: 55px; transform: none; } .lightbox-arrow:hover { transform: scale(1.06); }
       .lightbox-prev { left: 20px; } .lightbox-next { right: 20px; }
     }
@@ -1499,6 +1526,37 @@
             <span class="campus-caption"><b data-i18n="campusCard4Title">Учёба, спорт и клубы</b><small data-i18n="campusCard4Text">Яркая внеучебная жизнь и энергия финального этапа.</small></span>
           </button>
         </div>
+
+        <div class="campus-strip-head">
+          <h3><span data-i18n="campusMoreTitle">Ещё мгновения кампуса</span><span class="campus-photo-count" id="campusPhotoCount"></span></h3>
+          <div class="campus-filters" id="campusFilters">
+            <button class="campus-filter active" type="button" data-campus-filter="all" data-i18n="campusFilterAll">Все фото</button>
+            <button class="campus-filter" type="button" data-campus-filter="study" data-i18n="campusFilterStudy">Учёба</button>
+            <button class="campus-filter" type="button" data-campus-filter="life" data-i18n="campusFilterLife">Жизнь школы</button>
+          </div>
+        </div>
+        <div class="campus-strip" id="campusStrip">
+          <button class="campus-thumb" type="button" data-campus-cat="study" onclick="openLightbox(4)" aria-label="Открыть фото библиотеки">
+            <img src="images/iqhsb-library.jpg" alt="Библиотека IQHSB" loading="lazy" onerror="handleCampusImageError(this)">
+            <span data-i18n="campusThumb5">Библиотека</span>
+          </button>
+          <button class="campus-thumb" type="button" data-campus-cat="study" onclick="openLightbox(5)" aria-label="Открыть фото химической лаборатории">
+            <img src="images/iqhsb-lab.webp" alt="Химическая лаборатория IQHSB" loading="lazy" onerror="handleCampusImageError(this)">
+            <span data-i18n="campusThumb6">Химическая лаборатория</span>
+          </button>
+          <button class="campus-thumb" type="button" data-campus-cat="life" onclick="openLightbox(6)" aria-label="Открыть фото команды IQHSB">
+            <img src="images/iqhsb-team.jpg" alt="Ученики IQHSB в школьной форме" loading="lazy" onerror="handleCampusImageError(this)">
+            <span data-i18n="campusThumb7">Команда IQHSB</span>
+          </button>
+          <button class="campus-thumb" type="button" data-campus-cat="life" onclick="openLightbox(7)" aria-label="Открыть фото выпускного">
+            <img src="images/iqhsb-graduation.jpg" alt="Выпускной IQHSB" loading="lazy" onerror="handleCampusImageError(this)">
+            <span data-i18n="campusThumb8">Выпускной</span>
+          </button>
+          <button class="campus-thumb" type="button" data-campus-cat="life" onclick="openLightbox(8)" aria-label="Открыть фото награждения">
+            <img src="images/iqhsb-award.jpg" alt="Награждение ученика IQHSB" loading="lazy" onerror="handleCampusImageError(this)">
+            <span data-i18n="campusThumb9">Награждение</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1718,11 +1776,13 @@
 
   <div class="lightbox" id="campusLightbox" onclick="if(event.target===this) closeLightbox()" aria-hidden="true">
     <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+      <span class="lightbox-counter" id="lightboxCounter"></span>
       <button class="lightbox-close" type="button" onclick="closeLightbox()" aria-label="Закрыть">×</button>
       <button class="lightbox-arrow lightbox-prev" type="button" onclick="moveLightbox(-1)" aria-label="Предыдущее фото">←</button>
       <div class="lightbox-image-wrap" id="lightboxImageWrap"><img id="lightboxImage" alt=""></div>
       <button class="lightbox-arrow lightbox-next" type="button" onclick="moveLightbox(1)" aria-label="Следующее фото">→</button>
       <p id="lightboxCaption"></p>
+      <div class="lightbox-thumbs" id="lightboxThumbs"></div>
     </div>
   </div>
   <div class="toast" id="siteToast" role="status" aria-live="polite"></div>
@@ -1927,6 +1987,25 @@
       campusCard3Text: "Сообщество учеников со всего Казахстана.",
       campusCard4Title: "Учёба, спорт и клубы",
       campusCard4Text: "Яркая внеучебная жизнь и энергия финального этапа.",
+      campusCard5Title: "Библиотека и тихие зоны для учёбы",
+      campusCard5Text: "Светлые пространства, где удобно готовиться к олимпиаде.",
+      campusCard6Title: "Химическая лаборатория",
+      campusCard6Text: "Практические занятия и исследования в современных лабораториях.",
+      campusCard7Title: "Команда IQHSB",
+      campusCard7Text: "Ученики со всей страны в школьной форме — твои будущие сверстники.",
+      campusCard8Title: "Выпускной кампуса",
+      campusCard8Text: "Традиция, которая ждёт финалистов IQ.Future.",
+      campusCard9Title: "Награждение победителей",
+      campusCard9Text: "Моменты, к которым ведёт подготовка на курсе.",
+      campusMoreTitle: "Ещё мгновения кампуса",
+      campusFilterAll: "Все фото",
+      campusFilterStudy: "Учёба",
+      campusFilterLife: "Жизнь школы",
+      campusThumb5: "Библиотека",
+      campusThumb6: "Химическая лаборатория",
+      campusThumb7: "Команда IQHSB",
+      campusThumb8: "Выпускной",
+      campusThumb9: "Награждение",
       faqKicker: "ОТВЕТЫ НА ВОПРОСЫ",
       faqTitle: "Частые вопросы",
       faqDesc: "Всё важное о подготовке, расписании и правилах — в одном месте.",
@@ -1966,6 +2045,25 @@
       campusCard3Text: "Қазақстанның түкпір-түкпірінен жиналған оқушылар қауымдастығы.",
       campusCard4Title: "Оқу, спорт және клубтар",
       campusCard4Text: "Мектептен тыс жарқын өмір және финал кезеңінің атмосферасы.",
+      campusCard5Title: "Кітапхана және тыныш оқу аймақтары",
+      campusCard5Text: "Олимпиадаға дайындалуға ыңғайлы жарық кеңістіктер.",
+      campusCard6Title: "Химия зертханасы",
+      campusCard6Text: "Заманауи зертханалардағы практикалық сабақтар мен зерттеулер.",
+      campusCard7Title: "IQHSB командасы",
+      campusCard7Text: "Елдің түкпір-түкпірінен келген мектеп формасындағы оқушылар — болашақ құрдастарың.",
+      campusCard8Title: "Кампустың түлектер кеші",
+      campusCard8Text: "IQ.Future финалистерін күтіп тұрған дәстүр.",
+      campusCard9Title: "Жеңімпаздарды марапаттау",
+      campusCard9Text: "Курстағы дайындық апаратын сәттер.",
+      campusMoreTitle: "Кампустың тағы да сәттері",
+      campusFilterAll: "Барлық фото",
+      campusFilterStudy: "Оқу",
+      campusFilterLife: "Мектеп өмірі",
+      campusThumb5: "Кітапхана",
+      campusThumb6: "Химия зертханасы",
+      campusThumb7: "IQHSB командасы",
+      campusThumb8: "Түлектер кеші",
+      campusThumb9: "Марапаттау",
       faqKicker: "СҰРАҚТАРҒА ЖАУАП",
       faqTitle: "Жиі қойылатын сұрақтар",
       faqDesc: "Дайындық, кесте және ережелер туралы маңызды ақпарат — бір жерде.",
@@ -2186,11 +2284,16 @@
       showToast(modalI18n[currentLang].copied);
     }
 
-    const campusImages = [
-      "images/iqhsb-campus.jpg",
-      "images/iqhsb-study.jpg",
-      "images/iqhsb-dorm.jpg",
-      "images/iqhsb-life.jpg"
+    const campusPhotos = [
+      {src: "images/iqhsb-campus.jpg", key: 1, cat: "campus"},
+      {src: "images/iqhsb-study.jpg", key: 2, cat: "study"},
+      {src: "images/iqhsb-dorm.jpg", key: 3, cat: "life"},
+      {src: "images/iqhsb-life.jpg", key: 4, cat: "life"},
+      {src: "images/iqhsb-library.jpg", key: 5, cat: "study"},
+      {src: "images/iqhsb-lab.webp", key: 6, cat: "study"},
+      {src: "images/iqhsb-team.jpg", key: 7, cat: "life"},
+      {src: "images/iqhsb-graduation.jpg", key: 8, cat: "life"},
+      {src: "images/iqhsb-award.jpg", key: 9, cat: "life"}
     ];
     let lightboxIndex = 0;
 
@@ -2208,23 +2311,52 @@
     }
 
     function renderLightbox() {
+      const photo = campusPhotos[lightboxIndex];
       const img = document.getElementById("lightboxImage");
       const wrap = document.getElementById("lightboxImageWrap");
       const caption = document.getElementById("lightboxCaption");
-      const num = lightboxIndex + 1;
+      const title = i18n[currentLang][`campusCard${photo.key}Title`] || "";
+      const text = i18n[currentLang][`campusCard${photo.key}Text`] || "";
       wrap.classList.remove("image-fallback");
       img.style.display = "block";
-      img.src = campusImages[lightboxIndex];
-      img.alt = i18n[currentLang][`campusCard${num}Title`];
+      img.src = photo.src;
+      img.alt = title;
       img.onerror = () => {
         img.style.display = "none";
         wrap.classList.add("image-fallback");
       };
-      caption.textContent = `${i18n[currentLang][`campusCard${num}Title`]} — ${i18n[currentLang][`campusCard${num}Text`]}`;
+      caption.textContent = `${title} — ${text}`;
+      const counter = document.getElementById("lightboxCounter");
+      if (counter) counter.textContent = `${lightboxIndex + 1} / ${campusPhotos.length}`;
+      document.querySelectorAll("[data-lightbox-thumb]").forEach(btn => {
+        const active = Number(btn.dataset.lightboxThumb) === lightboxIndex;
+        btn.classList.toggle("active", active);
+        if (active) btn.scrollIntoView({block: "nearest", inline: "center"});
+      });
+    }
+
+    function buildLightboxThumbs() {
+      const box = document.getElementById("lightboxThumbs");
+      if (!box) return;
+      box.innerHTML = campusPhotos.map((photo, index) =>
+        `<button type="button" class="lightbox-thumb" data-lightbox-thumb="${index}" aria-label="${index + 1}"><img src="${photo.src}" alt="" loading="lazy"></button>`
+      ).join("");
+      box.querySelectorAll("[data-lightbox-thumb]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          lightboxIndex = Number(btn.dataset.lightboxThumb);
+          renderLightbox();
+        });
+      });
+    }
+
+    function filterCampusStrip(category) {
+      document.querySelectorAll("[data-campus-cat]").forEach(card => {
+        card.classList.toggle("is-filtered", category !== "all" && card.dataset.campusCat !== category);
+      });
     }
 
     function moveLightbox(direction) {
-      lightboxIndex = (lightboxIndex + direction + campusImages.length) % campusImages.length;
+      lightboxIndex = (lightboxIndex + direction + campusPhotos.length) % campusPhotos.length;
       renderLightbox();
     }
 
@@ -2235,6 +2367,16 @@
     }
 
     function initLandingInteractions() {
+      const photoCount = document.getElementById("campusPhotoCount");
+      if (photoCount) photoCount.textContent = campusPhotos.length;
+      document.querySelectorAll("[data-campus-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-campus-filter]").forEach(item => item.classList.toggle("active", item === btn));
+          filterCampusStrip(btn.dataset.campusFilter);
+        });
+      });
+      buildLightboxThumbs();
+
       const revealElements = document.querySelectorAll(".bento-card, .subject-card, .contact-card, .planner-card, .campus-card, .faq-item");
       if (!("IntersectionObserver" in window)) {
         revealElements.forEach(el => el.classList.add("is-visible"));
