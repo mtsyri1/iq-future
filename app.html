@@ -527,9 +527,23 @@
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let currentProfile = null;
+    let isRecoveryMode =
+      window.location.hash.includes("type=recovery") ||
+      new URLSearchParams(window.location.search).has("code");
 
     async function init() {
+      if (isRecoveryMode) {
+        showOnly("resetPassView");
+        return;
+      }
+
       const {data: {session}} = await sb.auth.getSession();
+
+      if (isRecoveryMode) {
+        showOnly("resetPassView");
+        return;
+      }
+
       if (!session) {
         showOnly("loginView");
         return;
@@ -540,6 +554,11 @@
         .select("*")
         .eq("id", session.user.id)
         .single();
+
+      if (isRecoveryMode) {
+        showOnly("resetPassView");
+        return;
+      }
 
       if (error || !profile) {
         showOnly("loginView");
@@ -564,10 +583,17 @@
 
     sb.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
+        isRecoveryMode = true;
         showOnly("resetPassView");
       }
     });
 
+    sb.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        isRecoveryMode = true;
+        showOnly("resetPassView");
+      }
+    });
     async function requestResetFromApp() {
       const msg = document.getElementById("loginMsg");
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
@@ -575,7 +601,8 @@
         msg.innerHTML = `<div class="alert alert-err">Введи email в поле выше, чтобы отправить ссылку для сброса.</div>`;
         return;
       }
-      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: window.location.href});
+      const redirectTo = window.location.origin + window.location.pathname;
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo});
       if (error) {
         msg.innerHTML = `<div class="alert alert-err">${error.message}</div>`;
         return;
@@ -593,6 +620,8 @@
         msg.innerHTML = `<div class="alert alert-err">Не удалось обновить пароль: ${error.message}</div>`;
         return;
       }
+      isRecoveryMode = false;
+      history.replaceState(null, "", window.location.pathname);
       msg.innerHTML = `<div class="alert alert-ok">Пароль обновлён! Открываем кабинет...</div>`;
       setTimeout(() => init(), 800);
     }

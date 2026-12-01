@@ -1060,13 +1060,12 @@
             <div>
               <div class="subject-top">
                 <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
-                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU</span>
+                <span style="font-size:11px;font-weight:700;color:var(--muted)">RU / ҚАЗ</span>
               </div>
-              <h4 data-i18n="sHistRu">История Казахстана (рус.)</h4>
-              <p data-i18n="sHistRuDesc">Подготовка по курсу истории Казахстана на русском языке: хронология, темы и
-                разбор заданий.</p>
+              <h4 data-i18n="sHist">История Казахстана</h4>
+              <p data-i18n="sHistDesc">Хронология, ключевые личности, события и работа с историческими источниками.</p>
             </div>
-            <button class="subject-action" onclick="openModalWithCourse('profile', 'hist_ru')"
+            <button class="subject-action" onclick="openModalWithCourse('profile', 'hist')"
               data-i18n="pickCourse">Выбрать в заявке →</button>
           </div>
 
@@ -1135,9 +1134,10 @@
             <div class="contact-value" id="contactWaText">+7 (700) 000-00-00</div>
           </a>
 
-          <a id="contactMailLink" href="mailto:info@iqfuture.kz" class="contact-card">
-            <div class="contact-label">Email</div>
-            <div class="contact-value" id="contactMailText">info@iqfuture.kz</div>
+          <a id="contactTtLink" href="https://www.tiktok.com/@iq.future" target="_blank" rel="noopener"
+            class="contact-card">
+            <div class="contact-label">TikTok</div>
+            <div class="contact-value" id="contactTtText">@iq.future</div>
           </a>
         </div>
       </div>
@@ -1171,7 +1171,7 @@
           rel="noopener">iqfuturediary.tilda.ws</a>
         <a id="footerTg" href="#" target="_blank" rel="noopener">Telegram</a>
         <a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-        <a id="footerMail" href="mailto:info@iqfuture.kz">Email</a>
+        <a id="footerTt" href="https://www.tiktok.com/@iq.future" target="_blank" rel="noopener">TikTok</a>
       </div>
 
       <p data-i18n="footerCopy">© 2026 IQ.Future. Все права защищены.</p>
@@ -1247,8 +1247,8 @@
             <button type="button" class="select-chip" data-val="phys" onclick="toggleProfile(this)">Физика</button>
             <button type="button" class="select-chip" data-val="chem" onclick="toggleProfile(this)">Химия</button>
             <button type="button" class="select-chip" data-val="bio" onclick="toggleProfile(this)">Биология</button>
-            <button type="button" class="select-chip" data-val="hist_ru" onclick="toggleProfile(this)">История
-              Казахстана (рус.)</button>
+            <button type="button" class="select-chip" data-val="hist" onclick="toggleProfile(this)">История
+              Казахстана</button>
             <button type="button" class="select-chip" data-val="geo" onclick="toggleProfile(this)">География</button>
           </div>
         </div>
@@ -1297,7 +1297,8 @@
       telegramLabel: "@iqfutureforyou",
       whatsappUrl: "https://wa.me/77000260811",
       whatsappLabel: "+7 (700) 026-08-11",
-      email: "info@iqfuture.kz"
+      tiktokUrl: "https://www.tiktok.com/@iq.future",
+      tiktokLabel: "@iq.future"
     };
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -1308,14 +1309,14 @@
     document.getElementById("contactTgText").textContent = CONTACTS.telegramLabel;
     document.getElementById("contactWaLink").href = CONTACTS.whatsappUrl;
     document.getElementById("contactWaText").textContent = CONTACTS.whatsappLabel;
-    document.getElementById("contactMailLink").href = "mailto:" + CONTACTS.email;
-    document.getElementById("contactMailText").textContent = CONTACTS.email;
+    document.getElementById("contactTtLink").href = CONTACTS.tiktokUrl;
+    document.getElementById("contactTtText").textContent = CONTACTS.tiktokLabel;
 
     document.getElementById("footerPortal").href = CONTACTS.portalUrl;
     document.getElementById("footerPortal").textContent = CONTACTS.portalLabel;
     document.getElementById("footerTg").href = CONTACTS.telegramUrl;
     document.getElementById("footerWa").href = CONTACTS.whatsappUrl;
-    document.getElementById("footerMail").href = "mailto:" + CONTACTS.email;
+    document.getElementById("footerTt").href = CONTACTS.tiktokUrl;
 
     if (SHOW_ALUMNI_RESULTS) {
       document.getElementById("alumni").classList.remove("hidden");
@@ -1376,8 +1377,7 @@
         sChemDesc: "Строение атома, расчётные задачи, классы соединений и реакции.",
         sBio: "Биология",
         sBioDesc: "Цитология, ботаника, зоология, анатомия и основы генетики.",
-        sHistRu: "История Казахстана (рус.)",
-        sHistRuDesc: "Подготовка по курсу истории Казахстана на русском языке: хронология, темы и разбор заданий.",
+        sHist: "История Казахстана",
         sHistDesc: "Хронология, ключевые личности, события и работа с историческими источниками.",
         sGeo: "География",
         sGeoDesc: "Физическая и экономическая география, карты, климат и ресурсы.",
