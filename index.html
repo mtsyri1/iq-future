@@ -280,6 +280,8 @@
       font-size: 14px;
       border-radius: 12px;
     }
+    .tutor-cta-link { align-self: center; padding: 6px 2px; border: 0; color: #4b45d8; background: none; font-size: 13px; font-weight: 800; }
+    .tutor-cta-link:hover { color: #2d2769; text-decoration: underline; }
 
     /* ROADMAP CARD IN HERO */
     .roadmap-card {
@@ -1223,6 +1225,7 @@
             <button class="btn-primary" onclick="openModal('apply')" data-i18n="heroCtaPrimary">Подать заявку на поток
               →</button>
             <a href="#subjects" class="btn-outline" data-i18n="heroCtaSecondary">Смотреть направления</a>
+            <button type="button" class="tutor-cta-link" onclick="openModal('tutor')" data-i18n="becomeTutor">Стать тьютором →</button>
           </div>
         </div>
 
@@ -1667,6 +1670,7 @@
         <a id="footerTg" href="#" target="_blank" rel="noopener">Telegram</a>
         <a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
         <a id="footerTt" href="https://www.tiktok.com/@iq.future" target="_blank" rel="noopener">TikTok</a>
+        <a href="#" onclick="openModal('tutor'); return false;" data-i18n="becomeTutor">Стать тьютором</a>
       </div>
 
       <p data-i18n="footerCopy">© 2026 IQ.Future. Все права защищены.</p>
@@ -1771,6 +1775,46 @@
           кабинет</button>
         <div id="loginAlert" class="alert-box"></div>
       </form>
+
+      <!-- TUTOR APPLICATION FORM -->
+      <form id="tutorForm" class="hidden" onsubmit="submitTutorApplication(event)">
+        <p style="margin:-4px 0 14px;color:var(--muted);font-size:13px" data-modal-i18n="tutorApplyNote">Регистрация без выбора предметов. Директор проверит заявку, назначит курс и откроет кабинет тьютора.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-modal-i18n="tutorNameLabel">ФИО *</label>
+            <input class="form-control" id="tutorName" required placeholder="Асанова Айгерим" data-modal-placeholder="tutorNamePh">
+          </div>
+          <div class="form-group">
+            <label data-modal-i18n="tutorLangLabel">Язык преподавания *</label>
+            <select class="form-control" id="tutorLang">
+              <option value="kz" data-modal-i18n="appLangKz">Қазақша (ҚАЗ поток)</option>
+              <option value="ru" data-modal-i18n="appLangRu">Русский (RU поток)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-modal-i18n="tutorPhoneLabel">Телефон (WhatsApp) *</label>
+            <input class="form-control" id="tutorPhone" required placeholder="+7 777 123 45 67">
+          </div>
+          <div class="form-group">
+            <label data-modal-i18n="tutorEmailLabel">Электронная почта *</label>
+            <input class="form-control" type="email" id="tutorEmail" required placeholder="tutor@mail.kz">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-modal-i18n="tutorTelegramLabel">Ник в Telegram</label>
+            <input class="form-control" id="tutorTelegram" placeholder="@username">
+          </div>
+          <div class="form-group">
+            <label data-modal-i18n="tutorPasswordLabel">Пароль для входа (минимум 6 символов) *</label>
+            <input class="form-control" type="password" id="tutorPassword" minlength="6" required placeholder="••••••">
+          </div>
+        </div>
+        <button type="submit" id="tutorSubmitBtn" class="btn-primary" style="width:100%;padding:13px;margin-top:6px" data-modal-i18n="tutorSubmit">Отправить заявку директору</button>
+        <div id="tutorAlert" class="alert-box"></div>
+      </form>
     </div>
   </div>
 
@@ -1839,6 +1883,7 @@
         navContacts: "Контакты",
         btnLogin: "Войти",
         btnApply: "Подать заявку",
+        becomeTutor: "Стать тьютором",
         heroBadgeRound2: "ОТКРЫТ НАБОР НА ПОДГОТОВКУ КО 2-МУ ТУРУ",
         heroBadgeFinal: "ПОДГОТОВКА ФИНАЛИСТОВ ОЛИМПИАДЫ",
         heroTitle: "Системная подготовка к <span>следующему туру.</span>",
@@ -1904,6 +1949,7 @@
         navContacts: "Байланыс",
         btnLogin: "Кіру",
         btnApply: "Өтінім беру",
+        becomeTutor: "Тьютор болу",
         heroBadgeRound2: "2-ТУРҒА ДАЙЫНДЫҚҚА ҚАБЫЛДАУ АШЫҚ",
         heroBadgeFinal: "ОЛИМПИАДА ФИНАЛИСТЕРІН ДАЙЫНДАУ",
         heroTitle: "Келесі кезеңге <span>жүйелі дайындық.</span>",
@@ -2094,7 +2140,15 @@
         blockedCheckError: "Не удалось проверить ограничение на повторную регистрацию. Попробуй позже.", applySuccess: "Заявка отправлена! Открываем кабинет...", invalidLogin: "Неверный email или пароль.",
         resetEmailNeeded: "Сначала введи свой email в поле выше, затем нажми «Забыли пароль?».", resetSent: "Если аккаунт с этим email существует, письмо уже отправлено. Проверь «Входящие» и «Спам» — ссылка действительна ограниченное время.",
         signupError: "Ошибка регистрации: ", enrollError: "Ошибка записи на курсы: ", resetError: "Ошибка отправки письма: ",
-        plannerEmpty: "Выбери хотя бы один блок, чтобы сформировать план.", plannerZero: "0 созвонов в неделю", plannerCalls: "{min}–{max} созвонов в неделю", plannerPicked: "Выбрано: {items}. Формат: Google Meet + Google Диск.", copied: "Скопировано"
+        plannerEmpty: "Выбери хотя бы один блок, чтобы сформировать план.", plannerZero: "0 созвонов в неделю", plannerCalls: "{min}–{max} созвонов в неделю", plannerPicked: "Выбрано: {items}. Формат: Google Meet + Google Диск.", copied: "Скопировано",
+        tutorApplyTitle: "Заявка «Стать тьютором»",
+        tutorApplyNote: "Регистрация без выбора предметов. Директор проверит заявку, назначит курс и откроет кабинет тьютора.",
+        tutorNameLabel: "ФИО *", tutorNamePh: "Асанова Айгерим",
+        tutorPhoneLabel: "Номер телефона (WhatsApp) *", tutorEmailLabel: "Электронная почта *",
+        tutorTelegramLabel: "Ник в Telegram", tutorLangLabel: "Язык преподавания *",
+        tutorPasswordLabel: "Пароль для входа (минимум 6 символов) *",
+        tutorSubmit: "Отправить заявку директору",
+        tutorApplySuccess: "Заявка тьютора отправлена! Директор проверит её и назначит курс. Открываем кабинет..."
       },
       kz: {
         applyTitle: "Курсқа өтінім беру", loginTitle: "Жеке кабинетке кіру",
@@ -2109,7 +2163,15 @@
         blockedCheckError: "Қайта тіркелуге шектеуді тексеру мүмкін болмады. Кейінірек қайталап көр.", applySuccess: "Өтінім жіберілді! Жеке кабинет ашылуда...", invalidLogin: "Email немесе құпиясөз қате.",
         resetEmailNeeded: "Алдымен жоғарыдағы өріске email-іңді енгізіп, «Құпиясөзді ұмыттың ба?» батырмасын бас.", resetSent: "Егер бұл email-мен аккаунт болса, хат жіберілді. «Кіріс» және «Спам» бумаларын тексер — сілтеме шектеулі уақытқа жарамды.",
         signupError: "Тіркелу қатесі: ", enrollError: "Курстарға жазылу қатесі: ", resetError: "Хат жіберу қатесі: ",
-        plannerEmpty: "Жоспар құру үшін кемінде бір блокты таңда.", plannerZero: "Аптасына 0 созвон", plannerCalls: "Аптасына {min}–{max} созвон", plannerPicked: "Таңдалды: {items}. Формат: Google Meet + Google Диск.", copied: "Көшірілді"
+        plannerEmpty: "Жоспар құру үшін кемінде бір блокты таңда.", plannerZero: "Аптасына 0 созвон", plannerCalls: "Аптасына {min}–{max} созвон", plannerPicked: "Таңдалды: {items}. Формат: Google Meet + Google Диск.", copied: "Көшірілді",
+        tutorApplyTitle: "«Тьютор болу» өтінімі",
+        tutorApplyNote: "Пән таңдамай тіркелу. Директор өтінімді тексеріп, курс тағайындайды және тьютор кабинетін ашады.",
+        tutorNameLabel: "Аты-жөні *", tutorNamePh: "Асанова Айгерім",
+        tutorPhoneLabel: "Телефон нөмірі (WhatsApp) *", tutorEmailLabel: "Электрондық пошта *",
+        tutorTelegramLabel: "Telegram лақап аты", tutorLangLabel: "Оқыту тілі *",
+        tutorPasswordLabel: "Кіру құпиясөзі (кемінде 6 таңба) *",
+        tutorSubmit: "Өтінімді директорға жіберу",
+        tutorApplySuccess: "Тьютор өтінімі жіберілді! Директор оны тексеріп, курс тағайындайды. Кабинет ашылуда..."
       }
     };
 
@@ -2160,12 +2222,17 @@
     function openModal(mode) {
       document.getElementById("modalBackdrop").classList.add("open");
       const isApply = mode === "apply";
+      const isTutor = mode === "tutor";
       document.getElementById("applyForm").classList.toggle("hidden", !isApply);
-      document.getElementById("loginForm").classList.toggle("hidden", isApply);
-      document.getElementById("modalTitle").textContent = isApply ? modalI18n[currentLang].applyTitle : modalI18n[currentLang].loginTitle;
+      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
+      document.getElementById("tutorForm").classList.toggle("hidden", !isTutor);
+      const titleKey = isTutor ? "tutorApplyTitle" : (isApply ? "applyTitle" : "loginTitle");
+      document.getElementById("modalTitle").textContent = modalI18n[currentLang][titleKey];
       if (isApply) document.getElementById("appLang").value = currentLang;
-      document.getElementById("applyAlert").className = "alert-box";
-      document.getElementById("loginAlert").className = "alert-box";
+      if (isTutor) document.getElementById("tutorLang").value = currentLang;
+      ["applyAlert", "loginAlert", "tutorAlert"].forEach(id => {
+        document.getElementById(id).className = "alert-box";
+      });
     }
 
     function openModalWithCourse(category, code) {
@@ -2540,6 +2607,73 @@
 
       alertBox.className = "alert-box success";
       alertBox.textContent = modalI18n[currentLang].applySuccess;
+      setTimeout(() => {window.location.href = "app.html";}, 900);
+    }
+
+    async function submitTutorApplication(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById("tutorAlert");
+      const btn = document.getElementById("tutorSubmitBtn");
+
+      const fullName = document.getElementById("tutorName").value.trim();
+      const phone = normalizePhone(document.getElementById("tutorPhone").value);
+      const email = document.getElementById("tutorEmail").value.trim().toLowerCase();
+      const telegram = document.getElementById("tutorTelegram").value.trim();
+      const language = document.getElementById("tutorLang").value;
+      const password = document.getElementById("tutorPassword").value;
+
+      btn.disabled = true;
+      alertBox.className = "alert-box";
+
+      const [phoneCheck, emailCheck] = await Promise.all([
+        sb.from("blocked_contacts").select("phone").eq("phone", phone).limit(1),
+        sb.from("blocked_contacts").select("email").eq("email", email).limit(1)
+      ]);
+      if (phoneCheck.error || emailCheck.error) {
+        btn.disabled = false;
+        alertBox.className = "alert-box error";
+        alertBox.textContent = modalI18n[currentLang].blockedCheckError;
+        return;
+      }
+      if ((phoneCheck.data || []).length || (emailCheck.data || []).length) {
+        btn.disabled = false;
+        alertBox.className = "alert-box error";
+        alertBox.textContent = modalI18n[currentLang].blocked;
+        return;
+      }
+
+      const {data: authData, error: authErr} = await sb.auth.signUp(
+        {email, password},
+        {options: {emailRedirectTo: new URL("app.html", window.location.href).href}}
+      );
+      if (authErr || !authData?.user) {
+        btn.disabled = false;
+        alertBox.className = "alert-box error";
+        alertBox.textContent = modalI18n[currentLang].signupError + (authErr?.message || "не удалось создать аккаунт");
+        return;
+      }
+
+      const {error: profErr} = await sb.from("profiles").insert({
+        id: authData.user.id,
+        full_name: fullName,
+        email,
+        phone,
+        telegram,
+        language,
+        role: "tutor",
+        status: "pending"
+      });
+
+      if (profErr) {
+        await sb.auth.signOut();
+        btn.disabled = false;
+        alertBox.className = "alert-box error";
+        alertBox.textContent = profErr.message;
+        return;
+      }
+
+      alertBox.className = "alert-box success";
+      alertBox.textContent = modalI18n[currentLang].tutorApplySuccess;
       setTimeout(() => {window.location.href = "app.html";}, 900);
     }
 
