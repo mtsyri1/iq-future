@@ -2297,7 +2297,44 @@
     ];
     let lightboxIndex = 0;
 
+    function campusPhotoCandidates(src) {
+      const slash = src.lastIndexOf("/");
+      const dir = slash >= 0 ? src.slice(0, slash + 1) : "";
+      const file = src.slice(slash + 1);
+      const stem = file.replace(/\.[^.]+$/, "");
+      const dirs = [...new Set([
+        dir,
+        dir.toLowerCase() === "images/" ? "Images/" : dir,
+        "images/",
+        "Images/",
+        ""
+      ])];
+      const variants = new Set([src]);
+      dirs.forEach(folder => {
+        [".jpg", ".jpeg", ".png", ".webp"].forEach(ext => {
+          variants.add(folder + stem + ext);
+          variants.add(folder + stem + ext.toUpperCase());
+        });
+      });
+      return [...variants];
+    }
+
+    function retryCampusImage(image) {
+      const current = image.getAttribute("src") || "";
+      const tried = new Set((image.dataset.photoTried || "").split("|").filter(Boolean));
+      tried.add(current);
+      const next = campusPhotoCandidates(current).find(candidate => !tried.has(candidate));
+      if (!next) {
+        console.warn("IQHSB photo not found. Tried:", [...tried]);
+        return false;
+      }
+      image.dataset.photoTried = [...tried, next].join("|");
+      image.src = next;
+      return true;
+    }
+
     function handleCampusImageError(image) {
+      if (retryCampusImage(image)) return;
       image.style.display = "none";
       image.closest(".campus-card")?.classList.add("image-fallback");
     }
@@ -2319,9 +2356,11 @@
       const text = i18n[currentLang][`campusCard${photo.key}Text`] || "";
       wrap.classList.remove("image-fallback");
       img.style.display = "block";
+      img.dataset.photoTried = "";
       img.src = photo.src;
       img.alt = title;
       img.onerror = () => {
+        if (retryCampusImage(img)) return;
         img.style.display = "none";
         wrap.classList.add("image-fallback");
       };
@@ -2339,7 +2378,7 @@
       const box = document.getElementById("lightboxThumbs");
       if (!box) return;
       box.innerHTML = campusPhotos.map((photo, index) =>
-        `<button type="button" class="lightbox-thumb" data-lightbox-thumb="${index}" aria-label="${index + 1}"><img src="${photo.src}" alt="" loading="lazy"></button>`
+        `<button type="button" class="lightbox-thumb" data-lightbox-thumb="${index}" aria-label="${index + 1}"><img src="${photo.src}" alt="" loading="lazy" onerror="handleCampusImageError(this)"></button>`
       ).join("");
       box.querySelectorAll("[data-lightbox-thumb]").forEach(btn => {
         btn.addEventListener("click", () => {
