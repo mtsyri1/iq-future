@@ -943,6 +943,10 @@
       }
 
       currentProfile = profile;
+      if (profile.role === "tutor" || profile.role === "director") {
+        // У сотрудников не должно быть ученических записей на курсы
+        sb.from("enrollments").delete().eq("student_id", profile.id).then(() => {});
+      }
       setDashboardLanguage(profile.language === "kz" ? "kz" : "ru", false);
       document.getElementById("userBar").classList.remove("hidden");
       document.getElementById("userNameDisplay").textContent = profile.full_name;
@@ -1207,7 +1211,7 @@
       if (ids.length) {
         const {data} = await sb
           .from("enrollments")
-          .select("course_id, status, profiles(id, full_name, status, unexcused_absences, phone)")
+          .select("course_id, status, profiles(id, full_name, role, status, unexcused_absences, phone)")
           .in("course_id", ids);
         rows = data || [];
       }
@@ -1217,14 +1221,14 @@
         const seen = new Set();
         const students = [];
         courseRows.forEach(row => {
-          if (row.status !== "approved" || !row.profiles || seen.has(row.profiles.id)) return;
+          if (row.status !== "approved" || !row.profiles || row.profiles.role !== "student" || seen.has(row.profiles.id)) return;
           seen.add(row.profiles.id);
           students.push(row.profiles);
         });
         return {
           course,
           students,
-          pending: courseRows.filter(row => row.status === "pending").length
+          pending: courseRows.filter(row => row.status === "pending" && row.profiles?.role === "student").length
         };
       });
       if (fallback) tutorGroups = tutorGroups.filter(group => group.students.length || group.pending);
@@ -1740,11 +1744,11 @@
     }
 
     async function loadDirectorTutors() {
-      // Чистим старые записи на курсы у всех, кто уже стал тьютором.
-      const {data: tutors} = await sb.from("profiles").select("id").eq("role", "tutor");
-      const tutorIds = (tutors || []).map(tutor => tutor.id);
-      if (tutorIds.length) {
-        await sb.from("enrollments").delete().in("student_id", tutorIds);
+      // Чистим старые записи на курсы у всех, кто уже стал тьютором или директором.
+      const {data: staff} = await sb.from("profiles").select("id").in("role", ["tutor", "director"]);
+      const staffIds = (staff || []).map(person => person.id);
+      if (staffIds.length) {
+        await sb.from("enrollments").delete().in("student_id", staffIds);
       }
 
       const {data: courses} = await sb.from("courses").select("*").order("id");
