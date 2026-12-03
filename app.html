@@ -519,6 +519,10 @@
     #editHwFields.hidden { display: none; }
     @media (max-width: 850px) { .director-stats { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 600px) { .director-stats { gap: 9px; } .stat-card { min-height: 88px; padding: 13px; border-radius: 14px; } .stat-card strong { font-size: 25px; } .stat-card strong.stat-value-sm { font-size: 14px; } .student-hero { flex-direction: column; align-items: flex-start; padding: 18px; } .student-hero h2 { font-size: 19px; } .director-filters { grid-template-columns: 1fr; } .app-modal-dialog { padding: 19px; border-radius: 18px; } .tutor-groups-head { align-items: flex-start; } .tutor-search { width: 100%; } }
+  .iq-toast { position: fixed; z-index: 999; right: 20px; bottom: 20px; max-width: min(360px, calc(100vw - 40px)); padding: 12px 16px; border-radius: 12px; color: #fff; background: #1c2051; box-shadow: 0 15px 35px rgba(20,22,63,.28); font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+  .iq-toast.show { opacity: 1; transform: none; }
+  :focus-visible { outline: 3px solid #8a83ff; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 
@@ -987,7 +991,7 @@
       const redirectTo = new URL("app.html", window.location.href).href;
       const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo});
       if (error) {
-        msg.innerHTML = `<div class="alert alert-err">${error.message}</div>`;
+        msg.innerHTML = `<div class="alert alert-err">${escapeHtml(error.message)}</div>`;
         return;
       }
       msg.innerHTML = `<div class="alert alert-ok">${t("resetSent")}</div>`;
@@ -1000,7 +1004,7 @@
 
       const {error} = await sb.auth.updateUser({password: newPassword});
       if (error) {
-        msg.innerHTML = `<div class="alert alert-err">${t("updatePasswordError")}${error.message}</div>`;
+        msg.innerHTML = `<div class="alert alert-err">${t("updatePasswordError")}${escapeHtml(error.message)}</div>`;
         return;
       }
       isRecoveryMode = false;
@@ -1018,7 +1022,7 @@
 
       const {error} = await sb.auth.signInWithPassword({email, password});
       if (error) {
-        msg.innerHTML = `<div class="alert alert-err">${t("loginError")}${error.message}</div>`;
+        msg.innerHTML = `<div class="alert alert-err">${t("loginError")}${escapeHtml(error.message)}</div>`;
         return;
       }
       init();
@@ -1157,6 +1161,7 @@
       const isToday = start.toDateString() === new Date().toDateString();
       const badge = isArchive ? t("past") : (isToday ? `${t("today")} · ${timeUntilSession(session.scheduled_at)}` : timeUntilSession(session.scheduled_at));
       const links = [
+        !isArchive ? icsLink(session) : "",
         !isArchive && session.meet_url ? `<a class="tag-link" href="${safeUrl(session.meet_url)}" target="_blank" rel="noopener">${t("meet")}</a>` : "",
         session.materials_drive_url ? `<a class="tag-link drive" href="${safeUrl(session.materials_drive_url)}" target="_blank" rel="noopener">${t("materials")}</a>` : "",
         session.recording_drive_url ? `<a class="tag-link rec" href="${safeUrl(session.recording_drive_url)}" target="_blank" rel="noopener">${t("recording")}</a>` : ""
@@ -1554,6 +1559,8 @@
           let count = Number(profile.unexcused_absences) || 0;
           if (status === "absent_unexcused" && previousStatus !== "absent_unexcused") count += 1;
           if (status !== "absent_unexcused" && previousStatus === "absent_unexcused") count = Math.max(0, count - 1);
+          const rc = await sb.from("attendance").select("*", {count: "exact", head: true}).eq("student_id", studentId).eq("status", "absent_unexcused");
+          if (!rc.error && rc.count !== null) count = rc.count; // пересчёт по факту, без дрейфа
 
           await sb.from("profiles").update({unexcused_absences: count}).eq("id", studentId);
 
@@ -1832,7 +1839,7 @@
       const email = document.getElementById("tutorEmailInput").value.trim().toLowerCase();
       const courseId = Number(document.getElementById("dirCourseSelect").value);
 
-      const {data: user} = await sb.from("profiles").select("id, role").ilike("email", email).single();
+      const {data: user} = await sb.from("profiles").select("id, role").eq("email", String(email).trim().toLowerCase()).maybeSingle();
       if (!user) {
         msg.innerHTML = `<div class="alert alert-err">${t("tutorNotFound")}</div>`;
         return;
@@ -1876,6 +1883,20 @@
     }
 
     init();
+  </script>
+<div class="iq-toast" id="iqToast" role="status" aria-live="polite"></div>
+  <script>
+    let _iqT; window.alert = m => {const t = document.getElementById("iqToast"); t.textContent = m; t.classList.add("show"); clearTimeout(_iqT); _iqT = setTimeout(() => t.classList.remove("show"), 3500);};
+    function icsLink(s) {
+      try {
+        const d = new Date(s.scheduled_at); if (isNaN(d)) return "";
+        const f = x => x.toISOString().replace(/[-:]|\.\d{3}/g, "");
+        const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//IQ.Future//LMS//RU", "BEGIN:VEVENT", "UID:" + (s.id || f(d)) + "@iqfuture", "DTSTAMP:" + f(new Date()), "DTSTART:" + f(d), "DTEND:" + f(new Date(d.getTime() + 3600000)), "SUMMARY:" + String(s.title || "IQ.Future").replace(/[\r\n,;]/g, " ")];
+        if (/^https?:/.test(s.meet_url || "")) L.push("URL:" + s.meet_url);
+        L.push("END:VEVENT", "END:VCALENDAR");
+        return `<a class="tag-link" href="data:text/calendar;charset=utf-8,${encodeURIComponent(L.join("\r\n"))}" download="iq-future.ics">${dashboardLanguage === "kz" ? "Күнтізбеге" : "В календарь"}</a>`;
+      } catch (e) {return "";}
+    }
   </script>
 </body>
 
