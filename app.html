@@ -2802,20 +2802,31 @@
       renderDirectorStudents();
     }
 
-    const {data: currentEnr} = await sb
-      .from("enrollments")
-      .select("student_id, course_id")
-      .eq("id", enrollmentId)
-      .maybeSingle();
+    async function assignStudentCourseTutor(enrollmentId, tutorId) {
+      const msg = document.getElementById("dirStudentMsg");
+      const {data: currentEnr} = await sb
+        .from("enrollments")
+        .select("student_id, course_id")
+        .eq("id", enrollmentId)
+        .maybeSingle();
 
-    const dmRoomId = (tutorId && currentEnr)
-      ? `st_${currentEnr.student_id}_c_${currentEnr.course_id}`
-      : null;
+      const dmRoomId = (tutorId && currentEnr)
+        ? `st_${currentEnr.student_id}_c_${currentEnr.course_id}`
+        : null;
 
-    const {error} = await sb
-      .from("enrollments")
-      .update({tutor_id: tutorId || null, dm_room_id: dmRoomId})
-      .eq("id", enrollmentId);
+      const {error} = await sb
+        .from("enrollments")
+        .update({tutor_id: tutorId || null, dm_room_id: dmRoomId})
+        .eq("id", enrollmentId);
+
+      if (error) {
+        msg.innerHTML = `<div class="alert alert-err">${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      msg.innerHTML = `<div class="alert alert-ok">${t("tutorAssignedStudent")}</div>`;
+      await loadDirectorStudents();
+      refreshDirectorChatRooms();
+    }
 
     function renderDirectorStudents() {
       const box = document.getElementById("dirStudentsList");
