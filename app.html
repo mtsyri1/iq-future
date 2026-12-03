@@ -2221,9 +2221,19 @@
       if (ids.length) {
         const {data} = await sb
           .from("enrollments")
-          .select("course_id, status, tutor_id, dm_room_id, profiles(id, full_name, role, status, unexcused_absences, phone)")
+          .select("course_id, student_id, status, tutor_id, dm_room_id")
           .in("course_id", ids);
         rows = data || [];
+        const studentIds = [...new Set(rows.map(r => r.student_id).filter(Boolean))];
+        if (studentIds.length) {
+          const {data: profs} = await sb
+            .from("profiles")
+            .select("id, full_name, role, status, unexcused_absences, phone")
+            .in("id", studentIds);
+          const profMap = {};
+          (profs || []).forEach(p => {profMap[p.id] = p;});
+          rows.forEach(r => {r.profiles = profMap[r.student_id] || null;});
+        }
       }
 
       tutorGroups = courses.map(course => {
@@ -2482,9 +2492,20 @@
 
       const {data: enrolled} = await sb
         .from("enrollments")
-        .select("student_id, tutor_id, profiles(id, full_name, role, status, unexcused_absences)")
+        .select("student_id, tutor_id")
         .eq("course_id", courseId)
         .eq("status", "approved");
+
+      const attStudentIds = [...new Set((enrolled || []).map(e => e.student_id).filter(Boolean))];
+      const attProfMap = {};
+      if (attStudentIds.length) {
+        const {data: attProfs} = await sb
+          .from("profiles")
+          .select("id, full_name, role, status, unexcused_absences")
+          .in("id", attStudentIds);
+        (attProfs || []).forEach(p => {attProfMap[p.id] = p;});
+      }
+      (enrolled || []).forEach(e => {e.profiles = attProfMap[e.student_id] || null;});
 
       const {data: existingAtt} = await sb
         .from("attendance")
@@ -2681,11 +2702,23 @@
     async function loadDirectorApps() {
       const {data: pending} = await sb
         .from("profiles")
-        .select("*, enrollments(id, course_id, tutor_id, courses(title_ru, title_kz, category))")
+        .select("*")
         .eq("role", "student")
-        .eq("status", "pending");
+        .eq("status", "pending")
+        .order("created_at", {ascending: false});
 
-      directorPendingApps = pending || [];
+      const list = pending || [];
+      if (list.length > 0) {
+        const {data: enrs} = await sb
+          .from("enrollments")
+          .select("id, student_id, course_id, tutor_id, courses(title_ru, title_kz, category)")
+          .in("student_id", list.map(st => st.id));
+        list.forEach(st => {
+          st.enrollments = (enrs || []).filter(e => String(e.student_id) === String(st.id));
+        });
+      }
+
+      directorPendingApps = list;
       renderDirectorApps();
     }
 
@@ -2746,12 +2779,23 @@
     async function loadDirectorStudents() {
       const {data: students} = await sb
         .from("profiles")
-        .select("*, enrollments(id, course_id, status, tutor_id, dm_room_id, courses(id, title_ru, title_kz, language))")
+        .select("*")
         .eq("role", "student")
         .neq("status", "pending")
         .order("created_at", {ascending: false});
 
-      directorStudents = students || [];
+      const list = students || [];
+      if (list.length > 0) {
+        const {data: enrs} = await sb
+          .from("enrollments")
+          .select("id, student_id, course_id, status, tutor_id, dm_room_id, courses(id, title_ru, title_kz, language)")
+          .in("student_id", list.map(st => st.id));
+        list.forEach(st => {
+          st.enrollments = (enrs || []).filter(e => String(e.student_id) === String(st.id));
+        });
+      }
+
+      directorStudents = list;
       renderDirectorStudents();
     }
 
