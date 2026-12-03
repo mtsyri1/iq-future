@@ -1698,7 +1698,7 @@
 
     // ВТОРАЯ БАЗА SUPABASE (ТОЛЬКО ДЛЯ ЧАТА)
     const CHAT_SUPABASE_URL = "https://hvhhhdtlrlzvuovrefxo.supabase.co";
-    const CHAT_SUPABASE_ANON_KEY = "ВСТАВЬ_СЮДА_КЛЮЧ_ИЗ_SUPABASE";
+    const CHAT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2aGhoZHRscmx6dnVvdnJlZnhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzk3NTMsImV4cCI6MjExMTg1NTc1M30.25AMxUXhZq14a-QajF9rB4O-CnZF7CYkDUTcF4pXK9M";
     const chatSb = (!CHAT_SUPABASE_ANON_KEY || CHAT_SUPABASE_ANON_KEY.includes("ВСТАВЬ_СЮДА"))
       ? null
       : window.supabase.createClient(CHAT_SUPABASE_URL, CHAT_SUPABASE_ANON_KEY);
@@ -2766,10 +2766,13 @@
         for (const enr of enrollments) {
           const select = document.querySelector(`[data-app-enrollment-tutor="${enr.id}"]`);
           const selectedTutorId = select ? (select.value || null) : null;
-          await sb.from("enrollments").update({status: "approved", tutor_id: selectedTutorId}).eq("id", enr.id);
+          const dmRoomId = selectedTutorId ? `st_${studentId}_c_${enr.course_id}` : null;
+          await sb.from("enrollments").update({
+            status: "approved",
+            tutor_id: selectedTutorId,
+            dm_room_id: dmRoomId
+          }).eq("id", enr.id);
         }
-      } else {
-        await sb.from("enrollments").update({status: approve ? "approved" : "rejected", tutor_id: null}).eq("student_id", studentId);
       }
 
       await Promise.all([loadDirectorApps(), loadDirectorStudents(), loadDirectorStats()]);
@@ -2799,20 +2802,20 @@
       renderDirectorStudents();
     }
 
-    async function assignStudentCourseTutor(enrollmentId, tutorId) {
-      const msg = document.getElementById("dirStudentMsg");
-      const {error} = await sb
-        .from("enrollments")
-        .update({tutor_id: tutorId || null})
-        .eq("id", enrollmentId);
+    const {data: currentEnr} = await sb
+      .from("enrollments")
+      .select("student_id, course_id")
+      .eq("id", enrollmentId)
+      .maybeSingle();
 
-      if (error) {
-        msg.innerHTML = `<div class="alert alert-err">${escapeHtml(error.message)}</div>`;
-        return;
-      }
-      msg.innerHTML = `<div class="alert alert-ok">${t("tutorAssignedStudent")}</div>`;
-      await loadDirectorStudents();
-    }
+    const dmRoomId = (tutorId && currentEnr)
+      ? `st_${currentEnr.student_id}_c_${currentEnr.course_id}`
+      : null;
+
+    const {error} = await sb
+      .from("enrollments")
+      .update({tutor_id: tutorId || null, dm_room_id: dmRoomId})
+      .eq("id", enrollmentId);
 
     function renderDirectorStudents() {
       const box = document.getElementById("dirStudentsList");
@@ -3017,7 +3020,7 @@
       }
       await sb.from("enrollments").delete().eq("student_id", userId);
       await sb.from("profiles").update({role: "tutor", status: "active", unexcused_absences: 0}).eq("id", userId);
-      await sb.from("tutor_courses").upsert({tutor_id: userId, course_id: courseId}, {onConflict: "tutor_id,course_id"});
+      await sb.from("tutor_courses").upsert({tutor_id: userId, course_id: courseId, dm_room_id: `tc_${userId}_c_${courseId}`}, {onConflict: "tutor_id,course_id"});
       msg.innerHTML = `<div class="alert alert-ok">${t("tutorAppApproved")}</div>`;
       await loadDirectorTutors();
       renderDirectorApps();
@@ -3060,7 +3063,7 @@
       }
 
       await sb.from("profiles").update({role: "tutor", status: "active", unexcused_absences: 0}).eq("id", user.id);
-      const {error: linkError} = await sb.from("tutor_courses").upsert({tutor_id: user.id, course_id: courseId}, {onConflict: "tutor_id,course_id"});
+      const {error: linkError} = await sb.from("tutor_courses").upsert({tutor_id: user.id, course_id: courseId, dm_room_id: `tc_${user.id}_c_${courseId}`}, {onConflict: "tutor_id,course_id"});
       if (linkError) {
         msg.innerHTML = `<div class="alert alert-err">${escapeHtml(linkError.message)}</div>`;
         return;
