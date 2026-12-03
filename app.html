@@ -324,6 +324,28 @@
       color: #047857;
     }
 
+    .student-tutor-assign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .student-tutor-assign-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .student-tutor-assign-row select {
+      width: auto;
+      min-width: 190px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
     @media (max-width: 850px) {
       .grid-2 {
         grid-template-columns: 1fr;
@@ -1086,7 +1108,7 @@
       display: none;
     }
 
-    /* ===== Чат курсов (вторая база Supabase) ===== */
+    /* ===== Чат курсов и ЛС (вторая база Supabase) ===== */
     .chat-card {
       margin-top: 20px;
     }
@@ -1105,7 +1127,7 @@
     }
 
     .chat-room-select {
-      max-width: 300px;
+      max-width: 340px;
       padding: 9px 12px;
       font-size: 12px;
       font-weight: 700;
@@ -1653,10 +1675,10 @@
       </div>
     </div>
 
-    <!-- ОБЩИЙ ЧАТ КУРСОВ (ВТОРАЯ БАЗА SUPABASE) -->
+    <!-- ОБЩИЙ ЧАТ КУРСОВ И ЛИЧНЫЕ СООБЩЕНИЯ (ВТОРАЯ БАЗА SUPABASE) -->
     <div class="card chat-card hidden" id="courseChatCard">
       <div class="chat-header">
-        <h3 data-app-i18n="chatTitle">Чат потока</h3>
+        <h3 id="chatHeaderTitle" data-app-i18n="chatTitle">Чат потока и ЛС</h3>
         <select class="input chat-room-select" id="chatRoomSelect" onchange="switchChatRoom(this.value)"></select>
       </div>
       <div class="chat-box" id="chatMessagesBox">
@@ -1676,7 +1698,7 @@
 
     // ВТОРАЯ БАЗА SUPABASE (ТОЛЬКО ДЛЯ ЧАТА)
     const CHAT_SUPABASE_URL = "https://hvhhhdtlrlzvuovrefxo.supabase.co";
-    const CHAT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2aGhoZHRscmx6dnVvdnJlZnhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzk3NTMsImV4cCI6MjExMTg1NTc1M30.25AMxUXhZq14a-QajF9rB4O-CnZF7CYkDUTcF4pXK9M";
+    const CHAT_SUPABASE_ANON_KEY = "ВСТАВЬ_СЮДА_КЛЮЧ_ИЗ_SUPABASE";
     const chatSb = (!CHAT_SUPABASE_ANON_KEY || CHAT_SUPABASE_ANON_KEY.includes("ВСТАВЬ_СЮДА"))
       ? null
       : window.supabase.createClient(CHAT_SUPABASE_URL, CHAT_SUPABASE_ANON_KEY);
@@ -1689,14 +1711,20 @@
     let studentCourseFilter = "all";
     let studentScheduleTimer = null;
     let directorStudents = [];
+    let directorPendingApps = [];
+    let directorCourseTutors = {};
+    let directorTutorLinks = [];
+    let directorCoursesList = [];
     let directorStatsTimer = null;
     let tutorSessions = [];
     let tutorGroups = [];
+    let tutorStaffDmRooms = [];
     let tutorOpenGroups = {};
     let chatCourseSources = [];
+    let chatDmSources = [];
     let chatRooms = [];
     let activeChatRoom = null;
-    let chatSubscription = null;
+    let chatPollTimer = null;
     let lastChatSentAt = 0;
 
     const APP_I18N = {
@@ -1705,11 +1733,12 @@
         newPassword: "Новый пароль", newPasswordLead: "Придумай новый пароль для входа в IQ.Future (минимум 6 символов).", newPasswordLabel: "Новый пароль *", savePassword: "Сохранить пароль и войти",
         scheduleTitle: "Расписание созвонов и материалы", upcomingTitle: "Ближайшие созвоны", archiveTitle: "Прошедшие занятия и записи", attendanceTitle: "Посещаемость и дисциплина", strikes: "Пропуски без причины:", strikesHelp: "За 3 пропуска без уважительной причины аккаунт автоматически исключается без права повторной регистрации.", myCourses: "Мои курсы", overviewTitle: "Обзор обучения", heroLead: "Расписание, посещаемость и материалы — всё в одном месте.", heroGreeting: "Привет, {name}!", nextSessionLabel: "Ближайший созвон", nextNone: "Пока нет", recordingsLabel: "Записи занятий",
         createSession: "Создать онлайн-созвон", courseAndFlow: "Предмет и поток", sessionTitle: "Тема занятия", sessionDate: "Дата и время начала", meetLink: "Ссылка на Google Meet *", materialsLink: "Ссылка на материалы (Google Диск)", recordingLink: "Ссылка на запись созвона (Google Диск / YouTube)", addHomework: "Добавить домашнее задание (по желанию)", homeworkText: "Описание ДЗ", homeworkLink: "Ссылка на файл ДЗ на Google Диске", publishSession: "Опубликовать занятие", mySessions: "Мои занятия и посещаемость", editSession: "Редактировать занятие", saveChanges: "Сохранить изменения",
-        tutorOverviewEyebrow: "Кабинет тьютора", tutorHeroLead: "Группы, ученики и созвоны — всё в одном экране.", tutorHeroGreeting: "Здравствуйте, {name}!", tutorStatGroups: "Группы", tutorStatStudents: "Ученики", tutorStatSessions: "Занятия", tutorStatNext: "Ближайший созвон", tutorGroupsTitle: "Мои группы и ученики", tutorSearch: "Найти ученика или группу", tutorBadgeStudents: "учеников", tutorStudentsWord: "учеников", tutorPendingWord: "на проверке", tutorStrikesWord: "пропусков без причины", tutorNoStudents: "В группе пока нет одобренных учеников.", tutorNoGroups: "Пока нет назначенных групп.", tutorEmptySearch: "Ничего не найдено.",
+        tutorOverviewEyebrow: "Кабинет тьютора", tutorHeroLead: "Группы, ученики и созвоны — всё в одном экране.", tutorHeroGreeting: "Здравствуйте, {name}!", tutorStatGroups: "Группы", tutorStatStudents: "Ученики", tutorStatSessions: "Занятия", tutorStatNext: "Ближайший созвон", tutorGroupsTitle: "Мои группы и ученики", tutorSearch: "Найти ученика или группу", tutorBadgeStudents: "учеников", tutorStudentsWord: "учеников", tutorPendingWord: "на проверке", tutorStrikesWord: "пропусков без причины", tutorNoStudents: "В группе пока нет закреплённых учеников.", tutorNoGroups: "Пока нет назначенных групп.", tutorEmptySearch: "Ничего не найдено.",
         pendingApps: "Новые заявки", activeRu: "Активные RU", activeKz: "Активные ҚАЗ", expelled: "Исключены", allStudents: "Все ученики и 2-й тур", tutorAssignment: "Назначение тьюторов", blacklist: "Чёрный список (3 пропуска)", studentManagement: "Управление составом учеников", studentSearch: "Поиск по ФИО или телефону", allStatuses: "Все статусы", allLanguages: "Все языки", statusActive: "Активен", statusExpelled: "Исключён", statusRound2: "Не прошёл 2-й тур",
         pendingBanner: "Ваша заявка на проверке у директора курса. Доступ к созвонам откроется после одобрения.", expelledBanner: "Вы исключены с курса за 3 пропуска без уважительной причины.", eliminatedBanner: "Обучение завершено по итогам 2-го тура олимпиады.", noCourses: "Одобренных курсов пока нет.", noUpcoming: "Ближайших созвонов пока нет.", noArchive: "В архиве пока нет занятий.", allCourses: "Все", mandatory: "Обязательный", profile: "Профильный", today: "Сегодня", startsIn: "До начала: ", started: "Уже началось", meet: "Войти в Google Meet →", materials: "Материалы", recording: "Запись созвона", homework: "Домашнее задание:", openHomework: "Открыть файл ДЗ", homeworkDefault: "Смотреть по ссылке",
-        noTutorSessions: "Вы ещё не создали ни одного занятия.", attendance: "Посещаемость", present: "Был", unexcused: "Пропуск без причины", excused: "Уважительная", noActiveStudents: "На этот предмет пока нет активных учеников.", sessionSaved: "Занятие опубликовано!", changesSaved: "Изменения сохранены.", deleteSession: "Удалить", edit: "Редактировать", deleteConfirm: "Удалить это занятие? Это действие нельзя отменить.", deleted: "Занятие удалено.",
+        noTutorSessions: "Вы ещё не создали ни одного занятия.", attendance: "Посещаемость", present: "Был", unexcused: "Пропуск без причины", excused: "Уважительная", noActiveStudents: "На этот предмет за вами пока не закреплены активные ученики.", sessionSaved: "Занятие опубликовано!", changesSaved: "Изменения сохранены.", deleteSession: "Удалить", edit: "Редактировать", deleteConfirm: "Удалить это занятие? Это действие нельзя отменить.", deleted: "Занятие удалено.",
         pendingApproval: "Ожидают одобрения директора", noPending: "Новых заявок нет.", accept: "Принять", reject: "Отклонить", courses: "Курсы", notSelected: "Не выбраны", phone: "Тел", studentListEmpty: "Учеников по выбранным фильтрам нет.", status: "Статус", stage: "Этап", passedFinal: "Прошёл в Финал", failedRound2: "Не прошёл 2-й тур", restore: "Сбросить пропуск и восстановить", restored: "Ученик восстановлен, контакты разблокированы.", noBlocked: "Список пуст.", tutorNotFound: "Пользователь с таким email не найден. Сначала он должен зарегистрироваться.", tutorAssigned: "Тьютор назначен!", tutorEnrollmentsCleared: "Записи на курсы ученика удалены.", tutorCleanupFailed: "Не удалось удалить записи ученика: проверь права доступа (RLS) к таблице enrollments в Supabase.", tutorDirectorConflict: "Этот пользователь — директор. Его роль нельзя изменить на тьютора.", tutorPendingTitle: "Заявка на тьютора отправлена", tutorPendingLead: "Директор проверит заявку и назначит курс. Доступ к кабинету откроется после одобрения.", tutorPendingRejected: "Заявка на роль тьютора отклонена директором.", tutorAppsTitle: "Заявки на роль тьютора", tutorAppsEmpty: "Новых заявок тьюторов нет.", tutorAppCourse: "Курс", tutorAppApprove: "Одобрить", tutorAppReject: "Отклонить", tutorAppApproved: "Тьютор одобрен и привязан к курсу.", tutorAppRejected: "Заявка тьютора отклонена.", tutorAppNoCourse: "Не выбран курс для тьютора.", roleStudent: "ученик", roleTutor: "тьютор", roleDirector: "директор",
+        tutorLabel: "Тьютор", noTutorAssigned: "Без тьютора", tutorAssignedStudent: "Тьютор привязан к ученику.", tutorUnlinked: "Тьютор откреплён от курса.", unlinkTutor: "Открепить",
         resetEmailNeeded: "Введи email в поле выше, чтобы отправить ссылку для сброса.", resetSent: "Если аккаунт с этим email существует, письмо уже отправлено. Проверь «Входящие» и «Спам».", passwordUpdated: "Пароль обновлён! Открываем кабинет...", loginError: "Ошибка входа: ", updatePasswordError: "Не удалось обновить пароль: ",
         noStudentsAccepted: "Принятых учеников пока нет.", stActive: "Активен", stPending: "На проверке", stExpelled: "Исключён", stEliminated: "Не прошёл 2-й тур",
         stageRound2: "2-й тур", stageFinal: "Финал", strikesShort: "Пропуски без причины", attendancePrefix: "Посещаемость: ", past: "Прошло",
@@ -1717,18 +1746,19 @@
         autoExpelled: "Ученик исключён автоматически за 3 пропуска без уважительной причины.",
         hourShort: "ч", minShort: "мин", dateLocale: "ru-RU", assignTutorBtn: "Назначить тьютором", close: "Закрыть",
         phSessionTitle: "Разбор задач 2-го тура", phMeet: "https://meet.google.com/...", phMaterials: "https://drive.google.com/...", phRecording: "https://drive.google.com/...", phHwText: "Решить задачи №1-10 из файла", phTutorEmail: "Email зарегистрированного тьютора",
-        chatTitle: "Чат потока", chatPlaceholder: "Написать сообщение...", chatSend: "Отправить", chatEmpty: "Сообщений за последние 7 дней пока нет.", chatStaffRoom: "Чат команды (тьюторы и директор)", chatCooldown: "Подожди 2 секунды перед следующим сообщением.", chatLoading: "Загрузка..."
+        chatTitle: "Чат потока и ЛС", chatPlaceholder: "Написать сообщение...", chatSend: "Отправить", chatEmpty: "Сообщений за последние 7 дней пока нет.", chatStaffRoom: "Чат команды (тьюторы и директор)", chatCooldown: "Подожди 2 секунды перед следующим сообщением.", chatLoading: "Загрузка...", chatGroupGeneral: "Общие чаты", chatGroupDm: "Личные сообщения (ЛС)", chatDmPrefix: "ЛС", chatDirectorName: "Директор"
       },
       kz: {
         logout: "Шығу", loginTitle: "LMS-ке кіру", loginLead: "Өтінім берген кезде көрсетілген email мен құпиясөзді пайдалан.", email: "Email", password: "Құпиясөз", forgot: "Құпиясөзді ұмыттың ба?", login: "Кіру", backToLanding: "← Басты бетке оралу және өтінім беру",
         newPassword: "Жаңа құпиясөз", newPasswordLead: "IQ.Future-ға кіруге арналған жаңа құпиясөз ойлап тап (кемінде 6 таңба).", newPasswordLabel: "Жаңа құпиясөз *", savePassword: "Құпиясөзді сақтау және кіру",
         scheduleTitle: "Созвон кестесі және материалдар", upcomingTitle: "Жақын созвондар", archiveTitle: "Өткен сабақтар мен жазбалар", attendanceTitle: "Қатысу және тәртіп", strikes: "Себепсіз қатыспау:", strikesHelp: "Себепсіз 3 рет қатыспаған аккаунт қайта тіркелу құқығынсыз автоматты түрде шығарылады.", myCourses: "Менің курстарым", overviewTitle: "Оқу шолуы", heroLead: "Кесте, қатысу және материалдар — бәрі бір жерде.", heroGreeting: "Сәлем, {name}!", nextSessionLabel: "Жақын созвон", nextNone: "Әзірге жоқ", recordingsLabel: "Сабақ жазбалары",
         createSession: "Онлайн созвон құру", courseAndFlow: "Пән және лек", sessionTitle: "Сабақ тақырыбы", sessionDate: "Басталу күні мен уақыты", meetLink: "Google Meet сілтемесі *", materialsLink: "Материалдарға сілтеме (Google Диск)", recordingLink: "Созвон жазбасына сілтеме (Google Диск / YouTube)", addHomework: "Үй тапсырмасын қосу (қалауыңша)", homeworkText: "Үй тапсырмасының сипаттамасы", homeworkLink: "Google Дисктегі ҮТ файлына сілтеме", publishSession: "Сабақты жариялау", mySessions: "Менің сабақтарым және қатысу", editSession: "Сабақты өңдеу", saveChanges: "Өзгерістерді сақтау",
-        tutorOverviewEyebrow: "Тьютор кабинеті", tutorHeroLead: "Топтар, оқушылар және созвондар — бәрі бір экранда.", tutorHeroGreeting: "Сәлеметсіз бе, {name}!", tutorStatGroups: "Топтар", tutorStatStudents: "Оқушылар", tutorStatSessions: "Сабақтар", tutorStatNext: "Жақын созвон", tutorGroupsTitle: "Менің топтарым мен оқушыларым", tutorSearch: "Оқушыны немесе топты іздеу", tutorBadgeStudents: "оқушы", tutorStudentsWord: "оқушы", tutorPendingWord: "тексеруде", tutorStrikesWord: "себепсіз қатыспау", tutorNoStudents: "Топта әзірге мақұлданған оқушы жоқ.", tutorNoGroups: "Әзірге тағайындалған топ жоқ.", tutorEmptySearch: "Ештеңе табылмады.",
+        tutorOverviewEyebrow: "Тьютор кабинеті", tutorHeroLead: "Топтар, оқушылар және созвондар — бәрі бір экранда.", tutorHeroGreeting: "Сәлеметсіз бе, {name}!", tutorStatGroups: "Топтар", tutorStatStudents: "Оқушылар", tutorStatSessions: "Сабақтар", tutorStatNext: "Жақын созвон", tutorGroupsTitle: "Менің топтарым мен оқушыларым", tutorSearch: "Оқушыны немесе топты іздеу", tutorBadgeStudents: "оқушы", tutorStudentsWord: "оқушы", tutorPendingWord: "тексеруде", tutorStrikesWord: "себепсіз қатыспау", tutorNoStudents: "Топта әзірге бекітілген оқушы жоқ.", tutorNoGroups: "Әзірге тағайындалған топ жоқ.", tutorEmptySearch: "Ештеңе табылмады.",
         pendingApps: "Жаңа өтінімдер", activeRu: "Белсенді RU", activeKz: "Белсенді ҚАЗ", expelled: "Шығарылғандар", allStudents: "Барлық оқушылар және 2-тур", tutorAssignment: "Тьюторларды тағайындау", blacklist: "Қара тізім (3 рет қатыспау)", studentManagement: "Оқушылар құрамын басқару", studentSearch: "Аты-жөні немесе телефон бойынша іздеу", allStatuses: "Барлық мәртебе", allLanguages: "Барлық тіл", statusActive: "Белсенді", statusExpelled: "Шығарылған", statusRound2: "2-турдан өтпеді",
         pendingBanner: "Өтінімің курс директорының тексеруінде. Созвондарға қолжетімділік мақұлданғаннан кейін ашылады.", expelledBanner: "Себепсіз 3 рет қатыспағаның үшін курстан шығарылдың.", eliminatedBanner: "Оқу олимпиаданың 2-туры нәтижесі бойынша аяқталды.", noCourses: "Әзірге мақұлданған курс жоқ.", noUpcoming: "Жақын созвондар әзірге жоқ.", noArchive: "Мұрағатта сабақтар әзірге жоқ.", allCourses: "Барлығы", mandatory: "Міндетті", profile: "Бейіндік", today: "Бүгін", startsIn: "Басталуына: ", started: "Басталып кетті", meet: "Google Meet-ке кіру →", materials: "Материалдар", recording: "Созвон жазбасы", homework: "Үй тапсырмасы:", openHomework: "ҮТ файлын ашу", homeworkDefault: "Сілтемеден қара",
-        noTutorSessions: "Әлі бірде-бір сабақ құрмадың.", attendance: "Қатысу", present: "Қатысты", unexcused: "Себепсіз қатыспады", excused: "Себепті", noActiveStudents: "Бұл пәнде белсенді оқушылар әзірге жоқ.", sessionSaved: "Сабақ жарияланды!", changesSaved: "Өзгерістер сақталды.", deleteSession: "Жою", edit: "Өңдеу", deleteConfirm: "Бұл сабақты жою керек пе? Бұл әрекетті қайтару мүмкін емес.", deleted: "Сабақ жойылды.",
+        noTutorSessions: "Әлі бірде-бір сабақ құрмадың.", attendance: "Қатысу", present: "Қатысты", unexcused: "Себепсіз қатыспады", excused: "Себепті", noActiveStudents: "Бұл пәнде саған бекітілген белсенді оқушылар әзірге жоқ.", sessionSaved: "Сабақ жарияланды!", changesSaved: "Өзгерістер сақталды.", deleteSession: "Жою", edit: "Өңдеу", deleteConfirm: "Бұл сабақты жою керек пе? Бұл әрекетті қайтару мүмкін емес.", deleted: "Сабақ жойылды.",
         pendingApproval: "Директор мақұлдауын күтіп тұр", noPending: "Жаңа өтінімдер жоқ.", accept: "Қабылдау", reject: "Қабылдамау", courses: "Курстар", notSelected: "Таңдалмаған", phone: "Тел", studentListEmpty: "Таңдалған сүзгілерге сай оқушылар жоқ.", status: "Мәртебе", stage: "Кезең", passedFinal: "Финалға өтті", failedRound2: "2-турдан өтпеді", restore: "Страйкты өшіру және қалпына келтіру", restored: "Оқушы қалпына келтірілді, байланыстар бұғаттан шығарылды.", noBlocked: "Тізім бос.", tutorNotFound: "Мұндай email-мен қолданушы табылмады. Алдымен ол тіркелуі керек.", tutorAssigned: "Тьютор тағайындалды!", tutorEnrollmentsCleared: "Оқушының курсқа жазылу жазбалары жойылды.", tutorCleanupFailed: "Оқушы жазбаларын жою мүмкін болмады: Supabase-тегі enrollments кестесіне RLS рұқсаттарын тексер.", tutorDirectorConflict: "Бұл қолданушы — директор. Оның рөлін тьюторға өзгерту мүмкін емес.", tutorPendingTitle: "Тьютор өтінімі жіберілді", tutorPendingLead: "Директор өтінімді тексеріп, курс тағайындайды. Кабинетке қолжетімділік мақұлданғаннан кейін ашылады.", tutorPendingRejected: "Тьютор рөліне өтінім директормен қабылданбады.", tutorAppsTitle: "Тьютор рөліне өтінімдер", tutorAppsEmpty: "Жаңа тьютор өтінімдері жоқ.", tutorAppCourse: "Курс", tutorAppApprove: "Мақұлдау", tutorAppReject: "Қабылдамау", tutorAppApproved: "Тьютор мақұлданып, курсқа байланыстырылды.", tutorAppRejected: "Тьютор өтінімі қабылданбады.", tutorAppNoCourse: "Тьютор үшін курс таңдалмаған.", roleStudent: "оқушы", roleTutor: "тьютор", roleDirector: "директор",
+        tutorLabel: "Тьютор", noTutorAssigned: "Тьюторсыз", tutorAssignedStudent: "Тьютор оқушыға байланыстырылды.", tutorUnlinked: "Тьютор курстан ажыратылды.", unlinkTutor: "Ажырату",
         resetEmailNeeded: "Қалпына келтіру сілтемесін жіберу үшін жоғарыдағы өріске email-іңді енгіз.", resetSent: "Егер бұл email-мен аккаунт болса, хат жіберілді. «Кіріс» және «Спам» бумаларын тексер.", passwordUpdated: "Құпиясөз жаңартылды! Жеке кабинет ашылуда...", loginError: "Кіру қатесі: ", updatePasswordError: "Құпиясөзді жаңарту мүмкін болмады: ",
         noStudentsAccepted: "Қабылданған оқушылар әзірге жоқ.", stActive: "Белсенді", stPending: "Тексеруде", stExpelled: "Шығарылған", stEliminated: "2-турдан өтпеді",
         stageRound2: "2-тур", stageFinal: "Финал", strikesShort: "Себепсіз қатыспау", attendancePrefix: "Қатысу: ", past: "Өтті",
@@ -1736,7 +1766,7 @@
         autoExpelled: "Оқушы себепсіз 3 рет қатыспағаны үшін автоматты түрде шығарылды.",
         hourShort: "сағ", minShort: "мин", dateLocale: "kk-KZ", assignTutorBtn: "Тьютор етіп тағайындау", close: "Жабу",
         phSessionTitle: "2-тур есептерін талдау", phMeet: "https://meet.google.com/...", phMaterials: "https://drive.google.com/...", phRecording: "https://drive.google.com/...", phHwText: "Файлдағы №1-10 есептерді шығар", phTutorEmail: "Тіркелген тьютордың email-і",
-        chatTitle: "Лек чаты", chatPlaceholder: "Хабарлама жазу...", chatSend: "Жіберу", chatEmpty: "Соңғы 7 күнде хабарламалар жоқ.", chatStaffRoom: "Команда чаты (тьюторлар және директор)", chatCooldown: "Келесі хабарлама алдында 2 секунд күт.", chatLoading: "Жүктелуде..."
+        chatTitle: "Лек чаты және ЖХ", chatPlaceholder: "Хабарлама жазу...", chatSend: "Жіберу", chatEmpty: "Соңғы 7 күнде хабарламалар жоқ.", chatStaffRoom: "Команда чаты (тьюторлар және директор)", chatCooldown: "Келесі хабарлама алдында 2 секунд күт.", chatLoading: "Жүктелуде...", chatGroupGeneral: "Жалпы чаттар", chatGroupDm: "Жеке хабарламалар (ЖХ)", chatDmPrefix: "ЖХ", chatDirectorName: "Директор"
       }
     };
 
@@ -1763,7 +1793,7 @@
       applyAppTranslations();
       if (!currentProfile) return;
       document.getElementById("userRoleDisplay").textContent = t(`role${currentProfile.role[0].toUpperCase()}${currentProfile.role.slice(1)}`);
-      if (currentProfile.role === "student") {renderStudentOverview(); renderStudentSchedule(); refreshChatRoomLabels();}
+      if (currentProfile.role === "student") {renderStudentCourses(); renderStudentOverview(); renderStudentSchedule(); refreshChatRoomLabels();}
       if (currentProfile.role === "tutor" && currentProfile.status === "active") {loadTutorDashboard();}
       if (currentProfile.role === "director") {loadDirectorDashboard();}
     }
@@ -1834,11 +1864,19 @@
       if (profile.role === "director") loadDirectorDashboard();
     }
 
+    function stopChatPolling() {
+      if (chatPollTimer) {
+        clearInterval(chatPollTimer);
+        chatPollTimer = null;
+      }
+    }
+
     function showOnly(viewId) {
       ["loginView", "resetPassView", "tutorPendingView", "studentView", "tutorView", "directorView"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
       if (["loginView", "resetPassView", "tutorPendingView"].includes(viewId)) {
+        stopChatPolling();
         document.getElementById("courseChatCard")?.classList.add("hidden");
       }
     }
@@ -1849,6 +1887,7 @@
         showOnly("resetPassView");
       }
     });
+
     async function requestResetFromApp() {
       const msg = document.getElementById("loginMsg");
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
@@ -1897,12 +1936,40 @@
     }
 
     async function logout() {
-      if (chatSubscription && chatSb) await chatSb.removeChannel(chatSubscription);
+      stopChatPolling();
       await sb.auth.signOut();
       location.reload();
     }
 
     /* ================= КАБИНЕТ УЧЕНИКА ================= */
+    function renderStudentCourses() {
+      const coursesBox = document.getElementById("studentCoursesList");
+      if (!coursesBox) return;
+      if (!studentEnrollments.length) {
+        coursesBox.innerHTML = `<p style='font-size:13px;color:var(--muted)'>${t("noCourses")}</p>`;
+        return;
+      }
+      coursesBox.innerHTML = studentEnrollments.map(e => {
+        const contacts = [
+          e.tutor?.phone ? `${t("phone")}: ${escapeHtml(e.tutor.phone)}` : "",
+          e.tutor?.telegram ? `TG: ${escapeHtml(e.tutor.telegram)}` : ""
+        ].filter(Boolean).join(" • ");
+        const contactsStr = contacts ? ` • ${contacts}` : "";
+        const tutorLine = e.tutor
+          ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${t("tutorLabel")}: <strong>${escapeHtml(e.tutor.full_name)}</strong>${contactsStr}</div>`
+          : "";
+        return `
+          <div class="item-row">
+            <div>
+              <strong>${escapeHtml(courseTitle(e.courses))}</strong>
+              ${tutorLine}
+            </div>
+            <span class="role-badge">${e.courses.category === "mandatory" ? t("mandatory") : t("profile")}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
     async function loadStudentDashboard() {
       showOnly("studentView");
       const banner = document.getElementById("studentStatusBanner");
@@ -1911,18 +1978,21 @@
       if (currentProfile.status === "pending") {
         banner.innerHTML = `<div class="status-banner status-pending">${t("pendingBanner")}</div>`;
         content.classList.add("hidden");
+        stopChatPolling();
         document.getElementById("courseChatCard")?.classList.add("hidden");
         return;
       }
       if (currentProfile.status === "expelled") {
         banner.innerHTML = `<div class="status-banner status-danger">${t("expelledBanner")}</div>`;
         content.classList.add("hidden");
+        stopChatPolling();
         document.getElementById("courseChatCard")?.classList.add("hidden");
         return;
       }
       if (currentProfile.status === "eliminated_round2") {
         banner.innerHTML = `<div class="status-banner status-danger">${t("eliminatedBanner")}</div>`;
         content.classList.add("hidden");
+        stopChatPolling();
         document.getElementById("courseChatCard")?.classList.add("hidden");
         return;
       }
@@ -1934,30 +2004,43 @@
 
       const {data: enrollments} = await sb
         .from("enrollments")
-        .select("course_id, status, courses(id, title_ru, title_kz, category, language)")
+        .select("id, course_id, status, tutor_id, dm_room_id, courses(id, title_ru, title_kz, category, language)")
         .eq("student_id", currentProfile.id)
         .eq("status", "approved");
 
-      const coursesBox = document.getElementById("studentCoursesList");
       if (!enrollments || enrollments.length === 0) {
         studentEnrollments = [];
         studentSessions = [];
         renderStudentOverview();
-        coursesBox.innerHTML = `<p style='font-size:13px;color:var(--muted)'>${t("noCourses")}</p>`;
+        renderStudentCourses();
         document.getElementById("studentCourseFilters").innerHTML = "";
         document.getElementById("studentUpcomingList").innerHTML = "";
         document.getElementById("studentArchiveList").innerHTML = "";
+        stopChatPolling();
         document.getElementById("courseChatCard")?.classList.add("hidden");
         return;
       }
 
+      // Загружаем ТОЛЬКО привязанных к этому ученику тьюторов (по enrollments.tutor_id)
+      const boundTutorIds = [...new Set(enrollments.map(e => e.tutor_id).filter(Boolean))];
+      const tutorsById = {};
+      if (boundTutorIds.length > 0) {
+        const {data: tutorsData} = await sb
+          .from("profiles")
+          .select("id, full_name, telegram, phone")
+          .in("id", boundTutorIds)
+          .eq("role", "tutor");
+        (tutorsData || []).forEach(tutor => {
+          tutorsById[tutor.id] = tutor;
+        });
+      }
+
+      enrollments.forEach(e => {
+        e.tutor = e.tutor_id ? (tutorsById[e.tutor_id] || null) : null;
+      });
+
       studentEnrollments = enrollments;
-      coursesBox.innerHTML = enrollments.map(e => `
-    <div class="item-row">
-      <strong>${escapeHtml(courseTitle(e.courses))}</strong>
-      <span class="role-badge">${e.courses.category === "mandatory" ? t("mandatory") : t("profile")}</span>
-    </div>
-  `).join("");
+      renderStudentCourses();
 
       const courseIds = enrollments.map(e => e.course_id);
       const {data: sessions} = await sb
@@ -1966,13 +2049,31 @@
         .in("course_id", courseIds)
         .order("scheduled_at", {ascending: true});
 
-      studentSessions = sessions || [];
+      const boundTutorByCourse = {};
+      enrollments.forEach(e => {
+        boundTutorByCourse[e.course_id] = e.tutor_id || null;
+      });
+
+      studentSessions = (sessions || []).filter(s => {
+        const assignedTutorId = boundTutorByCourse[s.course_id];
+        if (!assignedTutorId) return true;
+        return !s.tutor_id || String(s.tutor_id) === String(assignedTutorId);
+      });
+
       studentCourseFilter = "all";
       renderStudentOverview();
       renderStudentSchedule();
       clearInterval(studentScheduleTimer);
       studentScheduleTimer = setInterval(renderStudentSchedule, 60000);
-      initCourseChat(enrollments.map(e => e.courses).filter(Boolean));
+
+      const dmSources = enrollments
+        .filter(e => e.tutor && e.dm_room_id)
+        .map(e => ({
+          dmRoomId: e.dm_room_id,
+          peerName: e.tutor.full_name,
+          course: e.courses
+        }));
+      initCourseChat(enrollments.map(e => e.courses).filter(Boolean), dmSources);
     }
 
     function escapeHtml(value) {
@@ -2034,13 +2135,17 @@
       const start = new Date(session.scheduled_at);
       const isToday = start.toDateString() === new Date().toDateString();
       const badge = isArchive ? t("past") : (isToday ? `${t("today")} · ${timeUntilSession(session.scheduled_at)}` : timeUntilSession(session.scheduled_at));
+      const boundEnrollment = studentEnrollments.find(e => String(e.course_id) === String(session.course_id));
+      const tutorTag = boundEnrollment?.tutor
+        ? `<span>• ${t("tutorLabel")}: <strong>${escapeHtml(boundEnrollment.tutor.full_name)}</strong></span>`
+        : "";
       const links = [
         !isArchive ? icsLink(session) : "",
         !isArchive && session.meet_url ? `<a class="tag-link" href="${safeUrl(session.meet_url)}" target="_blank" rel="noopener">${t("meet")}</a>` : "",
         session.materials_drive_url ? `<a class="tag-link drive" href="${safeUrl(session.materials_drive_url)}" target="_blank" rel="noopener">${t("materials")}</a>` : "",
         session.recording_drive_url ? `<a class="tag-link rec" href="${safeUrl(session.recording_drive_url)}" target="_blank" rel="noopener">${t("recording")}</a>` : ""
       ].join("");
-      return `<div class="item-row" style="display:block"><div><strong>${escapeHtml(title)}: ${escapeHtml(session.title)}</strong><div class="session-meta"><span>${formatSessionDate(session.scheduled_at)}</span><span class="time-badge ${isArchive ? "past" : isToday ? "today" : ""}">${escapeHtml(badge)}</span></div></div><div class="links-row">${links}</div>${session.homework_enabled ? `<div class="hw-box"><strong>${t("homework")}</strong> ${escapeHtml(session.homework_text || t("homeworkDefault"))}${session.homework_drive_url ? ` — <a href="${safeUrl(session.homework_drive_url)}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:800">${t("openHomework")}</a>` : ""}</div>` : ""}</div>`;
+      return `<div class="item-row" style="display:block"><div><strong>${escapeHtml(title)}: ${escapeHtml(session.title)}</strong><div class="session-meta"><span>${formatSessionDate(session.scheduled_at)}</span>${tutorTag}<span class="time-badge ${isArchive ? "past" : isToday ? "today" : ""}">${escapeHtml(badge)}</span></div></div><div class="links-row">${links}</div>${session.homework_enabled ? `<div class="hw-box"><strong>${t("homework")}</strong> ${escapeHtml(session.homework_text || t("homeworkDefault"))}${session.homework_drive_url ? ` — <a href="${safeUrl(session.homework_drive_url)}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:800">${t("openHomework")}</a>` : ""}</div>` : ""}</div>`;
     }
 
     function renderStudentSchedule() {
@@ -2065,8 +2170,16 @@
 
       const {data: assigned} = await sb
         .from("tutor_courses")
-        .select("course_id, courses(id, title_ru, title_kz, language)")
+        .select("course_id, dm_room_id, courses(id, title_ru, title_kz, language)")
         .eq("tutor_id", currentProfile.id);
+
+      tutorStaffDmRooms = (assigned || [])
+        .filter(a => a.courses && a.dm_room_id)
+        .map(a => ({
+          dmRoomId: a.dm_room_id,
+          peerKey: "chatDirectorName",
+          course: a.courses
+        }));
 
       let courses = (assigned || []).map(a => a.courses).filter(Boolean);
       let fallback = false;
@@ -2082,7 +2195,24 @@
 
       await loadTutorGroups(courses, fallback);
       loadTutorSessions();
-      initCourseChat(fallback ? tutorGroups.map(g => g.course) : courses);
+
+      const studentDmRooms = [];
+      tutorGroups.forEach(group => {
+        group.students.forEach(st => {
+          if (st.dm_room_id) {
+            studentDmRooms.push({
+              dmRoomId: st.dm_room_id,
+              peerName: st.full_name,
+              course: group.course
+            });
+          }
+        });
+      });
+
+      initCourseChat(
+        fallback ? tutorGroups.map(g => g.course) : courses,
+        [...tutorStaffDmRooms, ...studentDmRooms]
+      );
     }
 
     async function loadTutorGroups(courses, fallback) {
@@ -2091,19 +2221,22 @@
       if (ids.length) {
         const {data} = await sb
           .from("enrollments")
-          .select("course_id, status, profiles(id, full_name, role, status, unexcused_absences, phone)")
+          .select("course_id, status, tutor_id, dm_room_id, profiles(id, full_name, role, status, unexcused_absences, phone)")
           .in("course_id", ids);
         rows = data || [];
       }
 
       tutorGroups = courses.map(course => {
-        const courseRows = rows.filter(row => String(row.course_id) === String(course.id));
+        const courseRows = rows.filter(row =>
+          String(row.course_id) === String(course.id) &&
+          String(row.tutor_id || "") === String(currentProfile.id)
+        );
         const seen = new Set();
         const students = [];
         courseRows.forEach(row => {
           if (row.status !== "approved" || !row.profiles || row.profiles.role !== "student" || seen.has(row.profiles.id)) return;
           seen.add(row.profiles.id);
-          students.push(row.profiles);
+          students.push({...row.profiles, dm_room_id: row.dm_room_id});
         });
         return {
           course,
@@ -2349,7 +2482,7 @@
 
       const {data: enrolled} = await sb
         .from("enrollments")
-        .select("student_id, profiles(id, full_name, role, status, unexcused_absences)")
+        .select("student_id, tutor_id, profiles(id, full_name, role, status, unexcused_absences)")
         .eq("course_id", courseId)
         .eq("status", "approved");
 
@@ -2362,6 +2495,7 @@
       (existingAtt || []).forEach(a => attMap[a.student_id] = a.status);
 
       const students = (enrolled || [])
+        .filter(e => currentProfile.role !== "tutor" || String(e.tutor_id || "") === String(currentProfile.id))
         .map(e => e.profiles)
         .filter(p => p && p.role === "student" && p.status === "active");
       const box = document.getElementById("attendanceStudentsList");
@@ -2475,6 +2609,43 @@
       return map[stage] || stage || "—";
     }
 
+    function buildCourseTutorOptionsHtml(courseId, selectedTutorId) {
+      const tutors = directorCourseTutors[courseId] || [];
+      const effectiveSelected = selectedTutorId || (tutors.length === 1 ? tutors[0].id : "");
+      let html = `<option value="">${escapeHtml(t("noTutorAssigned"))}</option>`;
+      tutors.forEach(tutor => {
+        const sel = String(tutor.id) === String(effectiveSelected) ? "selected" : "";
+        html += `<option value="${tutor.id}" ${sel}>${escapeHtml(tutor.full_name)}</option>`;
+      });
+      return html;
+    }
+
+    function refreshDirectorChatRooms() {
+      const dmSources = [];
+      (directorTutorLinks || []).forEach(l => {
+        if (l.dm_room_id && l.profiles && l.courses) {
+          dmSources.push({
+            dmRoomId: l.dm_room_id,
+            peerName: `${l.profiles.full_name} (${t("roleTutor")})`,
+            course: l.courses
+          });
+        }
+      });
+      (directorStudents || []).forEach(st => {
+        if (st.status !== "active") return;
+        (st.enrollments || []).forEach(e => {
+          if (e.status === "approved" && e.dm_room_id && e.courses) {
+            dmSources.push({
+              dmRoomId: e.dm_room_id,
+              peerName: st.full_name,
+              course: e.courses
+            });
+          }
+        });
+      });
+      initCourseChat(directorCoursesList, dmSources);
+    }
+
     async function loadDirectorStats() {
       const [pending, activeRu, activeKz, expelled] = await Promise.all([
         sb.from("profiles").select("*", {count: "exact", head: true}).eq("role", "student").eq("status", "pending"),
@@ -2490,15 +2661,16 @@
 
     async function loadDirectorDashboard() {
       showOnly("directorView");
-      const [, , , , , coursesRes] = await Promise.all([
+      await loadDirectorTutors();
+      const [, , , , coursesRes] = await Promise.all([
         loadDirectorStats(),
         loadDirectorApps(),
         loadDirectorStudents(),
-        loadDirectorTutors(),
         loadDirectorBlocked(),
         sb.from("courses").select("id, title_ru, title_kz, language").order("id")
       ]);
-      initCourseChat(coursesRes?.data || []);
+      directorCoursesList = coursesRes?.data || [];
+      refreshDirectorChatRooms();
       if (!directorStatsTimer) {
         directorStatsTimer = setInterval(() => {
           if (!document.getElementById("directorView").classList.contains("hidden")) loadDirectorStats();
@@ -2509,27 +2681,38 @@
     async function loadDirectorApps() {
       const {data: pending} = await sb
         .from("profiles")
-        .select("*, enrollments(id, course_id, courses(title_ru, title_kz, category))")
+        .select("*, enrollments(id, course_id, tutor_id, courses(title_ru, title_kz, category))")
         .eq("role", "student")
         .eq("status", "pending");
 
+      directorPendingApps = pending || [];
+      renderDirectorApps();
+    }
+
+    function renderDirectorApps() {
       const box = document.getElementById("dirAppsList");
-      if (!pending || pending.length === 0) {
+      if (!box) return;
+      if (!directorPendingApps.length) {
         box.innerHTML = `<p style="font-size:13px;color:var(--muted)">${t("noPending")}</p>`;
         return;
       }
 
-      box.innerHTML = pending.map(st => {
-        const coursesStr = (st.enrollments || [])
-          .map(e => courseTitle(e.courses))
-          .filter(Boolean)
-          .join(", ") || t("notSelected");
+      box.innerHTML = directorPendingApps.map(st => {
+        const enrollmentsHtml = (st.enrollments || []).map(e => `
+          <div class="student-tutor-assign-row">
+            <span><strong>${escapeHtml(courseTitle(e.courses))}:</strong></span>
+            <select class="input" data-app-enrollment-tutor="${e.id}">
+              ${buildCourseTutorOptionsHtml(e.course_id, e.tutor_id)}
+            </select>
+          </div>
+        `).join("") || `<div style="font-size:12px;margin-top:4px"><strong>${t("courses")}:</strong> ${t("notSelected")}</div>`;
+
         return `
       <div class="item-row">
         <div>
           <strong>${escapeHtml(st.full_name)}</strong> (${String(st.language || "").toUpperCase()} • ${escapeHtml(stageLabel(st.stage))})
           <div style="font-size:12px;color:var(--muted)">${t("phone")}: ${escapeHtml(st.phone)} | Email: ${escapeHtml(st.email)} | TG: ${escapeHtml(st.telegram || "-")}</div>
-          <div style="font-size:12px;margin-top:4px"><strong>${t("courses")}:</strong> ${escapeHtml(coursesStr)}</div>
+          <div class="student-tutor-assign-list">${enrollmentsHtml}</div>
         </div>
         <div style="display:flex;gap:8px">
           <button class="btn btn-success btn-sm" onclick="decideStudent('${st.id}', true)">${t("accept")}</button>
@@ -2542,20 +2725,49 @@
 
     async function decideStudent(studentId, approve) {
       await sb.from("profiles").update({status: approve ? "active" : "eliminated_round2"}).eq("id", studentId);
-      await sb.from("enrollments").update({status: approve ? "approved" : "rejected"}).eq("student_id", studentId);
+
+      const appStudent = directorPendingApps.find(st => String(st.id) === String(studentId));
+      const enrollments = appStudent?.enrollments || [];
+
+      if (approve && enrollments.length > 0) {
+        for (const enr of enrollments) {
+          const select = document.querySelector(`[data-app-enrollment-tutor="${enr.id}"]`);
+          const selectedTutorId = select ? (select.value || null) : null;
+          await sb.from("enrollments").update({status: "approved", tutor_id: selectedTutorId}).eq("id", enr.id);
+        }
+      } else {
+        await sb.from("enrollments").update({status: approve ? "approved" : "rejected", tutor_id: null}).eq("student_id", studentId);
+      }
+
       await Promise.all([loadDirectorApps(), loadDirectorStudents(), loadDirectorStats()]);
+      refreshDirectorChatRooms();
     }
 
     async function loadDirectorStudents() {
       const {data: students} = await sb
         .from("profiles")
-        .select("*")
+        .select("*, enrollments(id, course_id, status, tutor_id, dm_room_id, courses(id, title_ru, title_kz, language))")
         .eq("role", "student")
         .neq("status", "pending")
         .order("created_at", {ascending: false});
 
       directorStudents = students || [];
       renderDirectorStudents();
+    }
+
+    async function assignStudentCourseTutor(enrollmentId, tutorId) {
+      const msg = document.getElementById("dirStudentMsg");
+      const {error} = await sb
+        .from("enrollments")
+        .update({tutor_id: tutorId || null})
+        .eq("id", enrollmentId);
+
+      if (error) {
+        msg.innerHTML = `<div class="alert alert-err">${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      msg.innerHTML = `<div class="alert alert-ok">${t("tutorAssignedStudent")}</div>`;
+      await loadDirectorStudents();
     }
 
     function renderDirectorStudents() {
@@ -2585,11 +2797,31 @@
         return;
       }
 
-      box.innerHTML = filtered.map(st => `
+      box.innerHTML = filtered.map(st => {
+        const approvedEnrollments = (st.enrollments || []).filter(e => e.status === "approved");
+        const tutorSelectorsHtml = approvedEnrollments.map(e => {
+          const tutors = directorCourseTutors[e.course_id] || [];
+          let opts = `<option value="">${escapeHtml(t("noTutorAssigned"))}</option>`;
+          tutors.forEach(tutor => {
+            const sel = String(tutor.id) === String(e.tutor_id || "") ? "selected" : "";
+            opts += `<option value="${tutor.id}" ${sel}>${escapeHtml(tutor.full_name)}</option>`;
+          });
+          return `
+            <div class="student-tutor-assign-row">
+              <span>${escapeHtml(courseTitle(e.courses))} — ${t("tutorLabel")}:</span>
+              <select class="input" onchange="assignStudentCourseTutor('${e.id}', this.value)">
+                ${opts}
+              </select>
+            </div>
+          `;
+        }).join("");
+
+        return `
     <div class="item-row">
       <div>
         <strong>${escapeHtml(st.full_name)}</strong> • ${t("status")}: <strong>${statusLabel(st.status)}</strong> • ${t("stage")}: <strong>${stageLabel(st.stage)}</strong>
         <div style="font-size:12px;color:var(--muted)">${t("strikesShort")}: ${Number(st.unexcused_absences) || 0}/3 • ${String(st.language || "").toUpperCase()} • ${escapeHtml(st.phone || "")}</div>
+        ${tutorSelectorsHtml ? `<div class="student-tutor-assign-list">${tutorSelectorsHtml}</div>` : ""}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         ${st.status === "active" && st.stage === "round2" ? `
@@ -2601,12 +2833,14 @@
         ` : ""}
       </div>
     </div>
-  `).join("");
+  `;
+      }).join("");
     }
 
     async function updateStage(studentId, stage, status) {
       await sb.from("profiles").update({stage, status}).eq("id", studentId);
       await Promise.all([loadDirectorStudents(), loadDirectorStats()]);
+      refreshDirectorChatRooms();
     }
 
     async function restoreStudent(studentId) {
@@ -2625,6 +2859,33 @@
       if (student?.email) await sb.from("blocked_contacts").delete().eq("email", student.email);
       msg.innerHTML = `<div class="alert alert-ok">${t("restored")}</div>`;
       await Promise.all([loadDirectorStudents(), loadDirectorStats(), loadDirectorBlocked()]);
+      refreshDirectorChatRooms();
+    }
+
+    async function unlinkTutorCourse(tutorId, courseId) {
+      const msg = document.getElementById("dirTutorMsg");
+      const {error} = await sb
+        .from("tutor_courses")
+        .delete()
+        .eq("tutor_id", tutorId)
+        .eq("course_id", courseId);
+
+      if (error) {
+        msg.innerHTML = `<div class="alert alert-err">${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      await sb
+        .from("enrollments")
+        .update({tutor_id: null})
+        .eq("course_id", courseId)
+        .eq("tutor_id", tutorId);
+
+      msg.innerHTML = `<div class="alert alert-ok">${t("tutorUnlinked")}</div>`;
+      await loadDirectorTutors();
+      renderDirectorApps();
+      await loadDirectorStudents();
+      refreshDirectorChatRooms();
     }
 
     async function loadDirectorTutors() {
@@ -2641,11 +2902,26 @@
 
       const {data: links} = await sb
         .from("tutor_courses")
-        .select("tutor_id, course_id, profiles(full_name, email), courses(title_ru, title_kz, language)");
+        .select("tutor_id, course_id, dm_room_id, profiles(id, full_name, email), courses(id, title_ru, title_kz, language)");
 
-      document.getElementById("dirTutorsList").innerHTML = (links || []).map(l => `
+      directorTutorLinks = links || [];
+      directorCourseTutors = {};
+      directorTutorLinks.forEach(l => {
+        if (!l.course_id || !l.profiles) return;
+        if (!directorCourseTutors[l.course_id]) directorCourseTutors[l.course_id] = [];
+        if (!directorCourseTutors[l.course_id].some(tutor => String(tutor.id) === String(l.tutor_id))) {
+          directorCourseTutors[l.course_id].push({
+            id: l.tutor_id,
+            full_name: l.profiles.full_name,
+            email: l.profiles.email
+          });
+        }
+      });
+
+      document.getElementById("dirTutorsList").innerHTML = directorTutorLinks.map(l => `
     <div class="item-row">
       <span><strong>${escapeHtml(l.profiles?.full_name)}</strong> (${escapeHtml(l.profiles?.email)}) → ${escapeHtml(courseTitle(l.courses))} (${String(l.courses?.language || "").toUpperCase()})</span>
+      <button class="btn btn-outline btn-sm" onclick="unlinkTutorCourse('${l.tutor_id}', ${l.course_id})">${t("unlinkTutor")}</button>
     </div>
   `).join("");
 
@@ -2697,9 +2973,12 @@
       }
       await sb.from("enrollments").delete().eq("student_id", userId);
       await sb.from("profiles").update({role: "tutor", status: "active", unexcused_absences: 0}).eq("id", userId);
-      await sb.from("tutor_courses").upsert({tutor_id: userId, course_id: courseId});
+      await sb.from("tutor_courses").upsert({tutor_id: userId, course_id: courseId}, {onConflict: "tutor_id,course_id"});
       msg.innerHTML = `<div class="alert alert-ok">${t("tutorAppApproved")}</div>`;
-      await Promise.all([loadDirectorTutors(), loadDirectorStats()]);
+      await loadDirectorTutors();
+      renderDirectorApps();
+      await Promise.all([loadDirectorStudents(), loadDirectorStats()]);
+      refreshDirectorChatRooms();
     }
 
     async function rejectTutorApplication(userId) {
@@ -2737,9 +3016,16 @@
       }
 
       await sb.from("profiles").update({role: "tutor", status: "active", unexcused_absences: 0}).eq("id", user.id);
-      await sb.from("tutor_courses").upsert({tutor_id: user.id, course_id: courseId});
+      const {error: linkError} = await sb.from("tutor_courses").upsert({tutor_id: user.id, course_id: courseId}, {onConflict: "tutor_id,course_id"});
+      if (linkError) {
+        msg.innerHTML = `<div class="alert alert-err">${escapeHtml(linkError.message)}</div>`;
+        return;
+      }
       msg.innerHTML = `<div class="alert alert-ok">${t("tutorAssigned")} ${t("tutorEnrollmentsCleared")}</div>`;
-      await Promise.all([loadDirectorTutors(), loadDirectorStudents(), loadDirectorStats()]);
+      await loadDirectorTutors();
+      renderDirectorApps();
+      await Promise.all([loadDirectorStudents(), loadDirectorStats()]);
+      refreshDirectorChatRooms();
     }
 
     async function loadDirectorBlocked() {
@@ -2757,91 +3043,116 @@
   `).join("");
     }
 
-    /* ================= ЧАТ НА ВТОРОЙ БАЗЕ SUPABASE ================= */
-    function buildChatRoomsList(coursesList) {
+    /* ================= ЧАТ И ЛИЧНЫЕ СООБЩЕНИЯ (ВТОРАЯ БАЗА SUPABASE) ================= */
+    function buildChatRoomsList(coursesList, dmSources) {
       const rooms = [];
       if (currentProfile.role === "tutor" || currentProfile.role === "director") {
-        rooms.push({id: "staff", label: t("chatStaffRoom")});
+        rooms.push({id: "staff", group: "general", label: t("chatStaffRoom")});
       }
       (coursesList || []).forEach(c => {
         if (!c || !c.id) return;
         const langTag = c.language ? ` (${String(c.language).toUpperCase()})` : "";
-        rooms.push({id: `course_${c.id}`, label: `${courseTitle(c)}${langTag}`});
+        rooms.push({id: `course_${c.id}`, group: "general", label: `${courseTitle(c)}${langTag}`});
+      });
+
+      const seenDm = new Set();
+      (dmSources || []).forEach(dm => {
+        if (!dm || !dm.dmRoomId || seenDm.has(dm.dmRoomId)) return;
+        seenDm.add(dm.dmRoomId);
+        const peer = dm.peerKey ? t(dm.peerKey) : (dm.peerName || "");
+        const cTitle = dm.course ? ` — ${courseTitle(dm.course)}` : "";
+        rooms.push({
+          id: `dm_${dm.dmRoomId}`,
+          group: "dm",
+          label: `${t("chatDmPrefix")}: ${peer}${cTitle}`
+        });
       });
       return rooms;
+    }
+
+    function renderChatRoomOptions() {
+      const select = document.getElementById("chatRoomSelect");
+      if (!select) return;
+      const generalRooms = chatRooms.filter(r => r.group === "general");
+      const dmRooms = chatRooms.filter(r => r.group === "dm");
+
+      if (dmRooms.length > 0 && generalRooms.length > 0) {
+        select.innerHTML = `
+          <optgroup label="${escapeHtml(t("chatGroupGeneral"))}">
+            ${generalRooms.map(r => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("")}
+          </optgroup>
+          <optgroup label="${escapeHtml(t("chatGroupDm"))}">
+            ${dmRooms.map(r => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("")}
+          </optgroup>
+        `;
+      } else {
+        select.innerHTML = chatRooms.map(r => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("");
+      }
     }
 
     function refreshChatRoomLabels() {
       const select = document.getElementById("chatRoomSelect");
       if (!select || !chatRooms.length) return;
-      chatRooms = buildChatRoomsList(chatCourseSources);
-      select.innerHTML = chatRooms.map(r => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("");
+      chatRooms = buildChatRoomsList(chatCourseSources, chatDmSources);
+      renderChatRoomOptions();
       if (activeChatRoom && chatRooms.some(r => r.id === activeChatRoom)) {
         select.value = activeChatRoom;
       }
     }
 
-    function initCourseChat(coursesList) {
+    function initCourseChat(coursesList, dmSources) {
       const card = document.getElementById("courseChatCard");
       if (!card || !chatSb || !currentProfile) return;
 
       chatCourseSources = coursesList || [];
-      chatRooms = buildChatRoomsList(chatCourseSources);
+      chatDmSources = dmSources || [];
+      chatRooms = buildChatRoomsList(chatCourseSources, chatDmSources);
 
       if (chatRooms.length === 0) {
+        stopChatPolling();
         card.classList.add("hidden");
         return;
       }
 
       card.classList.remove("hidden");
       const select = document.getElementById("chatRoomSelect");
-      select.innerHTML = chatRooms.map(r => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("");
+      renderChatRoomOptions();
 
       const targetRoom = chatRooms.some(r => r.id === activeChatRoom) ? activeChatRoom : chatRooms[0].id;
       select.value = targetRoom;
       switchChatRoom(targetRoom);
     }
 
-    async function switchChatRoom(roomId) {
-      if (!chatSb || !roomId) return;
-      activeChatRoom = roomId;
-
-      if (chatSubscription) {
-        await chatSb.removeChannel(chatSubscription);
-        chatSubscription = null;
-      }
-
+    async function fetchChatMessages(roomId, forceScroll) {
+      if (!chatSb || !roomId || roomId !== activeChatRoom) return;
       const box = document.getElementById("chatMessagesBox");
-      box.innerHTML = `<div class="chat-empty">${t("chatLoading")}</div>`;
 
-      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-      const {data, error} = await chatSb
-        .from("messages")
-        .select("*")
-        .eq("room_id", roomId)
-        .gte("created_at", weekAgo)
-        .order("created_at", {ascending: false})
-        .limit(50);
+      const {data, error} = await chatSb.rpc("get_room_messages", {p_room_id: roomId});
+      if (roomId !== activeChatRoom) return;
 
       if (error) {
         box.innerHTML = `<div class="chat-empty">${escapeHtml(error.message)}</div>`;
         return;
       }
 
-      const messages = (data || []).reverse();
-      renderChatMessages(messages);
+      renderChatMessages(data || [], forceScroll);
+    }
 
-      chatSubscription = chatSb
-        .channel(`room:${roomId}`)
-        .on("postgres_changes", {
-          event: "INSERT",
-          schema: "public",
-          table: "messages",
-          filter: `room_id=eq.${roomId}`
-        }, payload => {
-          appendChatMessage(payload.new);
-        })
-        .subscribe();
+    async function switchChatRoom(roomId) {
+      if (!chatSb || !roomId) return;
+      activeChatRoom = roomId;
+      stopChatPolling();
+
+      const box = document.getElementById("chatMessagesBox");
+      box.innerHTML = `<div class="chat-empty">${t("chatLoading")}</div>`;
+
+      await fetchChatMessages(roomId, true);
+
+      chatPollTimer = setInterval(() => {
+        if (!document.hidden && activeChatRoom === roomId) {
+          fetchChatMessages(roomId, false);
+        }
+      }, 4000);
     }
 
     function chatMessageHtml(msg) {
@@ -2861,20 +3172,19 @@
       `;
     }
 
-    function renderChatMessages(messages) {
+    function renderChatMessages(messages, forceScroll) {
       const box = document.getElementById("chatMessagesBox");
       if (!messages.length) {
         box.innerHTML = `<div class="chat-empty">${t("chatEmpty")}</div>`;
         return;
       }
+      const isNearBottom = forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight < 60);
       box.innerHTML = messages.map(chatMessageHtml).join("");
-      box.scrollTop = box.scrollHeight;
+      if (isNearBottom) box.scrollTop = box.scrollHeight;
     }
 
-    function appendChatMessage(msg) {
-      if (!msg || msg.room_id !== activeChatRoom) return;
+    function appendOptimisticChatMessage(msg) {
       const box = document.getElementById("chatMessagesBox");
-      if (box.querySelector(`[data-msg-id="${msg.id}"]`)) return;
       const empty = box.querySelector(".chat-empty");
       if (empty) empty.remove();
       box.insertAdjacentHTML("beforeend", chatMessageHtml(msg));
@@ -2898,25 +3208,29 @@
       btn.disabled = true;
       lastChatSentAt = Date.now();
 
-      const {data, error} = await chatSb
-        .from("messages")
-        .insert({
-          room_id: activeChatRoom,
-          sender_id: currentProfile.id,
-          sender_name: String(currentProfile.full_name || "User").slice(0, 200),
-          sender_role: currentProfile.role,
-          body: text
-        })
-        .select()
-        .single();
+      const payload = {
+        room_id: activeChatRoom,
+        sender_id: currentProfile.id,
+        sender_name: String(currentProfile.full_name || "User").slice(0, 200),
+        sender_role: currentProfile.role,
+        body: text
+      };
+
+      const {error} = await chatSb.from("messages").insert(payload);
 
       btn.disabled = false;
       if (error) {
         alert(error.message);
         return;
       }
-      if (data) appendChatMessage(data);
+
+      appendOptimisticChatMessage({
+        ...payload,
+        id: `temp_${Date.now()}`,
+        created_at: new Date().toISOString()
+      });
       input.value = "";
+      fetchChatMessages(activeChatRoom, true);
     }
 
     init();
@@ -2931,7 +3245,7 @@
         const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//IQ.Future//LMS//RU", "BEGIN:VEVENT", "UID:" + (s.id || f(d)) + "@iqfuture", "DTSTAMP:" + f(new Date()), "DTSTART:" + f(d), "DTEND:" + f(new Date(d.getTime() + 3600000)), "SUMMARY:" + String(s.title || "IQ.Future").replace(/[\r\n,;]/g, " ")];
         if (/^https?:/.test(s.meet_url || "")) L.push("URL:" + s.meet_url);
         L.push("END:VEVENT", "END:VCALENDAR");
-        return `<a class="tag-link" href="data:text/calendar;charset=utf-8,${encodeURIComponent(L.join("\r\n"))}" download="iq-future.ics">${dashboardLanguage === "kz" ? "Күнтізбеге" : "В календарь"}</a>`;
+        return `<a class="tag-link" href="data:text/calendar;charset=utf-8,${encodeURIComponent(L.join("\r\n"))}" download="iq-future.ics">${dashboardLanguage === "kz" ? "Күнтізбеге" : "В календар"}</a>`;
       } catch (e) {return "";}
     }
   </script>
