@@ -9,7 +9,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="IQ.Future">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23766eff'/%3E%3Cstop offset='1' stop-color='%23179eea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='white'%3EIQ%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23766eff'/%3E%3Cstop offset='1' stop-color='%23179eea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='white'%3EIQ%3C/text%3E%3C/svg%3E">
   <title>IQ.Future — Учебный кабинет LMS</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -347,46 +348,97 @@
     body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 5% 0%, rgba(99,91,255,.13), transparent 25rem),
-        radial-gradient(circle at 96% 28%, rgba(0,166,251,.10), transparent 29rem),
+        radial-gradient(circle at 5% 0%, rgba(99, 91, 255, .13), transparent 25rem),
+        radial-gradient(circle at 96% 28%, rgba(0, 166, 251, .10), transparent 29rem),
         var(--bg);
     }
+
     header {
-      background: rgba(255,255,255,.78);
+      background: rgba(255, 255, 255, .78);
       backdrop-filter: blur(16px);
-      border-bottom-color: rgba(228,230,243,.8);
-      box-shadow: 0 9px 30px rgba(25,29,74,.035);
+      border-bottom-color: rgba(228, 230, 243, .8);
+      box-shadow: 0 9px 30px rgba(25, 29, 74, .035);
     }
-    .topbar { height: 78px; }
-    .logo { display: inline-flex; align-items: center; gap: 1px; letter-spacing: -1px; }
+
+    .topbar {
+      height: 78px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      letter-spacing: -1px;
+    }
+
     .logo::before {
       content: "IQ";
       display: grid;
       place-items: center;
-      width: 34px; height: 34px;
+      width: 34px;
+      height: 34px;
       margin-right: 8px;
       border-radius: 12px;
       color: #fff;
       font-size: 12px;
       letter-spacing: 0;
       background: linear-gradient(145deg, #756dff, #4d44dc 62%, #158edb);
-      box-shadow: 0 9px 18px rgba(85,77,232,.25), inset 0 1px rgba(255,255,255,.35);
+      box-shadow: 0 9px 18px rgba(85, 77, 232, .25), inset 0 1px rgba(255, 255, 255, .35);
     }
-    .user-bar { padding: 5px 5px 5px 13px; border: 1px solid #e1e3f1; background: rgba(255,255,255,.75); border-radius: 13px; box-shadow: 0 5px 15px rgba(25,29,74,.04); }
-    .role-badge { background: #eeefff; color: #5951e8; border-radius: 999px; }
+
+    .user-bar {
+      padding: 5px 5px 5px 13px;
+      border: 1px solid #e1e3f1;
+      background: rgba(255, 255, 255, .75);
+      border-radius: 13px;
+      box-shadow: 0 5px 15px rgba(25, 29, 74, .04);
+    }
+
+    .role-badge {
+      background: #eeefff;
+      color: #5951e8;
+      border-radius: 999px;
+    }
+
     .btn {
       background: linear-gradient(135deg, #695fff, #5046dc 58%, #397ee8);
-      border: 1px solid rgba(78,69,220,.35);
-      box-shadow: 0 9px 19px rgba(82,73,230,.18), inset 0 1px rgba(255,255,255,.22);
+      border: 1px solid rgba(78, 69, 220, .35);
+      box-shadow: 0 9px 19px rgba(82, 73, 230, .18), inset 0 1px rgba(255, 255, 255, .22);
       transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
     }
-    .btn:hover { opacity: 1; transform: translateY(-1px); filter: saturate(1.08); box-shadow: 0 12px 23px rgba(82,73,230,.25); }
-    .btn-outline { background: #fff; color: var(--navy); border-color: #dfe1ee; box-shadow: none; }
-    .btn-outline:hover { background: #f8f8ff; }
-    .btn-danger { background: linear-gradient(135deg, #ef6678, #d93e56); border-color: #d93e56; }
-    .btn-success { background: linear-gradient(135deg, #25b98b, #108664); border-color: #108664; }
 
-    main { padding: 46px 0 80px; }
+    .btn:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+      filter: saturate(1.08);
+      box-shadow: 0 12px 23px rgba(82, 73, 230, .25);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border-color: #dfe1ee;
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: #f8f8ff;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef6678, #d93e56);
+      border-color: #d93e56;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #25b98b, #108664);
+      border-color: #108664;
+    }
+
+    main {
+      padding: 46px 0 80px;
+    }
+
     .auth-box {
       position: relative;
       isolation: isolate;
@@ -395,134 +447,858 @@
       margin: 50px auto;
       padding: 38px;
       border-radius: 27px;
-      border-color: rgba(221,223,242,.95);
-      background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(248,249,255,.95));
-      box-shadow: 0 25px 60px rgba(38,40,105,.14), inset 0 1px rgba(255,255,255,.9);
+      border-color: rgba(221, 223, 242, .95);
+      background: linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(248, 249, 255, .95));
+      box-shadow: 0 25px 60px rgba(38, 40, 105, .14), inset 0 1px rgba(255, 255, 255, .9);
     }
+
     .auth-box::before {
       content: "";
       position: absolute;
       z-index: -1;
-      width: 230px; height: 230px;
-      top: -145px; right: -92px;
+      width: 230px;
+      height: 230px;
+      top: -145px;
+      right: -92px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(102,93,255,.2), rgba(102,93,255,0) 70%);
+      background: radial-gradient(circle, rgba(102, 93, 255, .2), rgba(102, 93, 255, 0) 70%);
     }
-    .auth-box h2 { font-size: 29px; letter-spacing: -1.15px; margin-bottom: 8px; }
-    .auth-box h2::before { content: "IQ.Future / "; color: #6159ef; font-size: 11px; letter-spacing: 1.2px; vertical-align: middle; }
-    .auth-box p { font-size: 13px; line-height: 1.7; margin-bottom: 25px; }
-    .field { margin-bottom: 17px; }
-    .field label { color: #303653; letter-spacing: .1px; }
+
+    .auth-box h2 {
+      font-size: 29px;
+      letter-spacing: -1.15px;
+      margin-bottom: 8px;
+    }
+
+    .auth-box h2::before {
+      content: "IQ.Future / ";
+      color: #6159ef;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      vertical-align: middle;
+    }
+
+    .auth-box p {
+      font-size: 13px;
+      line-height: 1.7;
+      margin-bottom: 25px;
+    }
+
+    .field {
+      margin-bottom: 17px;
+    }
+
+    .field label {
+      color: #303653;
+      letter-spacing: .1px;
+    }
+
     .input {
       padding: 13px 14px;
       border-color: #dde0ef;
-      background: rgba(250,251,255,.9);
+      background: rgba(250, 251, 255, .9);
       transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
     }
-    .input:focus { outline: none; background: #fff; border-color: #786fff; box-shadow: 0 0 0 4px rgba(99,91,255,.12); }
-    #loginView button[type="button"] { color: #5b53e8 !important; }
-    #loginView > div:last-child a { color: #5b53e8 !important; }
-    .auth-box > .btn, .auth-box form > .btn[style] { min-height: 47px; border-radius: 12px; }
+
+    .input:focus {
+      outline: none;
+      background: #fff;
+      border-color: #786fff;
+      box-shadow: 0 0 0 4px rgba(99, 91, 255, .12);
+    }
+
+    #loginView button[type="button"] {
+      color: #5b53e8 !important;
+    }
+
+    #loginView>div:last-child a {
+      color: #5b53e8 !important;
+    }
+
+    .auth-box>.btn,
+    .auth-box form>.btn[style] {
+      min-height: 47px;
+      border-radius: 12px;
+    }
 
     .card {
       border-color: #e2e4f1;
       border-radius: 22px;
       padding: 25px;
-      background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(250,251,255,.9));
-      box-shadow: 0 11px 29px rgba(33,38,94,.055);
+      background: linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(250, 251, 255, .9));
+      box-shadow: 0 11px 29px rgba(33, 38, 94, .055);
     }
-    .card h3 { letter-spacing: -.35px; }
-    .tabs { gap: 10px; }
-    .tab-btn { background: rgba(255,255,255,.75); border-color: #e0e2ef; border-radius: 12px; transition: .18s ease; }
-    .tab-btn:hover { color: #5b53e8; border-color: #c9c7ff; }
-    .tab-btn.active { background: linear-gradient(135deg, #262257, #4e46d8); border-color: #39328d; box-shadow: 0 8px 18px rgba(62,55,174,.18); }
-    .item-row { border-color: #e5e7f3; border-radius: 15px; padding: 16px; background: rgba(252,252,255,.92); transition: transform .18s ease, box-shadow .18s ease; }
-    .item-row:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(33,38,94,.06); }
-    .tag-link { background: #eeefff; color: #5850e7; border-radius: 9px; }
-    .tag-link.drive { background: #e8fbf3; color: #087a5a; }
-    .tag-link.rec { background: #eef5ff; color: #2971bd; }
-    .hw-box { background: #fff9e9; border-color: #f7dd94; border-radius: 12px; }
-    .status-banner { border-radius: 18px; box-shadow: 0 9px 21px rgba(33,38,94,.04); }
-    .strike-counter { background: linear-gradient(135deg, #fafaff, #f1f2ff); border-color: #e2e4f4; border-radius: 14px; }
-    .alert { border-radius: 12px; }
-    .alert-err { border: 1px solid #ffd8df; }
-    .alert-ok { border: 1px solid #bcebdc; }
+
+    .card h3 {
+      letter-spacing: -.35px;
+    }
+
+    .tabs {
+      gap: 10px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, .75);
+      border-color: #e0e2ef;
+      border-radius: 12px;
+      transition: .18s ease;
+    }
+
+    .tab-btn:hover {
+      color: #5b53e8;
+      border-color: #c9c7ff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #262257, #4e46d8);
+      border-color: #39328d;
+      box-shadow: 0 8px 18px rgba(62, 55, 174, .18);
+    }
+
+    .item-row {
+      border-color: #e5e7f3;
+      border-radius: 15px;
+      padding: 16px;
+      background: rgba(252, 252, 255, .92);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .item-row:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 20px rgba(33, 38, 94, .06);
+    }
+
+    .tag-link {
+      background: #eeefff;
+      color: #5850e7;
+      border-radius: 9px;
+    }
+
+    .tag-link.drive {
+      background: #e8fbf3;
+      color: #087a5a;
+    }
+
+    .tag-link.rec {
+      background: #eef5ff;
+      color: #2971bd;
+    }
+
+    .hw-box {
+      background: #fff9e9;
+      border-color: #f7dd94;
+      border-radius: 12px;
+    }
+
+    .status-banner {
+      border-radius: 18px;
+      box-shadow: 0 9px 21px rgba(33, 38, 94, .04);
+    }
+
+    .strike-counter {
+      background: linear-gradient(135deg, #fafaff, #f1f2ff);
+      border-color: #e2e4f4;
+      border-radius: 14px;
+    }
+
+    .alert {
+      border-radius: 12px;
+    }
+
+    .alert-err {
+      border: 1px solid #ffd8df;
+    }
+
+    .alert-ok {
+      border: 1px solid #bcebdc;
+    }
 
     @media (max-width: 600px) {
-      .topbar { height: 70px; }
-      .user-bar { gap: 7px; padding-left: 8px; }
-      #userNameDisplay { display: none; }
-      main { padding-top: 25px; }
-      .auth-box { margin: 20px auto; padding: 29px 23px; border-radius: 23px; }
-      .auth-box h2 { font-size: 25px; }
-      .card { padding: 19px; border-radius: 18px; }
-      .item-row { padding: 13px; }
+      .topbar {
+        height: 70px;
+      }
+
+      .user-bar {
+        gap: 7px;
+        padding-left: 8px;
+      }
+
+      #userNameDisplay {
+        display: none;
+      }
+
+      main {
+        padding-top: 25px;
+      }
+
+      .auth-box {
+        margin: 20px auto;
+        padding: 29px 23px;
+        border-radius: 23px;
+      }
+
+      .auth-box h2 {
+        font-size: 25px;
+      }
+
+      .card {
+        padding: 19px;
+        border-radius: 18px;
+      }
+
+      .item-row {
+        padding: 13px;
+      }
     }
 
-    .app-lang-switch { display: inline-flex; padding: 3px; border: 1px solid #e0e2ef; border-radius: 9px; background: #f4f4ff; }
-    .app-lang-switch button { padding: 4px 6px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font-size: 10px; font-weight: 800; }
-    .app-lang-switch button.active { color: #5a52e8; background: #fff; box-shadow: 0 2px 5px rgba(39,37,100,.1); }
-    .schedule-filters { display: flex; flex-wrap: wrap; gap: 7px; margin: -2px 0 18px; }
-    .schedule-filter { padding: 7px 10px; border: 1px solid #dfe1ef; border-radius: 9px; color: #59617a; background: #fff; font-size: 11px; font-weight: 800; }
-    .schedule-filter.active { border-color: #625af0; color: #fff; background: linear-gradient(135deg, #6a61ff, #5046dc); box-shadow: 0 5px 10px rgba(82,73,230,.18); }
-    .schedule-group { margin-top: 22px; }
-    .schedule-group-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
-    .schedule-group-head h4 { color: #2b3152; font-size: 13px; letter-spacing: -.1px; }
-    .schedule-group-head span { color: #6a61ee; font-size: 11px; font-weight: 800; }
-    .session-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 5px; color: var(--muted); font-size: 12px; }
-    .time-badge { display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 999px; color: #5a52e8; background: #efefff; font-size: 10px; font-weight: 800; }
-    .time-badge.today { color: #087a5a; background: #e8fbf3; }
-    .time-badge.past { color: #68708a; background: #f0f2f7; }
-    .director-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 20px; }
-    .stat-card { min-height: 104px; padding: 18px; border: 1px solid #e0e3f1; border-radius: 18px; background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(244,245,255,.88)); box-shadow: 0 9px 21px rgba(33,38,94,.045); }
-    .stat-card span { display: block; color: var(--muted); font-size: 11px; font-weight: 800; }
-    .stat-card strong { display: block; margin-top: 7px; color: #29245f; font-size: 31px; line-height: 1; letter-spacing: -1px; }
-    .stat-card small { display: block; margin-top: 6px; color: #6d7590; font-size: 11px; font-weight: 600; line-height: 1.35; }
-    .stat-card strong.stat-value-sm { margin-top: 8px; font-size: 16px; line-height: 1.25; letter-spacing: -.2px; }
-    .student-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; margin-bottom: 16px; border-radius: 20px; background: linear-gradient(120deg, rgba(41,36,95,.93), rgba(90,80,232,.86) 62%, rgba(143,123,255,.74)), url("images/iqhsb-campus.jpg") center/cover; color: #fff; box-shadow: 0 16px 36px rgba(41,36,95,.22); }
-    .tutor-hero { background: linear-gradient(120deg, rgba(23,34,82,.93), rgba(32,104,178,.86) 58%, rgba(72,186,178,.72)), url("images/iqhsb-study.jpg") center/cover; box-shadow: 0 16px 36px rgba(23,34,82,.22); }
-    .tutor-hero .student-hero-badge { color: #0f4c81; }
-    .student-hero h2 { margin: 7px 0 5px; color: #fff; font-size: 22px; line-height: 1.2; letter-spacing: -.4px; }
-    .student-hero p { margin: 0; color: rgba(255,255,255,.8); font-size: 13px; }
-    .student-hero .hero-eyebrow { display: inline-block; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: 10px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; }
-    .student-hero-badge { flex-shrink: 0; padding: 8px 12px; border-radius: 999px; background: #fff; color: #3c34b8; font-size: 11px; font-weight: 900; }
-    .student-stats { margin-bottom: 16px; }
-    .tutor-groups-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
-    .tutor-groups-head h3 { margin: 0; }
-    .tutor-search { width: min(280px, 100%); }
-    .tutor-groups { display: grid; gap: 11px; }
-    .tutor-group { overflow: hidden; border: 1px solid #e3e5f3; border-radius: 15px; background: #fbfbff; }
-    .tutor-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 13px 15px; border: 0; background: linear-gradient(120deg, #f2f3ff, #fbfbff); text-align: left; cursor: pointer; }
-    .tutor-group-head:hover { background: #eceeff; }
-    .tutor-group-head strong { display: block; color: #2b2f63; font-size: 14px; }
-    .tutor-group-head small { display: block; margin-top: 3px; color: #6d7590; font-size: 11px; font-weight: 600; }
-    .tutor-group-count { flex-shrink: 0; display: grid; min-width: 34px; height: 34px; padding: 0 9px; place-items: center; border-radius: 999px; color: #fff; background: #4f46d8; font-size: 12px; font-weight: 900; }
-    .tutor-group-body { display: grid; gap: 7px; padding: 11px 13px 13px; }
-    .tutor-group.collapsed .tutor-group-body { display: none; }
-    .tutor-student { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid #e8eaf6; border-radius: 11px; background: #fff; }
-    .tutor-student-avatar { flex-shrink: 0; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; color: #3c34b8; background: #eceeff; font-size: 11px; font-weight: 900; }
-    .tutor-student-name { flex: 1; min-width: 0; }
-    .tutor-student-name b { display: block; overflow: hidden; color: #2b2f63; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
-    .tutor-student-name small { color: #7a819c; font-size: 10.5px; font-weight: 600; }
-    .tutor-student-status { flex-shrink: 0; padding: 3px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 900; letter-spacing: .3px; text-transform: uppercase; }
-    .tutor-student-status.ok { color: #127a4b; background: #e5f8ee; }
-    .tutor-student-status.warn { color: #a35a00; background: #fff2dc; }
-    .tutor-student-status.danger { color: #b42318; background: #fee9e7; }
-    .tutor-empty { padding: 16px; border: 1px dashed #d8dcf0; border-radius: 12px; color: #6d7590; font-size: 12px; text-align: center; }
-    .director-filters { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(140px, .45fr) minmax(105px, .3fr); gap: 9px; margin-bottom: 16px; }
-    .app-modal { position: fixed; z-index: 180; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15,18,49,.58); backdrop-filter: blur(7px); }
-    .app-modal.hidden { display: none; }
-    .app-modal-dialog { width: min(590px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 25px; border: 1px solid rgba(255,255,255,.7); border-radius: 22px; background: linear-gradient(150deg, #fff, #fafbff); box-shadow: 0 28px 70px rgba(13,16,50,.3); }
-    .app-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #eaecf5; }
-    .app-modal-head h3 { margin: 0; color: var(--navy); font-size: 19px; }
-    #editHwFields { padding: 13px; margin-bottom: 16px; border: 1px solid #e2e4f2; border-radius: 13px; background: #fafbff; }
-    #editHwFields.hidden { display: none; }
-    @media (max-width: 850px) { .director-stats { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 600px) { .director-stats { gap: 9px; } .stat-card { min-height: 88px; padding: 13px; border-radius: 14px; } .stat-card strong { font-size: 25px; } .stat-card strong.stat-value-sm { font-size: 14px; } .student-hero { flex-direction: column; align-items: flex-start; padding: 18px; } .student-hero h2 { font-size: 19px; } .director-filters { grid-template-columns: 1fr; } .app-modal-dialog { padding: 19px; border-radius: 18px; } .tutor-groups-head { align-items: flex-start; } .tutor-search { width: 100%; } }
-  .iq-toast { position: fixed; z-index: 999; right: 20px; bottom: 20px; max-width: min(360px, calc(100vw - 40px)); padding: 12px 16px; border-radius: 12px; color: #fff; background: #1c2051; box-shadow: 0 15px 35px rgba(20,22,63,.28); font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
-  .iq-toast.show { opacity: 1; transform: none; }
-  :focus-visible { outline: 3px solid #8a83ff; outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    .app-lang-switch {
+      display: inline-flex;
+      padding: 3px;
+      border: 1px solid #e0e2ef;
+      border-radius: 9px;
+      background: #f4f4ff;
+    }
+
+    .app-lang-switch button {
+      padding: 4px 6px;
+      border: 0;
+      border-radius: 6px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .app-lang-switch button.active {
+      color: #5a52e8;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(39, 37, 100, .1);
+    }
+
+    .schedule-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: -2px 0 18px;
+    }
+
+    .schedule-filter {
+      padding: 7px 10px;
+      border: 1px solid #dfe1ef;
+      border-radius: 9px;
+      color: #59617a;
+      background: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .schedule-filter.active {
+      border-color: #625af0;
+      color: #fff;
+      background: linear-gradient(135deg, #6a61ff, #5046dc);
+      box-shadow: 0 5px 10px rgba(82, 73, 230, .18);
+    }
+
+    .schedule-group {
+      margin-top: 22px;
+    }
+
+    .schedule-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .schedule-group-head h4 {
+      color: #2b3152;
+      font-size: 13px;
+      letter-spacing: -.1px;
+    }
+
+    .schedule-group-head span {
+      color: #6a61ee;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .session-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .time-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: #5a52e8;
+      background: #efefff;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .time-badge.today {
+      color: #087a5a;
+      background: #e8fbf3;
+    }
+
+    .time-badge.past {
+      color: #68708a;
+      background: #f0f2f7;
+    }
+
+    .director-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      min-height: 104px;
+      padding: 18px;
+      border: 1px solid #e0e3f1;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .95), rgba(244, 245, 255, .88));
+      box-shadow: 0 9px 21px rgba(33, 38, 94, .045);
+    }
+
+    .stat-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .stat-card strong {
+      display: block;
+      margin-top: 7px;
+      color: #29245f;
+      font-size: 31px;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+
+    .stat-card small {
+      display: block;
+      margin-top: 6px;
+      color: #6d7590;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .stat-card strong.stat-value-sm {
+      margin-top: 8px;
+      font-size: 16px;
+      line-height: 1.25;
+      letter-spacing: -.2px;
+    }
+
+    .student-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      border-radius: 20px;
+      background: linear-gradient(120deg, rgba(41, 36, 95, .93), rgba(90, 80, 232, .86) 62%, rgba(143, 123, 255, .74)), url("images/iqhsb-campus.jpg") center/cover;
+      color: #fff;
+      box-shadow: 0 16px 36px rgba(41, 36, 95, .22);
+    }
+
+    .tutor-hero {
+      background: linear-gradient(120deg, rgba(23, 34, 82, .93), rgba(32, 104, 178, .86) 58%, rgba(72, 186, 178, .72)), url("images/iqhsb-study.jpg") center/cover;
+      box-shadow: 0 16px 36px rgba(23, 34, 82, .22);
+    }
+
+    .tutor-hero .student-hero-badge {
+      color: #0f4c81;
+    }
+
+    .student-hero h2 {
+      margin: 7px 0 5px;
+      color: #fff;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: -.4px;
+    }
+
+    .student-hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, .8);
+      font-size: 13px;
+    }
+
+    .student-hero .hero-eyebrow {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .16);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .student-hero-badge {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: #3c34b8;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .student-stats {
+      margin-bottom: 16px;
+    }
+
+    .tutor-groups-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tutor-groups-head h3 {
+      margin: 0;
+    }
+
+    .tutor-search {
+      width: min(280px, 100%);
+    }
+
+    .tutor-groups {
+      display: grid;
+      gap: 11px;
+    }
+
+    .tutor-group {
+      overflow: hidden;
+      border: 1px solid #e3e5f3;
+      border-radius: 15px;
+      background: #fbfbff;
+    }
+
+    .tutor-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 15px;
+      border: 0;
+      background: linear-gradient(120deg, #f2f3ff, #fbfbff);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .tutor-group-head:hover {
+      background: #eceeff;
+    }
+
+    .tutor-group-head strong {
+      display: block;
+      color: #2b2f63;
+      font-size: 14px;
+    }
+
+    .tutor-group-head small {
+      display: block;
+      margin-top: 3px;
+      color: #6d7590;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tutor-group-count {
+      flex-shrink: 0;
+      display: grid;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 9px;
+      place-items: center;
+      border-radius: 999px;
+      color: #fff;
+      background: #4f46d8;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tutor-group-body {
+      display: grid;
+      gap: 7px;
+      padding: 11px 13px 13px;
+    }
+
+    .tutor-group.collapsed .tutor-group-body {
+      display: none;
+    }
+
+    .tutor-student {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid #e8eaf6;
+      border-radius: 11px;
+      background: #fff;
+    }
+
+    .tutor-student-avatar {
+      flex-shrink: 0;
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 50%;
+      color: #3c34b8;
+      background: #eceeff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .tutor-student-name {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tutor-student-name b {
+      display: block;
+      overflow: hidden;
+      color: #2b2f63;
+      font-size: 12.5px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tutor-student-name small {
+      color: #7a819c;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .tutor-student-status {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: .3px;
+      text-transform: uppercase;
+    }
+
+    .tutor-student-status.ok {
+      color: #127a4b;
+      background: #e5f8ee;
+    }
+
+    .tutor-student-status.warn {
+      color: #a35a00;
+      background: #fff2dc;
+    }
+
+    .tutor-student-status.danger {
+      color: #b42318;
+      background: #fee9e7;
+    }
+
+    .tutor-empty {
+      padding: 16px;
+      border: 1px dashed #d8dcf0;
+      border-radius: 12px;
+      color: #6d7590;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .director-filters {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(140px, .45fr) minmax(105px, .3fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .app-modal {
+      position: fixed;
+      z-index: 180;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 18, 49, .58);
+      backdrop-filter: blur(7px);
+    }
+
+    .app-modal.hidden {
+      display: none;
+    }
+
+    .app-modal-dialog {
+      width: min(590px, 100%);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: 25px;
+      border: 1px solid rgba(255, 255, 255, .7);
+      border-radius: 22px;
+      background: linear-gradient(150deg, #fff, #fafbff);
+      box-shadow: 0 28px 70px rgba(13, 16, 50, .3);
+    }
+
+    .app-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #eaecf5;
+    }
+
+    .app-modal-head h3 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 19px;
+    }
+
+    #editHwFields {
+      padding: 13px;
+      margin-bottom: 16px;
+      border: 1px solid #e2e4f2;
+      border-radius: 13px;
+      background: #fafbff;
+    }
+
+    #editHwFields.hidden {
+      display: none;
+    }
+
+    /* ===== Чат курсов (вторая база Supabase) ===== */
+    .chat-card {
+      margin-top: 20px;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chat-header h3 {
+      margin: 0;
+    }
+
+    .chat-room-select {
+      max-width: 300px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chat-box {
+      height: 340px;
+      overflow-y: auto;
+      padding: 14px;
+      border: 1px solid #e2e4f2;
+      border-radius: 14px;
+      background: #fafbff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-empty {
+      margin: auto;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .chat-msg {
+      max-width: 82%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid #e5e7f4;
+      align-self: flex-start;
+      box-shadow: 0 3px 10px rgba(33, 38, 94, .03);
+    }
+
+    .chat-msg.mine {
+      align-self: flex-end;
+      background: #eeefff;
+      border-color: #cfcaff;
+    }
+
+    .chat-msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #475070;
+      margin-bottom: 3px;
+    }
+
+    .chat-role-tag {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      text-transform: uppercase;
+      background: #e2e6ff;
+      color: #463ed4;
+    }
+
+    .chat-role-tag.director {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .chat-role-tag.tutor {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .chat-msg-text {
+      font-size: 13px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chat-msg-time {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chat-form input {
+      flex: 1;
+    }
+
+    @media (max-width: 850px) {
+      .director-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .director-stats {
+        gap: 9px;
+      }
+
+      .stat-card {
+        min-height: 88px;
+        padding: 13px;
+        border-radius: 14px;
+      }
+
+      .stat-card strong {
+        font-size: 25px;
+      }
+
+      .stat-card strong.stat-value-sm {
+        font-size: 14px;
+      }
+
+      .student-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px;
+      }
+
+      .student-hero h2 {
+        font-size: 19px;
+      }
+
+      .director-filters {
+        grid-template-columns: 1fr;
+      }
+
+      .app-modal-dialog {
+        padding: 19px;
+        border-radius: 18px;
+      }
+
+      .tutor-groups-head {
+        align-items: flex-start;
+      }
+
+      .tutor-search {
+        width: 100%;
+      }
+
+      .chat-box {
+        height: 290px;
+      }
+
+      .chat-room-select {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+
+    .iq-toast {
+      position: fixed;
+      z-index: 999;
+      right: 20px;
+      bottom: 20px;
+      max-width: min(360px, calc(100vw - 40px));
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: #fff;
+      background: #1c2051;
+      box-shadow: 0 15px 35px rgba(20, 22, 63, .28);
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+    }
+
+    .iq-toast.show {
+      opacity: 1;
+      transform: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid #8a83ff;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 
@@ -559,22 +1335,26 @@
         </div>
         <div style="text-align:right;margin-bottom:12px">
           <button type="button" onclick="requestResetFromApp()"
-            style="background:none;border:0;color:var(--blue);font-size:12px;font-weight:700" data-app-i18n="forgot">Забыли пароль?</button>
+            style="background:none;border:0;color:var(--blue);font-size:12px;font-weight:700"
+            data-app-i18n="forgot">Забыли пароль?</button>
         </div>
         <button class="btn" style="width:100%" type="submit" data-app-i18n="login">Войти</button>
         <div id="loginMsg"></div>
       </form>
       <div style="margin-top:16px;text-align:center;font-size:12px">
-        <a href="index.html" style="color:var(--blue);font-weight:700" data-app-i18n="backToLanding">← Вернуться на главную и подать заявку</a>
+        <a href="index.html" style="color:var(--blue);font-weight:700" data-app-i18n="backToLanding">← Вернуться на
+          главную и подать заявку</a>
       </div>
     </div>
 
     <!-- ЭКРАН ОЖИДАНИЯ ЗАЯВКИ ТЬЮТОРА -->
     <div class="auth-box hidden" id="tutorPendingView">
       <h2 data-app-i18n="tutorPendingTitle">Заявка на тьютора отправлена</h2>
-      <p id="tutorPendingText" data-app-i18n="tutorPendingLead">Директор проверит заявку и назначит курс. Доступ к кабинету откроется после одобрения.</p>
+      <p id="tutorPendingText" data-app-i18n="tutorPendingLead">Директор проверит заявку и назначит курс. Доступ к
+        кабинету откроется после одобрения.</p>
       <div style="margin-top:16px;text-align:center;font-size:12px">
-        <a href="index.html" style="color:var(--blue);font-weight:700" data-app-i18n="backToLanding">← Вернуться на главную и подать заявку</a>
+        <a href="index.html" style="color:var(--blue);font-weight:700" data-app-i18n="backToLanding">← Вернуться на
+          главную и подать заявку</a>
       </div>
     </div>
 
@@ -587,7 +1367,8 @@
           <label data-app-i18n="newPasswordLabel">Новый пароль *</label>
           <input class="input" type="password" id="newPasswordInput" minlength="6" required placeholder="••••••">
         </div>
-        <button class="btn" style="width:100%" type="submit" data-app-i18n="savePassword">Сохранить пароль и войти</button>
+        <button class="btn" style="width:100%" type="submit" data-app-i18n="savePassword">Сохранить пароль и
+          войти</button>
         <div id="resetPassMsg"></div>
       </form>
     </div>
@@ -607,45 +1388,54 @@
         </div>
 
         <div class="director-stats student-stats">
-          <div class="stat-card"><span data-app-i18n="nextSessionLabel">Ближайший созвон</span><strong class="stat-value-sm" id="studentStatNext">—</strong><small id="studentStatNextMeta"></small></div>
-          <div class="stat-card"><span data-app-i18n="myCourses">Мои курсы</span><strong id="studentStatCourses">0</strong></div>
-          <div class="stat-card"><span data-app-i18n="strikesShort">Пропуски без причины</span><strong id="studentStatStrikes">0 / 3</strong></div>
-          <div class="stat-card"><span data-app-i18n="recordingsLabel">Записи занятий</span><strong id="studentStatRecordings">0</strong></div>
+          <div class="stat-card"><span data-app-i18n="nextSessionLabel">Ближайший созвон</span><strong
+              class="stat-value-sm" id="studentStatNext">—</strong><small id="studentStatNextMeta"></small></div>
+          <div class="stat-card"><span data-app-i18n="myCourses">Мои курсы</span><strong
+              id="studentStatCourses">0</strong></div>
+          <div class="stat-card"><span data-app-i18n="strikesShort">Пропуски без причины</span><strong
+              id="studentStatStrikes">0 / 3</strong></div>
+          <div class="stat-card"><span data-app-i18n="recordingsLabel">Записи занятий</span><strong
+              id="studentStatRecordings">0</strong></div>
         </div>
 
         <div class="grid-2">
-        <div>
-          <div class="card">
-            <h3 data-app-i18n="scheduleTitle">Расписание созвонов и материалы</h3>
-            <div class="schedule-filters" id="studentCourseFilters"></div>
-            <div class="schedule-group">
-              <div class="schedule-group-head"><h4 data-app-i18n="upcomingTitle">Ближайшие созвоны</h4><span id="studentUpcomingCount"></span></div>
-              <div id="studentUpcomingList">Загрузка...</div>
+          <div>
+            <div class="card">
+              <h3 data-app-i18n="scheduleTitle">Расписание созвонов и материалы</h3>
+              <div class="schedule-filters" id="studentCourseFilters"></div>
+              <div class="schedule-group">
+                <div class="schedule-group-head">
+                  <h4 data-app-i18n="upcomingTitle">Ближайшие созвоны</h4><span id="studentUpcomingCount"></span>
+                </div>
+                <div id="studentUpcomingList">Загрузка...</div>
+              </div>
+              <div class="schedule-group">
+                <div class="schedule-group-head">
+                  <h4 data-app-i18n="archiveTitle">Прошедшие занятия и записи</h4>
+                </div>
+                <div id="studentArchiveList"></div>
+              </div>
             </div>
-            <div class="schedule-group">
-              <div class="schedule-group-head"><h4 data-app-i18n="archiveTitle">Прошедшие занятия и записи</h4></div>
-              <div id="studentArchiveList"></div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="card">
-            <h3 data-app-i18n="attendanceTitle">Посещаемость и дисциплина</h3>
-            <div class="strike-counter">
-              <span data-app-i18n="strikes">Пропуски без причины:</span>
-              <span id="studentStrikesText">0 / 3</span>
-            </div>
-            <p style="font-size:12px;color:var(--muted);margin-top:10px">
-              <span data-app-i18n="strikesHelp">За 3 пропуска без уважительной причины аккаунт автоматически исключается без права повторной регистрации.</span>
-            </p>
           </div>
 
-          <div class="card">
-            <h3 data-app-i18n="myCourses">Мои курсы</h3>
-            <div id="studentCoursesList">Загрузка...</div>
+          <div>
+            <div class="card">
+              <h3 data-app-i18n="attendanceTitle">Посещаемость и дисциплина</h3>
+              <div class="strike-counter">
+                <span data-app-i18n="strikes">Пропуски без причины:</span>
+                <span id="studentStrikesText">0 / 3</span>
+              </div>
+              <p style="font-size:12px;color:var(--muted);margin-top:10px">
+                <span data-app-i18n="strikesHelp">За 3 пропуска без уважительной причины аккаунт автоматически
+                  исключается без права повторной регистрации.</span>
+              </p>
+            </div>
+
+            <div class="card">
+              <h3 data-app-i18n="myCourses">Мои курсы</h3>
+              <div id="studentCoursesList">Загрузка...</div>
+            </div>
           </div>
-        </div>
         </div>
       </div>
     </div>
@@ -662,18 +1452,25 @@
       </div>
 
       <div class="director-stats student-stats">
-        <div class="stat-card"><span data-app-i18n="tutorStatGroups">Группы</span><strong id="tutorStatGroups">—</strong></div>
-        <div class="stat-card"><span data-app-i18n="tutorStatStudents">Ученики</span><strong id="tutorStatStudents">—</strong></div>
-        <div class="stat-card"><span data-app-i18n="tutorStatSessions">Занятия</span><strong id="tutorStatSessions">—</strong></div>
-        <div class="stat-card"><span data-app-i18n="tutorStatNext">Ближайший созвон</span><strong class="stat-value-sm" id="tutorStatNext">—</strong><small id="tutorStatNextMeta"></small></div>
+        <div class="stat-card"><span data-app-i18n="tutorStatGroups">Группы</span><strong
+            id="tutorStatGroups">—</strong></div>
+        <div class="stat-card"><span data-app-i18n="tutorStatStudents">Ученики</span><strong
+            id="tutorStatStudents">—</strong></div>
+        <div class="stat-card"><span data-app-i18n="tutorStatSessions">Занятия</span><strong
+            id="tutorStatSessions">—</strong></div>
+        <div class="stat-card"><span data-app-i18n="tutorStatNext">Ближайший созвон</span><strong class="stat-value-sm"
+            id="tutorStatNext">—</strong><small id="tutorStatNextMeta"></small></div>
       </div>
 
       <div class="card" id="tutorGroupsCard">
         <div class="tutor-groups-head">
           <h3 data-app-i18n="tutorGroupsTitle">Мои группы и ученики</h3>
-          <input class="input tutor-search" id="tutorStudentSearch" type="search" oninput="renderTutorGroups()" placeholder="Найти ученика или группу" data-app-placeholder="tutorSearch">
+          <input class="input tutor-search" id="tutorStudentSearch" type="search" oninput="renderTutorGroups()"
+            placeholder="Найти ученика или группу" data-app-placeholder="tutorSearch">
         </div>
-        <div class="tutor-groups" id="tutorGroupsList"><p class="tutor-empty">Загрузка...</p></div>
+        <div class="tutor-groups" id="tutorGroupsList">
+          <p class="tutor-empty">Загрузка...</p>
+        </div>
       </div>
 
       <div class="grid-2">
@@ -686,7 +1483,8 @@
             </div>
             <div class="field">
               <label data-app-i18n="sessionTitle">Тема занятия</label>
-              <input class="input" id="sessTitle" required placeholder="Разбор задач 2-го тура" data-app-placeholder="phSessionTitle">
+              <input class="input" id="sessTitle" required placeholder="Разбор задач 2-го тура"
+                data-app-placeholder="phSessionTitle">
             </div>
             <div class="field">
               <label data-app-i18n="sessionDate">Дата и время начала</label>
@@ -694,15 +1492,18 @@
             </div>
             <div class="field">
               <label data-app-i18n="meetLink">Ссылка на Google Meet *</label>
-              <input class="input" type="url" id="sessMeet" required placeholder="https://meet.google.com/..." data-app-placeholder="phMeet">
+              <input class="input" type="url" id="sessMeet" required placeholder="https://meet.google.com/..."
+                data-app-placeholder="phMeet">
             </div>
             <div class="field">
               <label data-app-i18n="materialsLink">Ссылка на материалы (Google Диск)</label>
-              <input class="input" type="url" id="sessMaterials" placeholder="https://drive.google.com/..." data-app-placeholder="phMaterials">
+              <input class="input" type="url" id="sessMaterials" placeholder="https://drive.google.com/..."
+                data-app-placeholder="phMaterials">
             </div>
             <div class="field">
               <label data-app-i18n="recordingLink">Ссылка на запись созвона (Google Диск / YouTube)</label>
-              <input class="input" type="url" id="sessRecording" placeholder="https://drive.google.com/..." data-app-placeholder="phRecording">
+              <input class="input" type="url" id="sessRecording" placeholder="https://drive.google.com/..."
+                data-app-placeholder="phRecording">
             </div>
 
             <div class="field">
@@ -717,11 +1518,13 @@
               style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:14px">
               <div class="field">
                 <label data-app-i18n="homeworkText">Описание ДЗ</label>
-                <input class="input" id="sessHwText" placeholder="Решить задачи №1-10 из файла" data-app-placeholder="phHwText">
+                <input class="input" id="sessHwText" placeholder="Решить задачи №1-10 из файла"
+                  data-app-placeholder="phHwText">
               </div>
               <div class="field" style="margin-bottom:0">
                 <label data-app-i18n="homeworkLink">Ссылка на файл ДЗ на Google Диске</label>
-                <input class="input" type="url" id="sessHwUrl" placeholder="https://drive.google.com/..." data-app-placeholder="phMaterials">
+                <input class="input" type="url" id="sessHwUrl" placeholder="https://drive.google.com/..."
+                  data-app-placeholder="phMaterials">
               </div>
             </div>
 
@@ -741,24 +1544,41 @@
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
           <h3 id="attSessionTitle" style="margin:0">Посещаемость</h3>
           <button class="btn btn-outline btn-sm"
-            onclick="document.getElementById('attendanceCard').classList.add('hidden')" data-app-i18n="close">Закрыть</button>
+            onclick="document.getElementById('attendanceCard').classList.add('hidden')"
+            data-app-i18n="close">Закрыть</button>
         </div>
         <div id="attendanceStudentsList"></div>
       </div>
 
       <div class="app-modal hidden" id="sessionEditorModal" onclick="if(event.target===this) closeSessionEditor()">
         <div class="app-modal-dialog">
-          <div class="app-modal-head"><h3 data-app-i18n="editSession">Редактировать занятие</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeSessionEditor()">×</button></div>
+          <div class="app-modal-head">
+            <h3 data-app-i18n="editSession">Редактировать занятие</h3><button type="button"
+              class="btn btn-outline btn-sm" onclick="closeSessionEditor()">×</button>
+          </div>
           <form id="sessionEditForm" onsubmit="saveSessionEdit(event)">
             <input type="hidden" id="editSessionId">
-            <div class="field"><label data-app-i18n="sessionTitle">Тема занятия</label><input class="input" id="editSessTitle" required></div>
-            <div class="field"><label data-app-i18n="sessionDate">Дата и время начала</label><input class="input" type="datetime-local" id="editSessDate" required></div>
-            <div class="field"><label data-app-i18n="meetLink">Ссылка на Google Meet *</label><input class="input" type="url" id="editSessMeet" required></div>
-            <div class="field"><label data-app-i18n="materialsLink">Ссылка на материалы (Google Диск)</label><input class="input" type="url" id="editSessMaterials"></div>
-            <div class="field"><label data-app-i18n="recordingLink">Ссылка на запись созвона (Google Диск / YouTube)</label><input class="input" type="url" id="editSessRecording"></div>
-            <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="editSessHwToggle" onchange="toggleEditHomework()"><span data-app-i18n="addHomework">Добавить домашнее задание (по желанию)</span></label></div>
-            <div id="editHwFields" class="hidden"><div class="field"><label data-app-i18n="homeworkText">Описание ДЗ</label><input class="input" id="editSessHwText"></div><div class="field"><label data-app-i18n="homeworkLink">Ссылка на файл ДЗ на Google Диске</label><input class="input" type="url" id="editSessHwUrl"></div></div>
-            <button class="btn" type="submit" data-app-i18n="saveChanges">Сохранить изменения</button><div id="sessionEditMsg"></div>
+            <div class="field"><label data-app-i18n="sessionTitle">Тема занятия</label><input class="input"
+                id="editSessTitle" required></div>
+            <div class="field"><label data-app-i18n="sessionDate">Дата и время начала</label><input class="input"
+                type="datetime-local" id="editSessDate" required></div>
+            <div class="field"><label data-app-i18n="meetLink">Ссылка на Google Meet *</label><input class="input"
+                type="url" id="editSessMeet" required></div>
+            <div class="field"><label data-app-i18n="materialsLink">Ссылка на материалы (Google Диск)</label><input
+                class="input" type="url" id="editSessMaterials"></div>
+            <div class="field"><label data-app-i18n="recordingLink">Ссылка на запись созвона (Google Диск /
+                YouTube)</label><input class="input" type="url" id="editSessRecording"></div>
+            <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input
+                  type="checkbox" id="editSessHwToggle" onchange="toggleEditHomework()"><span
+                  data-app-i18n="addHomework">Добавить домашнее задание (по желанию)</span></label></div>
+            <div id="editHwFields" class="hidden">
+              <div class="field"><label data-app-i18n="homeworkText">Описание ДЗ</label><input class="input"
+                  id="editSessHwText"></div>
+              <div class="field"><label data-app-i18n="homeworkLink">Ссылка на файл ДЗ на Google Диске</label><input
+                  class="input" type="url" id="editSessHwUrl"></div>
+            </div>
+            <button class="btn" type="submit" data-app-i18n="saveChanges">Сохранить изменения</button>
+            <div id="sessionEditMsg"></div>
           </form>
         </div>
       </div>
@@ -767,16 +1587,23 @@
     <!-- ПАНЕЛЬ ДИРЕКТОРА -->
     <div id="directorView" class="hidden">
       <div class="director-stats">
-        <div class="stat-card"><span data-app-i18n="pendingApps">Новые заявки</span><strong id="statPending">—</strong></div>
-        <div class="stat-card"><span data-app-i18n="activeRu">Активные RU</span><strong id="statActiveRu">—</strong></div>
-        <div class="stat-card"><span data-app-i18n="activeKz">Активные ҚАЗ</span><strong id="statActiveKz">—</strong></div>
+        <div class="stat-card"><span data-app-i18n="pendingApps">Новые заявки</span><strong id="statPending">—</strong>
+        </div>
+        <div class="stat-card"><span data-app-i18n="activeRu">Активные RU</span><strong id="statActiveRu">—</strong>
+        </div>
+        <div class="stat-card"><span data-app-i18n="activeKz">Активные ҚАЗ</span><strong id="statActiveKz">—</strong>
+        </div>
         <div class="stat-card"><span data-app-i18n="expelled">Исключены</span><strong id="statExpelled">—</strong></div>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchDirTab('apps', this)" data-app-i18n="pendingApps">Новые заявки</button>
-        <button class="tab-btn" onclick="switchDirTab('students', this)" data-app-i18n="allStudents">Все ученики и 2-й тур</button>
-        <button class="tab-btn" onclick="switchDirTab('tutors', this)" data-app-i18n="tutorAssignment">Назначение тьюторов</button>
-        <button class="tab-btn" onclick="switchDirTab('blocked', this)" data-app-i18n="blacklist">Чёрный список (3 пропуска)</button>
+        <button class="tab-btn active" onclick="switchDirTab('apps', this)" data-app-i18n="pendingApps">Новые
+          заявки</button>
+        <button class="tab-btn" onclick="switchDirTab('students', this)" data-app-i18n="allStudents">Все ученики и 2-й
+          тур</button>
+        <button class="tab-btn" onclick="switchDirTab('tutors', this)" data-app-i18n="tutorAssignment">Назначение
+          тьюторов</button>
+        <button class="tab-btn" onclick="switchDirTab('blocked', this)" data-app-i18n="blacklist">Чёрный список (3
+          пропуска)</button>
       </div>
 
       <div class="card" id="dirTab-apps">
@@ -787,9 +1614,19 @@
       <div class="card hidden" id="dirTab-students">
         <h3 data-app-i18n="studentManagement">Управление составом учеников</h3>
         <div class="director-filters">
-          <input class="input" id="dirStudentSearch" type="search" oninput="renderDirectorStudents()" data-app-placeholder="studentSearch" placeholder="Поиск по ФИО или телефону">
-          <select class="input" id="dirStatusFilter" onchange="renderDirectorStudents()"><option value="all" data-app-i18n="allStatuses">Все статусы</option><option value="active" data-app-i18n="statusActive">Активен</option><option value="expelled" data-app-i18n="statusExpelled">Исключён</option><option value="eliminated_round2" data-app-i18n="statusRound2">Не прошёл 2-й тур</option></select>
-          <select class="input" id="dirLanguageFilter" onchange="renderDirectorStudents()"><option value="all" data-app-i18n="allLanguages">Все языки</option><option value="ru">RU</option><option value="kz">ҚАЗ</option></select>
+          <input class="input" id="dirStudentSearch" type="search" oninput="renderDirectorStudents()"
+            data-app-placeholder="studentSearch" placeholder="Поиск по ФИО или телефону">
+          <select class="input" id="dirStatusFilter" onchange="renderDirectorStudents()">
+            <option value="all" data-app-i18n="allStatuses">Все статусы</option>
+            <option value="active" data-app-i18n="statusActive">Активен</option>
+            <option value="expelled" data-app-i18n="statusExpelled">Исключён</option>
+            <option value="eliminated_round2" data-app-i18n="statusRound2">Не прошёл 2-й тур</option>
+          </select>
+          <select class="input" id="dirLanguageFilter" onchange="renderDirectorStudents()">
+            <option value="all" data-app-i18n="allLanguages">Все языки</option>
+            <option value="ru">RU</option>
+            <option value="kz">ҚАЗ</option>
+          </select>
         </div>
         <div id="dirStudentMsg"></div>
         <div id="dirStudentsList">Загрузка...</div>
@@ -815,11 +1652,34 @@
         <div id="dirBlockedList">Загрузка...</div>
       </div>
     </div>
+
+    <!-- ОБЩИЙ ЧАТ КУРСОВ (ВТОРАЯ БАЗА SUPABASE) -->
+    <div class="card chat-card hidden" id="courseChatCard">
+      <div class="chat-header">
+        <h3 data-app-i18n="chatTitle">Чат потока</h3>
+        <select class="input chat-room-select" id="chatRoomSelect" onchange="switchChatRoom(this.value)"></select>
+      </div>
+      <div class="chat-box" id="chatMessagesBox">
+        <div class="chat-empty" data-app-i18n="chatLoading">Загрузка...</div>
+      </div>
+      <form class="chat-form" onsubmit="sendChatMessage(event)">
+        <input class="input" id="chatInput" maxlength="1500" autocomplete="off" placeholder="Написать сообщение..."
+          data-app-placeholder="chatPlaceholder">
+        <button class="btn" type="submit" id="chatSendBtn" data-app-i18n="chatSend">Отправить</button>
+      </form>
+    </div>
   </main>
 
   <script>
     const SUPABASE_URL = "https://sjrjgqjbueurqwyioooq.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqcmpncWpidWV1cnF3eWlvb29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDIzNzQsImV4cCI6MjExMTYxODM3NH0.d3i_jlwJgSX7Ml_NUSUF9cMaJkkY2LATx5U05hMaicY";
+
+    // ВТОРАЯ БАЗА SUPABASE (ТОЛЬКО ДЛЯ ЧАТА)
+    const CHAT_SUPABASE_URL = "https://hvhhhdtlrlzvuovrefxo.supabase.co";
+    const CHAT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2aGhoZHRscmx6dnVvdnJlZnhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzk3NTMsImV4cCI6MjExMTg1NTc1M30.25AMxUXhZq14a-QajF9rB4O-CnZF7CYkDUTcF4pXK9M";
+    const chatSb = (!CHAT_SUPABASE_ANON_KEY || CHAT_SUPABASE_ANON_KEY.includes("ВСТАВЬ_СЮДА"))
+      ? null
+      : window.supabase.createClient(CHAT_SUPABASE_URL, CHAT_SUPABASE_ANON_KEY);
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let currentProfile = null;
@@ -833,6 +1693,11 @@
     let tutorSessions = [];
     let tutorGroups = [];
     let tutorOpenGroups = {};
+    let chatCourseSources = [];
+    let chatRooms = [];
+    let activeChatRoom = null;
+    let chatSubscription = null;
+    let lastChatSentAt = 0;
 
     const APP_I18N = {
       ru: {
@@ -852,6 +1717,7 @@
         autoExpelled: "Ученик исключён автоматически за 3 пропуска без уважительной причины.",
         hourShort: "ч", minShort: "мин", dateLocale: "ru-RU", assignTutorBtn: "Назначить тьютором", close: "Закрыть",
         phSessionTitle: "Разбор задач 2-го тура", phMeet: "https://meet.google.com/...", phMaterials: "https://drive.google.com/...", phRecording: "https://drive.google.com/...", phHwText: "Решить задачи №1-10 из файла", phTutorEmail: "Email зарегистрированного тьютора",
+        chatTitle: "Чат потока", chatPlaceholder: "Написать сообщение...", chatSend: "Отправить", chatEmpty: "Сообщений за последние 7 дней пока нет.", chatStaffRoom: "Чат команды (тьюторы и директор)", chatCooldown: "Подожди 2 секунды перед следующим сообщением.", chatLoading: "Загрузка..."
       },
       kz: {
         logout: "Шығу", loginTitle: "LMS-ке кіру", loginLead: "Өтінім берген кезде көрсетілген email мен құпиясөзді пайдалан.", email: "Email", password: "Құпиясөз", forgot: "Құпиясөзді ұмыттың ба?", login: "Кіру", backToLanding: "← Басты бетке оралу және өтінім беру",
@@ -870,10 +1736,11 @@
         autoExpelled: "Оқушы себепсіз 3 рет қатыспағаны үшін автоматты түрде шығарылды.",
         hourShort: "сағ", minShort: "мин", dateLocale: "kk-KZ", assignTutorBtn: "Тьютор етіп тағайындау", close: "Жабу",
         phSessionTitle: "2-тур есептерін талдау", phMeet: "https://meet.google.com/...", phMaterials: "https://drive.google.com/...", phRecording: "https://drive.google.com/...", phHwText: "Файлдағы №1-10 есептерді шығар", phTutorEmail: "Тіркелген тьютордың email-і",
+        chatTitle: "Лек чаты", chatPlaceholder: "Хабарлама жазу...", chatSend: "Жіберу", chatEmpty: "Соңғы 7 күнде хабарламалар жоқ.", chatStaffRoom: "Команда чаты (тьюторлар және директор)", chatCooldown: "Келесі хабарлама алдында 2 секунд күт.", chatLoading: "Жүктелуде..."
       }
     };
 
-    function t(key) { return APP_I18N[dashboardLanguage][key] || APP_I18N.ru[key] || key; }
+    function t(key) {return APP_I18N[dashboardLanguage][key] || APP_I18N.ru[key] || key;}
 
     function applyAppTranslations() {
       document.documentElement.lang = dashboardLanguage;
@@ -891,17 +1758,16 @@
     function setDashboardLanguage(lang, wasManual) {
       dashboardLanguage = lang === "kz" ? "kz" : "ru";
       if (wasManual) {
-        try { localStorage.setItem("iqf_dashboard_lang", dashboardLanguage); } catch (e) { }
+        try {localStorage.setItem("iqf_dashboard_lang", dashboardLanguage);} catch (e) { }
       }
       applyAppTranslations();
       if (!currentProfile) return;
-      if (currentProfile.role === "student") { renderStudentOverview(); renderStudentSchedule(); }
-      if (currentProfile.role === "tutor" && currentProfile.status === "active") { loadTutorDashboard(); }
-      if (currentProfile.role === "director") { loadDirectorDashboard(); }
+      document.getElementById("userRoleDisplay").textContent = t(`role${currentProfile.role[0].toUpperCase()}${currentProfile.role.slice(1)}`);
+      if (currentProfile.role === "student") {renderStudentOverview(); renderStudentSchedule(); refreshChatRoomLabels();}
+      if (currentProfile.role === "tutor" && currentProfile.status === "active") {loadTutorDashboard();}
+      if (currentProfile.role === "director") {loadDirectorDashboard();}
     }
 
-    // Supabase может вернуть параметры восстановления как после #, так и после ?.
-    // Проверяем оба варианта до загрузки профиля, чтобы не показать личный кабинет.
     function isPasswordRecoveryLink() {
       const hashParams = new URLSearchParams(window.location.hash.slice(1));
       const queryParams = new URLSearchParams(window.location.search);
@@ -948,8 +1814,7 @@
 
       currentProfile = profile;
       if (profile.role === "tutor" || profile.role === "director") {
-        // У сотрудников не должно быть ученических записей на курсы
-        sb.from("enrollments").delete().eq("student_id", profile.id).then(() => {});
+        sb.from("enrollments").delete().eq("student_id", profile.id).then(() => { });
       }
       setDashboardLanguage(profile.language === "kz" ? "kz" : "ru", false);
       document.getElementById("userBar").classList.remove("hidden");
@@ -973,6 +1838,9 @@
       ["loginView", "resetPassView", "tutorPendingView", "studentView", "tutorView", "directorView"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
+      if (["loginView", "resetPassView", "tutorPendingView"].includes(viewId)) {
+        document.getElementById("courseChatCard")?.classList.add("hidden");
+      }
     }
 
     sb.auth.onAuthStateChange((event) => {
@@ -1029,6 +1897,7 @@
     }
 
     async function logout() {
+      if (chatSubscription && chatSb) await chatSb.removeChannel(chatSubscription);
       await sb.auth.signOut();
       location.reload();
     }
@@ -1042,16 +1911,19 @@
       if (currentProfile.status === "pending") {
         banner.innerHTML = `<div class="status-banner status-pending">${t("pendingBanner")}</div>`;
         content.classList.add("hidden");
+        document.getElementById("courseChatCard")?.classList.add("hidden");
         return;
       }
       if (currentProfile.status === "expelled") {
         banner.innerHTML = `<div class="status-banner status-danger">${t("expelledBanner")}</div>`;
         content.classList.add("hidden");
+        document.getElementById("courseChatCard")?.classList.add("hidden");
         return;
       }
       if (currentProfile.status === "eliminated_round2") {
         banner.innerHTML = `<div class="status-banner status-danger">${t("eliminatedBanner")}</div>`;
         content.classList.add("hidden");
+        document.getElementById("courseChatCard")?.classList.add("hidden");
         return;
       }
 
@@ -1062,7 +1934,7 @@
 
       const {data: enrollments} = await sb
         .from("enrollments")
-        .select("course_id, status, courses(id, title_ru, title_kz, category)")
+        .select("course_id, status, courses(id, title_ru, title_kz, category, language)")
         .eq("student_id", currentProfile.id)
         .eq("status", "approved");
 
@@ -1075,6 +1947,7 @@
         document.getElementById("studentCourseFilters").innerHTML = "";
         document.getElementById("studentUpcomingList").innerHTML = "";
         document.getElementById("studentArchiveList").innerHTML = "";
+        document.getElementById("courseChatCard")?.classList.add("hidden");
         return;
       }
 
@@ -1099,6 +1972,7 @@
       renderStudentSchedule();
       clearInterval(studentScheduleTimer);
       studentScheduleTimer = setInterval(renderStudentSchedule, 60000);
+      initCourseChat(enrollments.map(e => e.courses).filter(Boolean));
     }
 
     function escapeHtml(value) {
@@ -1120,7 +1994,7 @@
       try {
         const url = new URL(value);
         return ["http:", "https:"].includes(url.protocol) ? url.href : "#";
-      } catch (error) { return "#"; }
+      } catch (error) {return "#";}
     }
 
     function formatSessionDate(value) {
@@ -1208,6 +2082,7 @@
 
       await loadTutorGroups(courses, fallback);
       loadTutorSessions();
+      initCourseChat(fallback ? tutorGroups.map(g => g.course) : courses);
     }
 
     async function loadTutorGroups(courses, fallback) {
@@ -1295,7 +2170,7 @@
           const statusClass = student.status === "active" ? "ok" : student.status === "expelled" ? "danger" : "warn";
           const statusLabel = student.status === "active" ? t("stActive")
             : student.status === "expelled" ? t("stExpelled")
-            : student.status === "eliminated_round2" ? t("stEliminated") : t("stPending");
+              : student.status === "eliminated_round2" ? t("stEliminated") : t("stPending");
           const sub = strikes ? `${strikes} ${t("tutorStrikesWord")}` : (student.phone ? escapeHtml(student.phone) : t("stActive"));
           return `
             <div class="tutor-student">
@@ -1560,7 +2435,7 @@
           if (status === "absent_unexcused" && previousStatus !== "absent_unexcused") count += 1;
           if (status !== "absent_unexcused" && previousStatus === "absent_unexcused") count = Math.max(0, count - 1);
           const rc = await sb.from("attendance").select("*", {count: "exact", head: true}).eq("student_id", studentId).eq("status", "absent_unexcused");
-          if (!rc.error && rc.count !== null) count = rc.count; // пересчёт по факту, без дрейфа
+          if (!rc.error && rc.count !== null) count = rc.count;
 
           await sb.from("profiles").update({unexcused_absences: count}).eq("id", studentId);
 
@@ -1615,13 +2490,15 @@
 
     async function loadDirectorDashboard() {
       showOnly("directorView");
-      await Promise.all([
+      const [, , , , , coursesRes] = await Promise.all([
         loadDirectorStats(),
         loadDirectorApps(),
         loadDirectorStudents(),
         loadDirectorTutors(),
-        loadDirectorBlocked()
+        loadDirectorBlocked(),
+        sb.from("courses").select("id, title_ru, title_kz, language").order("id")
       ]);
+      initCourseChat(coursesRes?.data || []);
       if (!directorStatsTimer) {
         directorStatsTimer = setInterval(() => {
           if (!document.getElementById("directorView").classList.contains("hidden")) loadDirectorStats();
@@ -1751,7 +2628,6 @@
     }
 
     async function loadDirectorTutors() {
-      // Чистим старые записи на курсы у всех, кто уже стал тьютором или директором.
       const {data: staff} = await sb.from("profiles").select("id").in("role", ["tutor", "director"]);
       const staffIds = (staff || []).map(person => person.id);
       if (staffIds.length) {
@@ -1849,7 +2725,6 @@
         return;
       }
 
-      // Тьютор не должен оставаться учеником: удаляем его записи на курсы и страйки.
       const {error: cleanupError} = await sb.from("enrollments").delete().eq("student_id", user.id);
       if (cleanupError) {
         msg.innerHTML = `<div class="alert alert-err">${escapeHtml(cleanupError.message)}</div>`;
@@ -1882,9 +2757,171 @@
   `).join("");
     }
 
+    /* ================= ЧАТ НА ВТОРОЙ БАЗЕ SUPABASE ================= */
+    function buildChatRoomsList(coursesList) {
+      const rooms = [];
+      if (currentProfile.role === "tutor" || currentProfile.role === "director") {
+        rooms.push({id: "staff", label: t("chatStaffRoom")});
+      }
+      (coursesList || []).forEach(c => {
+        if (!c || !c.id) return;
+        const langTag = c.language ? ` (${String(c.language).toUpperCase()})` : "";
+        rooms.push({id: `course_${c.id}`, label: `${courseTitle(c)}${langTag}`});
+      });
+      return rooms;
+    }
+
+    function refreshChatRoomLabels() {
+      const select = document.getElementById("chatRoomSelect");
+      if (!select || !chatRooms.length) return;
+      chatRooms = buildChatRoomsList(chatCourseSources);
+      select.innerHTML = chatRooms.map(r => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("");
+      if (activeChatRoom && chatRooms.some(r => r.id === activeChatRoom)) {
+        select.value = activeChatRoom;
+      }
+    }
+
+    function initCourseChat(coursesList) {
+      const card = document.getElementById("courseChatCard");
+      if (!card || !chatSb || !currentProfile) return;
+
+      chatCourseSources = coursesList || [];
+      chatRooms = buildChatRoomsList(chatCourseSources);
+
+      if (chatRooms.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      const select = document.getElementById("chatRoomSelect");
+      select.innerHTML = chatRooms.map(r => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("");
+
+      const targetRoom = chatRooms.some(r => r.id === activeChatRoom) ? activeChatRoom : chatRooms[0].id;
+      select.value = targetRoom;
+      switchChatRoom(targetRoom);
+    }
+
+    async function switchChatRoom(roomId) {
+      if (!chatSb || !roomId) return;
+      activeChatRoom = roomId;
+
+      if (chatSubscription) {
+        await chatSb.removeChannel(chatSubscription);
+        chatSubscription = null;
+      }
+
+      const box = document.getElementById("chatMessagesBox");
+      box.innerHTML = `<div class="chat-empty">${t("chatLoading")}</div>`;
+
+      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const {data, error} = await chatSb
+        .from("messages")
+        .select("*")
+        .eq("room_id", roomId)
+        .gte("created_at", weekAgo)
+        .order("created_at", {ascending: false})
+        .limit(50);
+
+      if (error) {
+        box.innerHTML = `<div class="chat-empty">${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      const messages = (data || []).reverse();
+      renderChatMessages(messages);
+
+      chatSubscription = chatSb
+        .channel(`room:${roomId}`)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `room_id=eq.${roomId}`
+        }, payload => {
+          appendChatMessage(payload.new);
+        })
+        .subscribe();
+    }
+
+    function chatMessageHtml(msg) {
+      const isMine = String(msg.sender_id) === String(currentProfile?.id);
+      const role = ["student", "tutor", "director"].includes(msg.sender_role) ? msg.sender_role : "student";
+      const roleKey = `role${role[0].toUpperCase()}${role.slice(1)}`;
+      const time = new Date(msg.created_at).toLocaleTimeString(t("dateLocale"), {hour: "2-digit", minute: "2-digit"});
+      return `
+        <div class="chat-msg ${isMine ? "mine" : ""}" data-msg-id="${msg.id}">
+          <div class="chat-msg-meta">
+            <span>${escapeHtml(msg.sender_name)}</span>
+            <span class="chat-role-tag ${escapeHtml(role)}">${escapeHtml(t(roleKey))}</span>
+          </div>
+          <div class="chat-msg-text">${escapeHtml(msg.body)}</div>
+          <div class="chat-msg-time">${time}</div>
+        </div>
+      `;
+    }
+
+    function renderChatMessages(messages) {
+      const box = document.getElementById("chatMessagesBox");
+      if (!messages.length) {
+        box.innerHTML = `<div class="chat-empty">${t("chatEmpty")}</div>`;
+        return;
+      }
+      box.innerHTML = messages.map(chatMessageHtml).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendChatMessage(msg) {
+      if (!msg || msg.room_id !== activeChatRoom) return;
+      const box = document.getElementById("chatMessagesBox");
+      if (box.querySelector(`[data-msg-id="${msg.id}"]`)) return;
+      const empty = box.querySelector(".chat-empty");
+      if (empty) empty.remove();
+      box.insertAdjacentHTML("beforeend", chatMessageHtml(msg));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      if (!chatSb || !activeChatRoom || !currentProfile) return;
+
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (Date.now() - lastChatSentAt < 2000) {
+        alert(t("chatCooldown"));
+        return;
+      }
+
+      const btn = document.getElementById("chatSendBtn");
+      btn.disabled = true;
+      lastChatSentAt = Date.now();
+
+      const {data, error} = await chatSb
+        .from("messages")
+        .insert({
+          room_id: activeChatRoom,
+          sender_id: currentProfile.id,
+          sender_name: String(currentProfile.full_name || "User").slice(0, 200),
+          sender_role: currentProfile.role,
+          body: text
+        })
+        .select()
+        .single();
+
+      btn.disabled = false;
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      if (data) appendChatMessage(data);
+      input.value = "";
+    }
+
     init();
   </script>
-<div class="iq-toast" id="iqToast" role="status" aria-live="polite"></div>
+  <div class="iq-toast" id="iqToast" role="status" aria-live="polite"></div>
   <script>
     let _iqT; window.alert = m => {const t = document.getElementById("iqToast"); t.textContent = m; t.classList.add("show"); clearTimeout(_iqT); _iqT = setTimeout(() => t.classList.remove("show"), 3500);};
     function icsLink(s) {
