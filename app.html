@@ -14,7 +14,7 @@
   <title>IQ.Future — Учебный кабинет LMS</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap');
 
     :root {
       --navy: #0f172a;
@@ -1321,6 +1321,972 @@
         transition: none !important;
       }
     }
+    /* ============================================================
+       LMS 2026 — единый стиль с лендингом: shell, сайдбар, профиль
+       ============================================================ */
+    :root {
+      --ink: #0a102a;
+      --ink-2: #131b40;
+      --navy: #0a102a;
+      --blue: #2456f0;
+      --blue-dark: #1a44c8;
+      --blue-soft: #eaf0ff;
+      --cyan: #00b7d4;
+      --cyan-soft: #e4f8fc;
+      --bg: #f4f6fc;
+      --surface: #ffffff;
+      --text: #10162e;
+      --muted: #5a6478;
+      --muted-2: #8b93a9;
+      --border: #e3e7f2;
+      --border-strong: #d4daf0;
+      --success: #0b8a5c;
+      --success-soft: #e7f8f0;
+      --danger: #c62b3d;
+      --danger-soft: #fdeef0;
+      --warning: #b45309;
+      --warning-soft: #fdf3e3;
+      --grad: linear-gradient(120deg, #2456f0 10%, #00b7d4 100%);
+      --grad-deep: linear-gradient(130deg, #0a102a 0%, #16205a 55%, #0b4f86 115%);
+      --radius-lg: 28px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --shadow-xs: 0 2px 6px rgba(13, 19, 48, .05);
+      --shadow-sm: 0 8px 24px rgba(13, 19, 48, .07);
+      --shadow-md: 0 18px 44px rgba(13, 19, 48, .1);
+      --shadow-blue: 0 14px 30px rgba(36, 86, 240, .26);
+      --font-display: 'Sora', 'Manrope', sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 4% -4%, rgba(36, 86, 240, .12), transparent 26rem),
+        radial-gradient(circle at 98% 22%, rgba(0, 183, 212, .1), transparent 30rem),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      width: min(1280px, 94%);
+    }
+
+    header {
+      background: rgba(255, 255, 255, .82);
+      border-bottom: 1px solid rgba(227, 231, 242, .9);
+      box-shadow: 0 10px 32px rgba(13, 19, 48, .04);
+    }
+
+    .topbar {
+      height: 74px;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: -.6px;
+      color: var(--ink);
+    }
+
+    .logo span {
+      color: var(--blue);
+    }
+
+    .logo::after {
+      content: "LMS";
+      margin-left: 9px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: var(--font-display);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      vertical-align: middle;
+    }
+
+    .role-badge {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+
+    .btn {
+      background: var(--grad);
+      border: 1px solid rgba(36, 86, 240, .3);
+      border-radius: 12px;
+      box-shadow: 0 10px 22px rgba(36, 86, 240, .2), inset 0 1px rgba(255, 255, 255, .25);
+    }
+
+    .btn:hover {
+      box-shadow: 0 14px 28px rgba(36, 86, 240, .28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--ink-2);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #e15b6c, #c62b3d);
+      border-color: #c62b3d;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #14b077, #0b8a5c);
+      border-color: #0b8a5c;
+    }
+
+    main {
+      padding: 26px 0 72px;
+    }
+
+    .card {
+      border-color: var(--border);
+      border-radius: var(--radius-md);
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      letter-spacing: -.3px;
+    }
+
+    .auth-box {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(160deg, #fff, #f7f9ff);
+    }
+
+    .auth-box h2 {
+      font-family: var(--font-display);
+    }
+
+    .item-row {
+      border-color: var(--border);
+      border-radius: 15px;
+      background: #fff;
+    }
+
+    .tag-link {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border: 1px solid transparent;
+    }
+
+    .tag-link.drive {
+      background: var(--success-soft);
+      color: #08714c;
+    }
+
+    .tag-link.rec {
+      background: #eef5ff;
+      color: #1d5fae;
+    }
+
+    .hw-box {
+      background: var(--warning-soft);
+      border-color: #f2ddb2;
+      border-radius: 14px;
+      font-size: 12.5px;
+    }
+
+    .schedule-filter.active {
+      border-color: transparent;
+      background: var(--grad);
+      box-shadow: var(--shadow-blue);
+    }
+
+    .schedule-group-head h4 {
+      font-family: var(--font-display);
+      font-size: 13px;
+    }
+
+    .schedule-group-head span {
+      color: var(--blue);
+    }
+
+    .time-badge {
+      color: var(--blue-dark);
+      background: var(--blue-soft);
+    }
+
+    .time-badge.today {
+      color: #08714c;
+      background: var(--success-soft);
+    }
+
+    .stat-card {
+      border-color: var(--border);
+      border-radius: var(--radius-md);
+      background: linear-gradient(155deg, #fff, #f7f9ff);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card strong {
+      color: var(--ink);
+      font-family: var(--font-display);
+    }
+
+    /* ---------- App shell + sidebar ---------- */
+    .lms-shell {
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .lms-sidebar {
+      position: sticky;
+      top: 94px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px 13px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(14px);
+    }
+
+    .lms-sidebar-title {
+      padding: 2px 12px 0;
+      color: var(--muted-2);
+      font-family: var(--font-display);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .lms-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .lms-nav-link,
+    .lms-sidebar .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: #4a5470;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+      text-decoration: none;
+      transition: background .16s ease, color .16s ease;
+    }
+
+    .lms-nav-link::before,
+    .lms-sidebar .tab-btn::before {
+      content: "";
+      flex-shrink: 0;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c9cfdf;
+      transition: background .16s ease;
+    }
+
+    .lms-nav-link:hover,
+    .lms-sidebar .tab-btn:hover {
+      background: #f2f5ff;
+      color: var(--blue);
+    }
+
+    .lms-nav-link.active,
+    .lms-sidebar .tab-btn.active {
+      border-color: #d7e2ff;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      box-shadow: none;
+    }
+
+    .lms-nav-link.active::before,
+    .lms-sidebar .tab-btn.active::before {
+      background: var(--blue);
+    }
+
+    .lms-sidebar-photo {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      min-height: 118px;
+      background: linear-gradient(135deg, #dfe6ff, #c5d3ff);
+    }
+
+    .lms-sidebar-photo img {
+      display: block;
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+    }
+
+    .lms-sidebar-photo span {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 24px 11px 9px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.35;
+      background: linear-gradient(transparent, rgba(6, 12, 36, .78));
+    }
+
+    .lms-main {
+      min-width: 0;
+    }
+
+    .lms-main [id^="dirTab-"],
+    .lms-main .card,
+    .lms-main section {
+      scroll-margin-top: 96px;
+    }
+
+    /* ---------- Profile bar ---------- */
+    .profile-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      overflow: hidden;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--grad-deep);
+      color: #fff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .profile-bar::after {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -50px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 183, 212, .42), transparent 68%);
+      pointer-events: none;
+    }
+
+    .profile-avatar {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      flex-shrink: 0;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 2px solid rgba(255, 255, 255, .32);
+      border-radius: 18px;
+      background: linear-gradient(150deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06));
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .profile-info {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-info h2 {
+      margin: 7px 0 4px;
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 21px;
+      line-height: 1.22;
+      letter-spacing: -.4px;
+    }
+
+    .profile-info p {
+      margin: 0;
+      color: rgba(255, 255, 255, .75);
+      font-size: 12.5px;
+    }
+
+    .profile-bar .hero-eyebrow {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .14);
+      color: rgba(255, 255, 255, .9);
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: .9px;
+      text-transform: uppercase;
+    }
+
+    .profile-bar .student-hero-badge {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, .14);
+      border: 1px solid rgba(255, 255, 255, .3);
+      color: #fff;
+    }
+
+    .tutor-bar {
+      background: linear-gradient(120deg, rgba(10, 16, 42, .93), rgba(22, 32, 90, .9) 55%, rgba(11, 79, 134, .82)), url("images/iqhsb-study.jpg") center 35%/cover;
+    }
+
+    .director-bar {
+      background: linear-gradient(120deg, rgba(10, 16, 42, .93), rgba(22, 32, 90, .88) 55%, rgba(11, 79, 134, .8)), url("images/iqhsb-team.jpg") center 30%/cover;
+    }
+
+    .profile-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+
+    .profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .profile-chip strong {
+      color: var(--ink-2);
+      font-weight: 800;
+    }
+
+    .att-dot-strip {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .att-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #dbe1ef;
+    }
+
+    .att-dot.used {
+      background: var(--danger);
+    }
+
+    /* ---------- Goal banner ---------- */
+    .goal-banner {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      min-height: 152px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #16205a, #2456f0);
+      box-shadow: var(--shadow-md);
+    }
+
+    .goal-banner-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 40%;
+    }
+
+    .goal-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(4, 10, 32, .84) 6%, rgba(4, 10, 32, .46) 55%, rgba(4, 10, 32, .12));
+    }
+
+    .goal-banner-overlay {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      padding: 18px 22px;
+      color: #fff;
+    }
+
+    .goal-kicker {
+      color: #9ff0ff;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .goal-banner h3 {
+      margin: 6px 0 4px;
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: -.4px;
+    }
+
+    .goal-banner p {
+      margin: 0 0 11px;
+      color: rgba(255, 255, 255, .82);
+      font-size: 12.5px;
+    }
+
+    .goal-banner-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 255, 255, .32);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .14);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      backdrop-filter: blur(6px);
+      transition: background .16s ease;
+    }
+
+    .goal-banner-link:hover {
+      background: rgba(255, 255, 255, .24);
+    }
+
+    /* ---------- Student lesson cards ---------- */
+    #studentUpcomingList,
+    #studentArchiveList,
+    #tutorSessionsList,
+    #dirStudentsList,
+    #dirAppsList,
+    #dirTutorsList,
+    #dirTutorAppsList,
+    #dirBlockedList,
+    #attendanceStudentsList {
+      display: grid;
+      gap: 9px;
+    }
+
+    #studentUpcomingList,
+    #studentArchiveList {
+      gap: 12px;
+    }
+
+    #studentUpcomingList .item-row,
+    #studentArchiveList .item-row,
+    #tutorSessionsList .item-row {
+      border-radius: 16px;
+      padding: 16px 17px;
+      background: #fff;
+    }
+
+    #studentUpcomingList .item-row:first-child {
+      position: relative;
+      border: 1px solid #cfdfff;
+      background: linear-gradient(145deg, #f8fbff, #edf3ff);
+      box-shadow: 0 12px 28px rgba(36, 86, 240, .1);
+    }
+
+    #studentUpcomingList .item-row:first-child::before {
+      content: "Ближайший созвон";
+      position: absolute;
+      top: -10px;
+      left: 15px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--grad);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      box-shadow: 0 5px 12px rgba(36, 86, 240, .24);
+    }
+
+    #studentUpcomingList .item-row:first-child strong {
+      font-size: 14.5px;
+    }
+
+    #studentUpcomingList .links-row a[href*="meet"] {
+      padding: 9px 15px;
+      border-radius: 11px;
+      background: var(--grad);
+      color: #fff;
+      font-size: 12px;
+      box-shadow: var(--shadow-blue);
+    }
+
+    #studentUpcomingList .links-row a[href*="meet"]:hover {
+      filter: brightness(1.06);
+    }
+
+    .links-row {
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .links-row .tag-link {
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    /* ---------- Attendance meter ---------- */
+    .attendance-visual {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(150deg, #fff, #f7f9ff);
+    }
+
+    .attendance-slots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .attendance-slots .att-dot {
+      flex: 1;
+      width: auto;
+      height: 14px;
+      border-radius: 7px;
+      transition: background .2s ease;
+    }
+
+    .attendance-bar {
+      overflow: hidden;
+      height: 7px;
+      border-radius: 999px;
+      background: #e7ebf6;
+    }
+
+    .attendance-bar span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #0b8a5c, #00b7d4);
+      transition: width .3s ease;
+    }
+
+    .attendance-left {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .strike-counter {
+      border-radius: 14px;
+      background: var(--blue-soft);
+      border-color: #dbe4ff;
+    }
+
+    /* ---------- Campus mini gallery ---------- */
+    .campus-gallery-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .campus-gallery-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px 20px 10px;
+    }
+
+    .campus-gallery-head h3 {
+      margin: 0;
+    }
+
+    .campus-gallery-head small {
+      color: var(--muted-2);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .campus-gallery {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 18px 18px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+    }
+
+    .campus-photo {
+      position: relative;
+      flex: 0 0 min(238px, 74%);
+      overflow: hidden;
+      height: 132px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #dfe6ff, #c5d3ff);
+      scroll-snap-align: start;
+    }
+
+    .campus-photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .campus-photo span {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 22px 10px 8px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      background: linear-gradient(transparent, rgba(6, 12, 36, .74));
+    }
+
+    /* ---------- Tutor & director polish ---------- */
+    .tutor-group {
+      border-color: var(--border);
+      border-radius: 16px;
+      background: #fbfcff;
+    }
+
+    .tutor-group-head {
+      background: linear-gradient(120deg, #f3f6ff, #fbfcff);
+    }
+
+    .tutor-group-head:hover {
+      background: #edf2ff;
+    }
+
+    .tutor-group-count {
+      background: var(--blue);
+    }
+
+    .tutor-student-avatar {
+      color: var(--blue-dark);
+      background: var(--blue-soft);
+    }
+
+    .tutor-student {
+      border-color: var(--border);
+      border-radius: 12px;
+    }
+
+    .tutor-student-status.ok {
+      color: #08714c;
+      background: var(--success-soft);
+    }
+
+    .tutor-student-status.warn {
+      color: #98520a;
+      background: var(--warning-soft);
+    }
+
+    .tutor-student-status.danger {
+      color: #a3202f;
+      background: var(--danger-soft);
+    }
+
+    #dirStudentsList {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    #dirStudentsList .item-row {
+      min-width: 560px;
+    }
+
+    #dirStudentsList .item-row,
+    #dirAppsList .item-row,
+    #dirBlockedList .item-row {
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    #dirTutorAppsList .item-row,
+    #dirTutorsList .item-row,
+    #dirBlockedList .item-row {
+      align-items: flex-start;
+    }
+
+    .app-modal-dialog {
+      border-radius: 22px;
+    }
+
+    /* ---------- Chat messenger ---------- */
+    .chat-card {
+      border-radius: 22px;
+      margin-top: 24px;
+    }
+
+    .chat-box {
+      height: 380px;
+      gap: 12px;
+      padding: 16px;
+      border-color: var(--border);
+      border-radius: 18px;
+      background: linear-gradient(160deg, #f4f7ff, #eef2ff);
+    }
+
+    .chat-msg {
+      max-width: 76%;
+      padding: 10px 14px;
+      border-color: var(--border);
+      border-radius: 16px 16px 16px 6px;
+      background: #fff;
+      box-shadow: 0 6px 16px rgba(13, 19, 48, .06);
+    }
+
+    .chat-msg.mine {
+      border: 0;
+      border-radius: 16px 16px 6px 16px;
+      background: var(--grad);
+    }
+
+    .chat-msg.mine .chat-msg-text {
+      color: #fff;
+    }
+
+    .chat-msg.mine .chat-msg-meta,
+    .chat-msg.mine .chat-msg-time {
+      color: rgba(255, 255, 255, .8);
+    }
+
+    .chat-msg.mine .chat-role-tag {
+      background: rgba(255, 255, 255, .2);
+      color: #fff;
+    }
+
+    .chat-form {
+      margin-top: 12px;
+    }
+
+    .chat-form .input {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .chat-form .btn {
+      padding: 0 22px;
+      border-radius: 999px;
+    }
+
+    #courseChatCard {
+      scroll-margin-top: 96px;
+    }
+
+    /* ---------- Responsive shell ---------- */
+    @media (max-width: 1020px) {
+      .lms-shell {
+        display: block;
+      }
+
+      .lms-sidebar {
+        position: sticky;
+        z-index: 40;
+        top: 78px;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 10px;
+        margin-bottom: 16px;
+        border-radius: 16px;
+        overflow-x: auto;
+      }
+
+      .lms-sidebar-title,
+      .lms-sidebar-photo {
+        display: none;
+      }
+
+      .lms-nav {
+        flex: 1;
+        min-width: 0;
+        flex-direction: row;
+        gap: 6px;
+        overflow-x: auto;
+      }
+
+      .lms-sidebar .tab-btn {
+        width: auto;
+        flex-shrink: 0;
+      }
+
+      .lms-nav-link,
+      .lms-sidebar .tab-btn {
+        flex-shrink: 0;
+        width: auto;
+        padding: 8px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .lms-nav-link::before,
+      .lms-sidebar .tab-btn::before {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .profile-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 18px;
+      }
+
+      .profile-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 15px;
+        font-size: 16px;
+      }
+
+      .profile-info h2 {
+        font-size: 18px;
+      }
+
+      .goal-banner {
+        min-height: 168px;
+      }
+
+      .goal-banner h3 {
+        font-size: 17px;
+      }
+
+      .goal-banner-overlay {
+        padding: 16px 18px;
+      }
+
+      .campus-photo {
+        flex-basis: 78%;
+        height: 120px;
+      }
+
+      .chat-box {
+        height: 320px;
+      }
+
+      #dirStudentsList .item-row {
+        min-width: 520px;
+      }
+    }
+
   </style>
 </head>
 
@@ -1400,62 +2366,132 @@
       <div id="studentStatusBanner"></div>
 
       <div id="studentActiveContent">
-        <div class="student-hero">
-          <div>
-            <span class="hero-eyebrow" data-app-i18n="overviewTitle">Обзор обучения</span>
-            <h2 id="studentHeroTitle">Добро пожаловать!</h2>
-            <p data-app-i18n="heroLead">Расписание, посещаемость и материалы — всё в одном месте.</p>
-          </div>
-          <span class="student-hero-badge" id="studentHeroBadge"></span>
-        </div>
-
-        <div class="director-stats student-stats">
-          <div class="stat-card"><span data-app-i18n="nextSessionLabel">Ближайший созвон</span><strong
-              class="stat-value-sm" id="studentStatNext">—</strong><small id="studentStatNextMeta"></small></div>
-          <div class="stat-card"><span data-app-i18n="myCourses">Мои курсы</span><strong
-              id="studentStatCourses">0</strong></div>
-          <div class="stat-card"><span data-app-i18n="strikesShort">Пропуски без причины</span><strong
-              id="studentStatStrikes">0 / 3</strong></div>
-          <div class="stat-card"><span data-app-i18n="recordingsLabel">Записи занятий</span><strong
-              id="studentStatRecordings">0</strong></div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <div class="card">
-              <h3 data-app-i18n="scheduleTitle">Расписание созвонов и материалы</h3>
-              <div class="schedule-filters" id="studentCourseFilters"></div>
-              <div class="schedule-group">
-                <div class="schedule-group-head">
-                  <h4 data-app-i18n="upcomingTitle">Ближайшие созвоны</h4><span id="studentUpcomingCount"></span>
-                </div>
-                <div id="studentUpcomingList">Загрузка...</div>
-              </div>
-              <div class="schedule-group">
-                <div class="schedule-group-head">
-                  <h4 data-app-i18n="archiveTitle">Прошедшие занятия и записи</h4>
-                </div>
-                <div id="studentArchiveList"></div>
-              </div>
+        <div class="lms-shell">
+          <aside class="lms-sidebar">
+            <div class="lms-sidebar-title">Кабинет ученика</div>
+            <nav class="lms-nav" aria-label="Разделы кабинета">
+              <a class="lms-nav-link active" href="#studentProfileBar">Обзор</a>
+              <a class="lms-nav-link" href="#studentScheduleCard">Расписание</a>
+              <a class="lms-nav-link" href="#studentAttendanceCard">Посещаемость</a>
+              <a class="lms-nav-link" href="#studentCoursesCard">Мои курсы</a>
+              <a class="lms-nav-link" href="#studentCampusGallery">Кампус</a>
+              <a class="lms-nav-link" href="#courseChatCard">Чат</a>
+            </nav>
+            <div class="lms-sidebar-photo">
+              <img src="images/iqhsb-campus.jpg" alt="Кампус IQanat High School of Burabay" loading="lazy">
+              <span>IQanat High School of Burabay · Боровое</span>
             </div>
-          </div>
+          </aside>
 
-          <div>
-            <div class="card">
-              <h3 data-app-i18n="attendanceTitle">Посещаемость и дисциплина</h3>
-              <div class="strike-counter">
-                <span data-app-i18n="strikes">Пропуски без причины:</span>
-                <span id="studentStrikesText">0 / 3</span>
+          <div class="lms-main">
+            <section class="profile-bar" id="studentProfileBar">
+              <div class="profile-avatar" id="studentAvatarInitial">У</div>
+              <div class="profile-info">
+                <span class="hero-eyebrow" data-app-i18n="overviewTitle">Обзор обучения</span>
+                <h2 id="studentHeroTitle">Добро пожаловать!</h2>
+                <p data-app-i18n="heroLead">Расписание, посещаемость и материалы — всё в одном месте.</p>
               </div>
-              <p style="font-size:12px;color:var(--muted);margin-top:10px">
-                <span data-app-i18n="strikesHelp">За 3 пропуска без уважительной причины аккаунт автоматически
-                  исключается без права повторной регистрации.</span>
-              </p>
+              <span class="student-hero-badge" id="studentHeroBadge"></span>
+            </section>
+
+            <div class="profile-chips">
+              <span class="profile-chip">Этап: <strong id="studentStageChip">—</strong></span>
+              <span class="profile-chip">Профиль: <strong id="studentSubjectChip">Не выбран</strong></span>
+              <span class="profile-chip">Поток: <strong id="studentStreamChip">—</strong></span>
+              <span class="profile-chip">Пропуски:
+                <span class="att-dot-strip" aria-label="Пропуски без причины">
+                  <i class="att-dot js-att-dot"></i><i class="att-dot js-att-dot"></i><i class="att-dot js-att-dot"></i>
+                </span>
+              </span>
             </div>
 
-            <div class="card">
-              <h3 data-app-i18n="myCourses">Мои курсы</h3>
-              <div id="studentCoursesList">Загрузка...</div>
+            <section class="goal-banner" aria-label="Твоя цель — IQanat High School of Burabay">
+              <img class="goal-banner-bg" src="images/iqhsb-campus.jpg" alt="Кампус IQanat High School of Burabay" loading="lazy">
+              <div class="goal-banner-overlay">
+                <span class="goal-kicker">Твоя цель</span>
+                <h3>IQanat High School of Burabay</h3>
+                <p>Учись сегодня — чтобы поступить в лучшую школу страны.</p>
+                <a class="goal-banner-link" href="#studentCampusGallery">Атмосфера кампуса ↓</a>
+              </div>
+            </section>
+
+            <div class="director-stats student-stats">
+              <div class="stat-card"><span data-app-i18n="nextSessionLabel">Ближайший созвон</span><strong
+                  class="stat-value-sm" id="studentStatNext">—</strong><small id="studentStatNextMeta"></small></div>
+              <div class="stat-card"><span data-app-i18n="myCourses">Мои курсы</span><strong
+                  id="studentStatCourses">0</strong></div>
+              <div class="stat-card"><span data-app-i18n="strikesShort">Пропуски без причины</span><strong
+                  id="studentStatStrikes">0 / 3</strong></div>
+              <div class="stat-card"><span data-app-i18n="recordingsLabel">Записи занятий</span><strong
+                  id="studentStatRecordings">0</strong></div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <div class="card" id="studentScheduleCard">
+                  <h3 data-app-i18n="scheduleTitle">Расписание созвонов и материалы</h3>
+                  <div class="schedule-filters" id="studentCourseFilters"></div>
+                  <div class="schedule-group">
+                    <div class="schedule-group-head">
+                      <h4 data-app-i18n="upcomingTitle">Ближайшие созвоны</h4><span id="studentUpcomingCount"></span>
+                    </div>
+                    <div id="studentUpcomingList">Загрузка...</div>
+                  </div>
+                  <div class="schedule-group">
+                    <div class="schedule-group-head">
+                      <h4 data-app-i18n="archiveTitle">Прошедшие занятия и записи</h4>
+                    </div>
+                    <div id="studentArchiveList"></div>
+                  </div>
+                </div>
+
+                <div class="card campus-gallery-card" id="studentCampusGallery">
+                  <div class="campus-gallery-head">
+                    <h3>Атмосфера кампуса в Боровом</h3>
+                    <small>IQHSB · фото школы</small>
+                  </div>
+                  <div class="campus-gallery">
+                    <figure class="campus-photo">
+                      <img src="images/iqhsb-study.jpg" alt="Учебные классы IQHSB" loading="lazy">
+                      <span>Учебные классы</span>
+                    </figure>
+                    <figure class="campus-photo">
+                      <img src="images/iqhsb-dorm.jpg" alt="Кампус и проживание в IQHSB" loading="lazy">
+                      <span>Кампус и проживание</span>
+                    </figure>
+                    <figure class="campus-photo">
+                      <img src="images/iqhsb-library.jpg" alt="Библиотека IQHSB" loading="lazy">
+                      <span>Библиотека</span>
+                    </figure>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="card" id="studentAttendanceCard">
+                  <h3 data-app-i18n="attendanceTitle">Посещаемость и дисциплина</h3>
+                  <div class="attendance-visual">
+                    <div class="attendance-slots" id="studentAttendanceDots" aria-label="Допустимые пропуски">
+                      <i class="att-dot js-att-dot"></i><i class="att-dot js-att-dot"></i><i class="att-dot js-att-dot"></i>
+                    </div>
+                    <div class="attendance-bar"><span class="js-att-bar" id="studentAttendanceBar"></span></div>
+                    <p class="attendance-left" id="studentAttendanceLeft">Осталось 3 из 3 допустимых пропусков</p>
+                  </div>
+                  <div class="strike-counter">
+                    <span data-app-i18n="strikes">Пропуски без причины:</span>
+                    <span id="studentStrikesText">0 / 3</span>
+                  </div>
+                  <p style="font-size:12px;color:var(--muted);margin-top:10px">
+                    <span data-app-i18n="strikesHelp">За 3 пропуска без уважительной причины аккаунт автоматически
+                      исключается без права повторной регистрации.</span>
+                  </p>
+                </div>
+
+                <div class="card" id="studentCoursesCard">
+                  <h3 data-app-i18n="myCourses">Мои курсы</h3>
+                  <div id="studentCoursesList">Загрузка...</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1464,14 +2500,33 @@
 
     <!-- КАБИНЕТ ТЬЮТОРА -->
     <div id="tutorView" class="hidden">
-      <div class="student-hero tutor-hero">
-        <div>
-          <span class="hero-eyebrow" data-app-i18n="tutorOverviewEyebrow">Кабинет тьютора</span>
-          <h2 id="tutorHeroTitle">Мои группы</h2>
-          <p data-app-i18n="tutorHeroLead">Группы, ученики и созвоны — всё в одном экране.</p>
-        </div>
-        <span class="student-hero-badge" id="tutorHeroBadge">—</span>
-      </div>
+      <div class="lms-shell">
+        <aside class="lms-sidebar">
+          <div class="lms-sidebar-title">Кабинет тьютора</div>
+          <nav class="lms-nav" aria-label="Разделы кабинета тьютора">
+            <a class="lms-nav-link active" href="#tutorOverview">Обзор</a>
+            <a class="lms-nav-link" href="#tutorGroupsCard">Группы и ученики</a>
+            <a class="lms-nav-link" href="#tutorCreateCard">Создать созвон</a>
+            <a class="lms-nav-link" href="#tutorSessionsCard">Мои занятия</a>
+            <a class="lms-nav-link" href="#attendanceCard">Посещаемость</a>
+            <a class="lms-nav-link" href="#courseChatCard">Чат</a>
+          </nav>
+          <div class="lms-sidebar-photo">
+            <img src="images/iqhsb-study.jpg" alt="Учебный корпус IQHSB" loading="lazy">
+            <span>IQHSB · учебный корпус</span>
+          </div>
+        </aside>
+
+        <div class="lms-main">
+          <section class="profile-bar tutor-bar" id="tutorOverview">
+            <div class="profile-avatar" id="tutorAvatarInitial">Т</div>
+            <div class="profile-info">
+              <span class="hero-eyebrow" data-app-i18n="tutorOverviewEyebrow">Кабинет тьютора</span>
+              <h2 id="tutorHeroTitle">Мои группы</h2>
+              <p data-app-i18n="tutorHeroLead">Группы, ученики и созвоны — всё в одном экране.</p>
+            </div>
+            <span class="student-hero-badge" id="tutorHeroBadge">—</span>
+          </section>
 
       <div class="director-stats student-stats">
         <div class="stat-card"><span data-app-i18n="tutorStatGroups">Группы</span><strong
@@ -1496,7 +2551,7 @@
       </div>
 
       <div class="grid-2">
-        <div class="card">
+        <div class="card" id="tutorCreateCard">
           <h3 data-app-i18n="createSession">Создать онлайн-созвон</h3>
           <form onsubmit="createSession(event)">
             <div class="field">
@@ -1555,7 +2610,7 @@
           </form>
         </div>
 
-        <div class="card">
+        <div class="card" id="tutorSessionsCard">
           <h3 data-app-i18n="mySessions">Мои занятия и посещаемость</h3>
           <div id="tutorSessionsList">Загрузка...</div>
         </div>
@@ -1604,29 +2659,52 @@
           </form>
         </div>
       </div>
+        </div>
+      </div>
     </div>
 
     <!-- ПАНЕЛЬ ДИРЕКТОРА -->
     <div id="directorView" class="hidden">
-      <div class="director-stats">
-        <div class="stat-card"><span data-app-i18n="pendingApps">Новые заявки</span><strong id="statPending">—</strong>
-        </div>
-        <div class="stat-card"><span data-app-i18n="activeRu">Активные RU</span><strong id="statActiveRu">—</strong>
-        </div>
-        <div class="stat-card"><span data-app-i18n="activeKz">Активные ҚАЗ</span><strong id="statActiveKz">—</strong>
-        </div>
-        <div class="stat-card"><span data-app-i18n="expelled">Исключены</span><strong id="statExpelled">—</strong></div>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchDirTab('apps', this)" data-app-i18n="pendingApps">Новые
-          заявки</button>
-        <button class="tab-btn" onclick="switchDirTab('students', this)" data-app-i18n="allStudents">Все ученики и 2-й
-          тур</button>
-        <button class="tab-btn" onclick="switchDirTab('tutors', this)" data-app-i18n="tutorAssignment">Назначение
-          тьюторов</button>
-        <button class="tab-btn" onclick="switchDirTab('blocked', this)" data-app-i18n="blacklist">Чёрный список (3
-          пропуска)</button>
-      </div>
+      <div class="lms-shell">
+        <aside class="lms-sidebar">
+          <div class="lms-sidebar-title">Панель директора</div>
+          <nav class="lms-nav" aria-label="Разделы панели директора">
+            <button class="tab-btn active" onclick="switchDirTab('apps', this)" data-app-i18n="pendingApps">Новые
+              заявки</button>
+            <button class="tab-btn" onclick="switchDirTab('students', this)" data-app-i18n="allStudents">Все ученики и
+              2-й тур</button>
+            <button class="tab-btn" onclick="switchDirTab('tutors', this)" data-app-i18n="tutorAssignment">Назначение
+              тьюторов</button>
+            <button class="tab-btn" onclick="switchDirTab('blocked', this)" data-app-i18n="blacklist">Чёрный список (3
+              пропуска)</button>
+            <a class="lms-nav-link" href="#courseChatCard">Чат</a>
+          </nav>
+          <div class="lms-sidebar-photo">
+            <img src="images/iqhsb-team.jpg" alt="Команда IQHSB" loading="lazy">
+            <span>IQHSB · команда и ученики</span>
+          </div>
+        </aside>
+
+        <div class="lms-main">
+          <section class="profile-bar director-bar" id="dirOverview">
+            <div class="profile-avatar">Д</div>
+            <div class="profile-info">
+              <span class="hero-eyebrow">Панель директора</span>
+              <h2>Управление платформой</h2>
+              <p>Заявки, ученики, тьюторы и дисциплина — в одном месте.</p>
+            </div>
+            <span class="student-hero-badge">IQ.Future LMS</span>
+          </section>
+
+          <div class="director-stats">
+            <div class="stat-card"><span data-app-i18n="pendingApps">Новые заявки</span><strong id="statPending">—</strong>
+            </div>
+            <div class="stat-card"><span data-app-i18n="activeRu">Активные RU</span><strong id="statActiveRu">—</strong>
+            </div>
+            <div class="stat-card"><span data-app-i18n="activeKz">Активные ҚАЗ</span><strong id="statActiveKz">—</strong>
+            </div>
+            <div class="stat-card"><span data-app-i18n="expelled">Исключены</span><strong id="statExpelled">—</strong></div>
+          </div>
 
       <div class="card" id="dirTab-apps">
         <h3 data-app-i18n="pendingApproval">Ожидают одобрения директора</h3>
@@ -1672,6 +2750,8 @@
       <div class="card hidden" id="dirTab-blocked">
         <h3 data-app-i18n="blockedTitle">Заблокированные контакты после 3 пропусков</h3>
         <div id="dirBlockedList">Загрузка...</div>
+      </div>
+        </div>
       </div>
     </div>
 
@@ -3306,6 +4386,59 @@
         return `<a class="tag-link" href="data:text/calendar;charset=utf-8,${encodeURIComponent(L.join("\r\n"))}" download="iq-future.ics">${dashboardLanguage === "kz" ? "Күнтізбеге" : "В календар"}</a>`;
       } catch (e) {return "";}
     }
+  </script>
+  <script>
+    /* Визуальный слой: обновляет шапку профиля и индикатор пропусков. Логику приложения не меняет. */
+    (function () {
+      function setText(id, value) {
+        const el = document.getElementById(id);
+        if (el && value && el.textContent !== value) el.textContent = value;
+      }
+
+      function updateStudentChrome() {
+        if (typeof currentProfile === "undefined" || !currentProfile || currentProfile.role !== "student") return;
+        setText("studentAvatarInitial", String(currentProfile.full_name || "?").trim().charAt(0).toUpperCase());
+        setText("studentStageChip", typeof stageLabel === "function" ? stageLabel(currentProfile.stage) : currentProfile.stage);
+        const profileCourses = (studentEnrollments || [])
+          .filter(item => item.courses && item.courses.category === "profile")
+          .map(item => courseTitle(item.courses))
+          .filter(Boolean);
+        setText("studentSubjectChip", profileCourses.length ? profileCourses.join(", ") : "Не выбран");
+        setText("studentStreamChip", currentProfile.language === "kz" ? "ҚАЗ поток" : "RU поток");
+
+        const absences = Math.min(3, Math.max(0, Number(currentProfile.unexcused_absences) || 0));
+        document.querySelectorAll(".js-att-dot").forEach((dot, index) => {
+          dot.classList.toggle("used", index < absences);
+        });
+        document.querySelectorAll(".js-att-bar").forEach(bar => {
+          bar.style.width = ((3 - absences) / 3 * 100) + "%";
+        });
+        const left = document.getElementById("studentAttendanceLeft");
+        if (left) {
+          left.textContent = absences >= 3
+            ? "Допустимый лимит пропусков исчерпан"
+            : "Осталось " + (3 - absences) + " из 3 допустимых пропусков";
+        }
+      }
+
+      function updateTutorChrome() {
+        if (typeof currentProfile === "undefined" || !currentProfile || currentProfile.role !== "tutor") return;
+        setText("tutorAvatarInitial", String(currentProfile.full_name || "?").trim().charAt(0).toUpperCase());
+      }
+
+      function observe(id, callback) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        new MutationObserver(callback).observe(el, {childList: true, characterData: true, subtree: true});
+        callback();
+      }
+
+      observe("studentStatStrikes", updateStudentChrome);
+      observe("studentHeroTitle", updateStudentChrome);
+      observe("tutorHeroTitle", updateTutorChrome);
+      updateStudentChrome();
+      updateTutorChrome();
+    })();
   </script>
 </body>
 
