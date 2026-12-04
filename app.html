@@ -2287,7 +2287,19 @@
       }
     }
 
-  </style>
+  
+  /* ===== design layer 2 ===== */
+  .card { transition: transform .25s ease, box-shadow .25s ease; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 18px 44px rgba(31,36,110,.12); }
+  .btn { transition: transform .15s ease, box-shadow .2s ease, filter .2s; } .btn:hover { filter: brightness(1.06); } .btn:active { transform: scale(.97); }
+  .user-bar { backdrop-filter: blur(14px); }
+  .chat-box { scroll-behavior: smooth; } .chat-msg-text { border-radius: 16px; }
+  .chat-msg { animation: iqPop .22s ease; } @keyframes iqPop { from { opacity: 0; transform: translateY(6px); } }
+  .sites-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .site-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, rgba(91,84,255,.09), rgba(37,196,170,.09)); border: 1px solid rgba(91,84,255,.16); color: inherit; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+  .site-tile:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(31,36,110,.14); }
+  .site-tile span { font-size: 12px; color: var(--muted); }
+</style>
 </head>
 
 <body>
@@ -2779,11 +2791,10 @@
     // ВТОРАЯ БАЗА SUPABASE (ТОЛЬКО ДЛЯ ЧАТА)
     const CHAT_SUPABASE_URL = "https://hvhhhdtlrlzvuovrefxo.supabase.co";
     const CHAT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2aGhoZHRscmx6dnVvdnJlZnhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzk3NTMsImV4cCI6MjExMTg1NTc1M30.25AMxUXhZq14a-QajF9rB4O-CnZF7CYkDUTcF4pXK9M";
-    const chatSb = (!CHAT_SUPABASE_ANON_KEY || CHAT_SUPABASE_ANON_KEY.includes("ВСТАВЬ_СЮДА"))
-      ? null
-      : window.supabase.createClient(CHAT_SUPABASE_URL, CHAT_SUPABASE_ANON_KEY);
+    let chatSb = null; // = sb, см. ниже
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    chatSb = sb;
     let currentProfile = null;
     let dashboardLanguage = "ru";
     let studentEnrollments = [];
@@ -2875,7 +2886,7 @@
       document.getElementById("userRoleDisplay").textContent = t(`role${currentProfile.role[0].toUpperCase()}${currentProfile.role.slice(1)}`);
       if (currentProfile.role === "student") {renderStudentCourses(); renderStudentOverview(); renderStudentSchedule(); refreshChatRoomLabels();}
       if (currentProfile.role === "tutor" && currentProfile.status === "active") {loadTutorDashboard();}
-      if (currentProfile.role === "director") {loadDirectorDashboard();}
+      if (currentProfile.role === "director") {directorTutorMode ? loadTutorDashboard() : loadDirectorDashboard();}
     }
 
     function isPasswordRecoveryLink() {
@@ -2941,7 +2952,7 @@
           if (pendingText) pendingText.textContent = profile.status === "pending" ? t("tutorPendingLead") : t("tutorPendingRejected");
         }
       }
-      if (profile.role === "director") loadDirectorDashboard();
+      if (profile.role === "director") {loadDirectorDashboard(); injectRoleSwitch();}
     }
 
     function stopChatPolling() {
@@ -4258,27 +4269,32 @@
 
       const targetRoom = chatRooms.some(r => r.id === activeChatRoom) ? activeChatRoom : chatRooms[0].id;
       select.value = targetRoom;
-      switchChatRoom(targetRoom);
+      if (targetRoom !== activeChatRoom || !chatPollTimer) switchChatRoom(targetRoom);
     }
 
+    let chatBusy = false, chatSig = "";
     async function fetchChatMessages(roomId, forceScroll) {
-      if (!chatSb || !roomId || roomId !== activeChatRoom) return;
+      if (!chatSb || !roomId || roomId !== activeChatRoom || chatBusy) return;
+      chatBusy = true;
       const box = document.getElementById("chatMessagesBox");
-
-      const {data, error} = await chatSb.rpc("get_room_messages", {p_room_id: roomId});
-      if (roomId !== activeChatRoom) return;
-
-      if (error) {
-        box.innerHTML = `<div class="chat-empty">${escapeHtml(error.message)}</div>`;
-        return;
-      }
-
-      renderChatMessages(data || [], forceScroll);
+      try {
+        const {data, error} = await chatSb.rpc("get_room_messages", {p_room_id: roomId});
+        if (roomId !== activeChatRoom) return;
+        if (error) {
+          if (!box.querySelector(".chat-msg")) box.innerHTML = `<div class="chat-empty">${/function|does not exist|schema cache/i.test(error.message) ? "Чат не настроен: выполните chat_setup.sql в Supabase." : escapeHtml(error.message)}</div>`;
+          return;
+        }
+        const sig = roomId + "|" + (data || []).map(m => m.id).join(",");
+        if (sig === chatSig && !forceScroll) return;
+        chatSig = sig;
+        renderChatMessages(data || [], forceScroll);
+      } finally {chatBusy = false;}
     }
 
     async function switchChatRoom(roomId) {
       if (!chatSb || !roomId) return;
       activeChatRoom = roomId;
+      chatSig = "";
       stopChatPolling();
 
       const box = document.getElementById("chatMessagesBox");
@@ -4368,6 +4384,7 @@
         created_at: new Date().toISOString()
       });
       input.value = "";
+      chatSig = "";
       fetchChatMessages(activeChatRoom, true);
     }
 
@@ -4438,6 +4455,41 @@
       observe("tutorHeroTitle", updateTutorChrome);
       updateStudentChrome();
       updateTutorChrome();
+    })();
+  </script>
+<script>
+    /* ===== Режим «директор ⇄ тьютор» ===== */
+    let directorTutorMode = false;
+    function paintRoleSwitch() {
+      const kz = dashboardLanguage === "kz", b = document.getElementById("roleSwitchBtn");
+      if (b) b.textContent = directorTutorMode ? (kz ? "← Директор режимі" : "← Режим директора") : (kz ? "Тьютор режимі" : "Режим тьютора");
+      document.getElementById("userRoleDisplay").textContent = directorTutorMode ? (kz ? "Директор · тьютор" : "Директор · тьютор") : t("roleDirector");
+    }
+    function injectRoleSwitch() {
+      if (currentProfile?.role !== "director" || document.getElementById("roleSwitchBtn")) return;
+      directorTutorMode = false;
+      const b = document.createElement("button");
+      b.id = "roleSwitchBtn"; b.type = "button"; b.className = "btn btn-sm";
+      b.onclick = () => {directorTutorMode = !directorTutorMode; paintRoleSwitch(); directorTutorMode ? loadTutorDashboard() : loadDirectorDashboard();};
+      const bar = document.getElementById("userBar");
+      bar.insertBefore(b, bar.querySelector(".app-lang-switch"));
+      paintRoleSwitch();
+    }
+    /* ===== Вкладка «Сайты» (редактируйте список) ===== */
+    const SITES = [
+      {t: "Сайт курса IQ.Future", d: "Лендинг и подача заявки", u: "index.html"},
+      {t: "Telegram", d: "Вопросы и новости потока", u: "https://t.me/iqfutureforyou"},
+      {t: "WhatsApp", d: "Связь с командой", u: "https://wa.me/77000260811"}
+    ];
+    (function () {
+      const anchor = document.getElementById("courseChatCard"), bar = document.getElementById("userBar");
+      if (!anchor || !bar) return;
+      const card = document.createElement("div");
+      card.className = "card sites-card hidden";
+      card.innerHTML = `<h3 style="margin-bottom:12px">Сайты и ресурсы</h3><div class="sites-grid">${SITES.map(s => `<a class="site-tile" href="${escapeHtml(s.u)}" target="_blank" rel="noopener"><b>${escapeHtml(s.t)}</b><span>${escapeHtml(s.d)}</span></a>`).join("")}</div>`;
+      anchor.insertAdjacentElement("afterend", card);
+      const sync = () => card.classList.toggle("hidden", bar.classList.contains("hidden"));
+      new MutationObserver(sync).observe(bar, {attributes: true, attributeFilter: ["class"]}); sync();
     })();
   </script>
 </body>

@@ -1889,41 +1889,6 @@
       transform: none;
     }
 
-    .kz-chip-tag {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      background: rgba(245, 158, 11, 0.16);
-      color: #b45309;
-      vertical-align: middle;
-    }
-
-    .select-chip.active .kz-chip-tag,
-    .plan-chip.active .kz-chip-tag {
-      background: rgba(255, 255, 255, 0.24);
-      color: #fff;
-    }
-
-    .kz-stream-notice {
-      margin: -4px 0 14px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.5;
-    }
-
-    .kz-stream-notice.hidden {
-      display: none;
-    }
-
     .consent {
       display: flex;
       gap: 11px;
@@ -2460,7 +2425,13 @@
         opacity: 1 !important;
         transform: none !important;
       }
-    </style>
+    
+    /* ===== design layer 2 ===== */
+    .campus-photo, .campus-grid img { overflow: hidden; }
+    .campus-photo img, .campus-grid img { transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .4s; }
+    .campus-photo:hover img, .campus-grid img:hover { transform: scale(1.07); filter: saturate(1.1); }
+    .btn-primary { transition: transform .15s, box-shadow .25s; } .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(91,84,255,.38); } .btn-primary:active { transform: scale(.97); }
+</style>
   </noscript>
   <meta property="og:image" content="https://bolt.new/static/og_default.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -2644,7 +2615,7 @@
             <div>
               <div class="subject-top">
                 <span class="subject-tag" data-i18n="tagMand">Обязательный</span>
-                <span class="lang-note" data-i18n="langOnlyKz">Только ҚАЗ</span>
+                <span class="lang-note">RU / ҚАЗ</span>
               </div>
               <h4 data-i18n="sLogic">Логика</h4>
               <p data-i18n="sLogicDesc">Алгоритмическое и критическое мышление, числовые и словесные закономерности.</p>
@@ -2657,7 +2628,7 @@
             <div>
               <div class="subject-top">
                 <span class="subject-tag" data-i18n="tagMand">Обязательный</span>
-                <span class="lang-note" data-i18n="langOnlyKz">Только ҚАЗ</span>
+                <span class="lang-note">RU / ҚАЗ</span>
               </div>
               <h4 data-i18n="sEng">Английский язык</h4>
               <p data-i18n="sEngDesc">Работа с академическими текстами, грамматикой и словарным запасом.</p>
@@ -2729,7 +2700,7 @@
             <div>
               <div class="subject-top">
                 <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
-                <span class="lang-note" data-i18n="langOnlyKz">Только ҚАЗ</span>
+                <span class="lang-note">RU / ҚАЗ</span>
               </div>
               <h4 data-i18n="sHist">История Казахстана</h4>
               <p data-i18n="sHistDesc">Хронология, ключевые личности, события и работа с историческими источниками.</p>
@@ -2778,8 +2749,10 @@
               <div class="planner-options" id="plannerMandatory">
                 <button type="button" class="plan-chip" data-code="mg"
                   onclick="togglePlannerMandatory(this)">МС</button>
-                <button type="button" class="plan-chip" data-code="logic" onclick="togglePlannerMandatory(this)"><span data-i18n="plannerLogic">Логика</span><span class="kz-chip-tag" data-i18n="langShortKz">ҚАЗ</span></button>
-                <button type="button" class="plan-chip" data-code="eng" onclick="togglePlannerMandatory(this)"><span data-i18n="plannerEnglish">Английский</span><span class="kz-chip-tag" data-i18n="langShortKz">ҚАЗ</span></button>
+                <button type="button" class="plan-chip" data-code="logic" onclick="togglePlannerMandatory(this)"
+                  data-i18n="plannerLogic">Логика</button>
+                <button type="button" class="plan-chip" data-code="eng" onclick="togglePlannerMandatory(this)"
+                  data-i18n="plannerEnglish">Английский</button>
               </div>
             </div>
             <div class="planner-group">
@@ -2793,7 +2766,8 @@
                   data-i18n="sChem">Химия</button>
                 <button type="button" class="plan-chip" data-code="bio" onclick="selectPlannerProfile(this)"
                   data-i18n="sBio">Биология</button>
-                <button type="button" class="plan-chip" data-code="hist" onclick="selectPlannerProfile(this)"><span data-i18n="sHist">История Казахстана</span><span class="kz-chip-tag" data-i18n="langShortKz">ҚАЗ</span></button>
+                <button type="button" class="plan-chip" data-code="hist" onclick="selectPlannerProfile(this)"
+                  data-i18n="sHist">История Казахстана</button>
                 <button type="button" class="plan-chip" data-code="geo" onclick="selectPlannerProfile(this)"
                   data-i18n="sGeo">География</button>
               </div>
@@ -3086,7 +3060,7 @@
           </div>
           <div class="form-group">
             <label data-modal-i18n="appLangLabel">Язык обучения *</label>
-            <select class="form-control" id="appLang" onchange="updateApplyStreamHints()">
+            <select class="form-control" id="appLang">
               <option value="kz" data-modal-i18n="appLangKz">Қазақша (ҚАЗ поток)</option>
               <option value="ru" data-modal-i18n="appLangRu">Русский (RU поток)</option>
             </select>
@@ -3104,8 +3078,11 @@
             <button type="button" class="select-chip" data-val="mg" onclick="toggleMandatory(this)"
               data-modal-i18n="chipMg">Мат. грамотность
               (МС)</button>
-            <button type="button" class="select-chip" data-val="logic" onclick="toggleMandatory(this)"><span data-modal-i18n="chipLogic">Логика</span><span class="kz-chip-tag" data-modal-i18n="kzGroupTag">ҚАЗ группа</span></button>
-            <button type="button" class="select-chip" data-val="eng" onclick="toggleMandatory(this)"><span data-modal-i18n="chipEng">Английский язык</span><span class="kz-chip-tag" data-modal-i18n="kzGroupTag">ҚАЗ группа</span></button>
+            <button type="button" class="select-chip" data-val="logic" onclick="toggleMandatory(this)"
+              data-modal-i18n="chipLogic">Логика</button>
+            <button type="button" class="select-chip" data-val="eng" onclick="toggleMandatory(this)"
+              data-modal-i18n="chipEng">Английский
+              язык</button>
           </div>
         </div>
 
@@ -3120,13 +3097,13 @@
               data-modal-i18n="chipChem">Химия</button>
             <button type="button" class="select-chip" data-val="bio" onclick="toggleProfile(this)"
               data-modal-i18n="chipBio">Биология</button>
-            <button type="button" class="select-chip" data-val="hist" onclick="toggleProfile(this)"><span data-modal-i18n="chipHist">История Казахстана</span><span class="kz-chip-tag" data-modal-i18n="kzGroupTag">ҚАЗ группа</span></button>
+            <button type="button" class="select-chip" data-val="hist" onclick="toggleProfile(this)"
+              data-modal-i18n="chipHist">История
+              Казахстана</button>
             <button type="button" class="select-chip" data-val="geo" onclick="toggleProfile(this)"
               data-modal-i18n="chipGeo">География</button>
           </div>
         </div>
-
-        <div id="applyKzStreamHint" class="kz-stream-notice hidden"></div>
 
         <label class="consent"><input type="checkbox" required><span data-modal-i18n="consentLabel">Согласен(на) на
             обработку персональных данных и принимаю правила курса *</span></label>
@@ -3282,7 +3259,7 @@
         heroCtaSecondary: "Смотреть направления",
         roadTitle: "Как устроен путь ученика на курсе",
         step1Title: "Набор и проверка директором",
-        step1Desc: "Ученик выбирает язык (RU / ҚАЗ), обязательные блоки и до 1 профильного предмета (История Казахстана, английский и логика — в ҚАЗ группе). Заявку одобряет директор курса.",
+        step1Desc: "Ученик выбирает язык (RU / ҚАЗ), обязательные блоки и до 1 профильного предмета. Заявку одобряет директор курса.",
         step2Title: "Подготовка ко 2-му туру",
         step2Desc: "Занятия проходят в Google Meet, конспекты и опциональные ДЗ — по ссылкам на Google Диске.",
         step3Title: "Отбор в Финал по итогам 2-го тура",
@@ -3298,7 +3275,7 @@
         r3Text: "За 3 пропуска созвонов без уважительной причины ученик исключается без возможности создать повторный аккаунт.",
         subKicker: "НАПРАВЛЕНИЯ ПОДГОТОВКИ",
         subTitle: "Предметные курсы IQ.Future",
-        subDesc: "По основным предметам доступны потоки RU и ҚАЗ. История Казахстана, английский язык и логика ведутся только в ҚАЗ группе — ученики RU потока также могут выбрать их и заниматься в ҚАЗ группе.",
+        subDesc: "Доступны потоки на русском (RU) и казахском (ҚАЗ) языках. Выбирай нужные обязательные блоки и максимум один профильный предмет.",
         trackMandatory: "Обязательные блоки",
         ruleMandatory: "Можно выбрать от 0 до 3 блоков",
         trackProfile: "Профильные предметы",
@@ -3348,7 +3325,7 @@
         heroCtaSecondary: "Бағыттарды көру",
         roadTitle: "Оқушының курстағы жолы қалай құрылған",
         step1Title: "Қабылдау және директор тексерісі",
-        step1Desc: "Оқушы оқу тілін (RU / ҚАЗ), міндетті блоктарды және ең көбі 1 бейіндік пәнді таңдайды (Қазақстан тарихы, ағылшын тілі және логика — ҚАЗ тобында). Өтінімді курс директоры мақұлдайды.",
+        step1Desc: "Оқушы оқу тілін (RU / ҚАЗ), міндетті блоктарды және ең көбі 1 бейіндік пәнді таңдайды. Өтінімді курс директоры мақұлдайды.",
         step2Title: "2-турға дайындық",
         step2Desc: "Сабақтар Google Meet-те өтеді, конспектілер мен қосымша үй тапсырмалары Google Диск сілтемелері арқылы беріледі.",
         step3Title: "2-тур нәтижесі бойынша Финалға іріктеу",
@@ -3364,7 +3341,7 @@
         r3Text: "Себепсіз 3 созвонды өткізіп алған оқушы қайта аккаунт ашу құқығынсыз курстан шығарылады.",
         subKicker: "ДАЙЫНДЫҚ БАҒЫТТАРЫ",
         subTitle: "IQ.Future пәндік курстары",
-        subDesc: "Негізгі пәндер бойынша ҚАЗ және RU лектері қолжетімді. Қазақстан тарихы, ағылшын тілі және логика тек ҚАЗ тобында өтеді.",
+        subDesc: "Қазақ (ҚАЗ) және орыс (RU) тілді лектер қолжетімді. Қажетті міндетті блоктарды және ең көбі бір бейіндік пәнді таңда.",
         trackMandatory: "Міндетті блоктар",
         ruleMandatory: "0-ден 3 блокқа дейін таңдауға болады",
         trackProfile: "Бейіндік пәндер",
@@ -3455,9 +3432,7 @@
       faq4a: "Заявки проверяются по мере поступления. Статус появится в личном кабинете после решения директора.",
       faq5q: "Что происходит с аккаунтом после публикации результатов 2-го тура?",
       faq5a: "Финалисты продолжают подготовку к финалу. Ученики, не прошедшие в финал, завершают обучение, а доступ к курсу закрывается по правилам платформы.",
-      copyContact: "Скопировать",
-      langOnlyKz: "Только ҚАЗ",
-      langShortKz: "ҚАЗ"
+      copyContact: "Скопировать"
     });
 
     Object.assign(i18n.kz, {
@@ -3515,9 +3490,7 @@
       faq4a: "Өтінімдер түскен ретімен тексеріледі. Директор шешімінен кейін мәртебе жеке кабинетте көрінеді.",
       faq5q: "2-тур нәтижелері жарияланғаннан кейін аккаунтқа не болады?",
       faq5a: "Финалистер финалға дайындықты жалғастырады. Финалға өтпеген оқушылардың оқуы аяқталып, курсқа қолжетімділік платформа ережесіне сай жабылады.",
-      copyContact: "Көшіру",
-      langOnlyKz: "Тек ҚАЗ",
-      langShortKz: "ҚАЗ"
+      copyContact: "Көшіру"
     });
 
     const modalI18n = {
@@ -3542,11 +3515,7 @@
         tutorTelegramLabel: "Ник в Telegram", tutorLangLabel: "Язык преподавания *",
         tutorPasswordLabel: "Пароль для входа (минимум 8 символов) *",
         tutorSubmit: "Отправить заявку директору",
-        tutorApplySuccess: "Заявка тьютора отправлена! Директор проверит её и назначит курс. Открываем кабинет...",
-        kzGroupTag: "ҚАЗ группа",
-        kzHintIdle: "Нюанс для RU потока: «Логика», «Английский язык» и «История Казахстана» ведутся только в ҚАЗ группе. Если выберешь их, по этим предметам ты автоматически попадёшь в ҚАЗ группу.",
-        kzHintActive: "Нюанс для RU потока: по выбранным предметам ({items}) обучение идёт только в ҚАЗ группе — по ним ты будешь записан в ҚАЗ группу.",
-        kzHintActiveWithRu: "Нюанс для RU потока: по предметам ({kzItems}) ты попадёшь в ҚАЗ группу (так как по ним нет RU потока), а по остальным выбранным ({ruItems}) — в RU поток."
+        tutorApplySuccess: "Заявка тьютора отправлена! Директор проверит её и назначит курс. Открываем кабинет..."
       },
       kz: {
         applyTitle: "Курсқа өтінім беру", loginTitle: "Жеке кабинетке кіру",
@@ -3569,11 +3538,7 @@
         tutorTelegramLabel: "Telegram лақап аты", tutorLangLabel: "Оқыту тілі *",
         tutorPasswordLabel: "Кіру құпиясөзі (кемінде 8 таңба) *",
         tutorSubmit: "Өтінімді директорға жіберу",
-        tutorApplySuccess: "Тьютор өтінімі жіберілді! Директор оны тексеріп, курс тағайындайды. Кабинет ашылуда...",
-        kzGroupTag: "ҚАЗ тобы",
-        kzHintIdle: "Ескерту: «Логика», «Ағылшын тілі» және «Қазақстан тарихы» тек ҚАЗ тобында өтеді.",
-        kzHintActive: "Таңдалған пәндер ({items}) тек ҚАЗ тобында өтеді.",
-        kzHintActiveWithRu: "Таңдалған пәндер ({kzItems}) ҚАЗ тобында, ал қалған пәндер ({ruItems}) таңдалған лекте өтеді."
+        tutorApplySuccess: "Тьютор өтінімі жіберілді! Директор оны тексеріп, курс тағайындайды. Кабинет ашылуда..."
       }
     };
 
@@ -3586,7 +3551,6 @@
       const {phoneCheck, emailCheck} = await checkBlocked(phone, email);
       return {phoneCheck, emailCheck};
     }
-    const KZ_ONLY_CODES = ["hist", "eng", "logic"];
     const plannerState = {language: "ru", mandatory: new Set(), profile: null};
 
     function translateModal(lang) {
@@ -3626,7 +3590,6 @@
       document.getElementById("kzBtn").classList.toggle("active", lang === "kz");
       translateModal(lang);
       renderPlanner();
-      updateApplyStreamHints();
       try {localStorage.setItem("iqf_lang", lang);} catch (e) { }
     }
 
@@ -3645,10 +3608,7 @@
       document.getElementById("tutorForm").classList.toggle("hidden", !isTutor);
       const titleKey = isTutor ? "tutorApplyTitle" : (isApply ? "applyTitle" : "loginTitle");
       document.getElementById("modalTitle").textContent = modalI18n[currentLang][titleKey];
-      if (isApply) {
-        document.getElementById("appLang").value = currentLang;
-        updateApplyStreamHints();
-      }
+      if (isApply) document.getElementById("appLang").value = currentLang;
       if (isTutor) document.getElementById("tutorLang").value = currentLang;
       ["applyAlert", "loginAlert", "tutorAlert"].forEach(id => {
         document.getElementById(id).className = "alert-box";
@@ -3665,7 +3625,6 @@
         const chip = document.querySelector(`#profileChips .select-chip[data-val="${code}"]`);
         if (chip) chip.classList.add("active");
       }
-      updateApplyStreamHints();
     }
 
     function closeModal() {
@@ -3674,14 +3633,12 @@
 
     function toggleMandatory(btn) {
       btn.classList.toggle("active");
-      updateApplyStreamHints();
     }
 
     function toggleProfile(btn) {
       const wasActive = btn.classList.contains("active");
       document.querySelectorAll("#profileChips .select-chip").forEach(c => c.classList.remove("active"));
       if (!wasActive) btn.classList.add("active");
-      updateApplyStreamHints();
     }
 
     function setPlannerLanguage(lang) {
@@ -3726,47 +3683,8 @@
         ? dict.plannerCalls.replace("{min}", callsMin).replace("{max}", callsMax)
         : dict.plannerZero;
       summary.textContent = selected.length
-        ? dict.plannerPicked.replace("{items}", selected.map(code => {
-          const base = getCourseName(code, currentLang);
-          return (plannerState.language === "ru" && KZ_ONLY_CODES.includes(code))
-            ? `${base} (${dict.kzGroupTag})`
-            : base;
-        }).join(", "))
+        ? dict.plannerPicked.replace("{items}", selected.map(code => getCourseName(code, currentLang)).join(", "))
         : dict.plannerEmpty;
-    }
-
-    function updateApplyStreamHints() {
-      const hintBox = document.getElementById("applyKzStreamHint");
-      const langSelect = document.getElementById("appLang");
-      if (!hintBox || !langSelect) return;
-      const lang = langSelect.value;
-      const dict = modalI18n[currentLang];
-      const selectedCodes = [
-        ...Array.from(document.querySelectorAll("#mandatoryChips .select-chip.active")).map(b => b.dataset.val),
-        ...Array.from(document.querySelectorAll("#profileChips .select-chip.active")).map(b => b.dataset.val)
-      ];
-      const kzPicked = selectedCodes.filter(c => KZ_ONLY_CODES.includes(c));
-      const ruPicked = selectedCodes.filter(c => !KZ_ONLY_CODES.includes(c));
-
-      if (lang !== "ru") {
-        hintBox.classList.add("hidden");
-        hintBox.textContent = "";
-        return;
-      }
-
-      hintBox.classList.remove("hidden");
-      if (kzPicked.length === 0) {
-        hintBox.textContent = dict.kzHintIdle;
-      } else if (ruPicked.length === 0) {
-        const items = kzPicked.map(c => getCourseName(c, currentLang)).join(", ");
-        hintBox.textContent = dict.kzHintActive.replace("{items}", items);
-      } else {
-        const kzItems = kzPicked.map(c => getCourseName(c, currentLang)).join(", ");
-        const ruItems = ruPicked.map(c => getCourseName(c, currentLang)).join(", ");
-        hintBox.textContent = dict.kzHintActiveWithRu
-          .replace("{kzItems}", kzItems)
-          .replace("{ruItems}", ruItems);
-      }
     }
 
     function applyPlanToApplication() {
@@ -3778,7 +3696,6 @@
       document.querySelectorAll("#profileChips .select-chip").forEach(chip => {
         chip.classList.toggle("active", chip.dataset.val === plannerState.profile);
       });
-      updateApplyStreamHints();
     }
 
     function toggleFaq(button) {
@@ -4045,27 +3962,11 @@
         return;
       }
 
-      const kzOnlySelected = allCodes.filter(code => KZ_ONLY_CODES.includes(code));
-      const regularSelected = allCodes.filter(code => !KZ_ONLY_CODES.includes(code));
-      let dbCourses = [];
-
-      if (regularSelected.length > 0) {
-        const {data: regCourses} = await sb
-          .from("courses")
-          .select("id, code, language")
-          .eq("language", language)
-          .in("code", regularSelected);
-        if (regCourses) dbCourses.push(...regCourses);
-      }
-
-      if (kzOnlySelected.length > 0) {
-        const {data: kzCourses} = await sb
-          .from("courses")
-          .select("id, code, language")
-          .eq("language", "kz")
-          .in("code", kzOnlySelected);
-        if (kzCourses) dbCourses.push(...kzCourses);
-      }
+      const {data: dbCourses} = await sb
+        .from("courses")
+        .select("id, code")
+        .eq("language", language)
+        .in("code", allCodes);
 
       if (dbCourses && dbCourses.length > 0) {
         const rows = dbCourses.map(c => ({
