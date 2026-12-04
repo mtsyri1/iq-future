@@ -2299,6 +2299,13 @@
   .site-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, rgba(91,84,255,.09), rgba(37,196,170,.09)); border: 1px solid rgba(91,84,255,.16); color: inherit; text-decoration: none; transition: transform .2s, box-shadow .2s; }
   .site-tile:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(31,36,110,.14); }
   .site-tile span { font-size: 12px; color: var(--muted); }
+    /* ===== Полировка интерфейса ===== */
+    .chat-error { color: #c62b3d; background: rgba(198, 43, 61, .08); border: 1px dashed rgba(198, 43, 61, .35); border-radius: 12px; padding: 10px 14px; font-size: 13px; text-align: center; margin: 8px 0; }
+    .btn, .schedule-filter, .input, .chat-msg { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease; }
+    .btn:hover:not(:disabled), .chat-msg:hover { transform: translateY(-1px); }
+    .btn:focus-visible, .schedule-filter:focus-visible, .input:focus-visible { outline: 3px solid rgba(36, 86, 240, .35); outline-offset: 2px; }
+    @media (max-width: 640px) { .chat-room-select { width: 100%; max-width: 100%; } }
+    @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 
@@ -2791,10 +2798,9 @@
     // ВТОРАЯ БАЗА SUPABASE (ТОЛЬКО ДЛЯ ЧАТА)
     const CHAT_SUPABASE_URL = "https://hvhhhdtlrlzvuovrefxo.supabase.co";
     const CHAT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2aGhoZHRscmx6dnVvdnJlZnhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzk3NTMsImV4cCI6MjExMTg1NTc1M30.25AMxUXhZq14a-QajF9rB4O-CnZF7CYkDUTcF4pXK9M";
-    let chatSb = null; // = sb, см. ниже
-
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    chatSb = sb;
+    const chatSb = window.supabase.createClient(CHAT_SUPABASE_URL, CHAT_SUPABASE_ANON_KEY, {auth: {persistSession: false, autoRefreshToken: false}, realtime: {params: {eventsPerSecond: 5}}});
+    const KZ_ONLY_COURSE_CODES = new Set(["hist", "eng", "logic"]);
     let currentProfile = null;
     let dashboardLanguage = "ru";
     let studentEnrollments = [];
@@ -2837,7 +2843,7 @@
         autoExpelled: "Ученик исключён автоматически за 3 пропуска без уважительной причины.",
         hourShort: "ч", minShort: "мин", dateLocale: "ru-RU", assignTutorBtn: "Назначить тьютором", close: "Закрыть",
         phSessionTitle: "Разбор задач 2-го тура", phMeet: "https://meet.google.com/...", phMaterials: "https://drive.google.com/...", phRecording: "https://drive.google.com/...", phHwText: "Решить задачи №1-10 из файла", phTutorEmail: "Email зарегистрированного тьютора",
-        chatTitle: "Чат потока и ЛС", chatPlaceholder: "Написать сообщение...", chatSend: "Отправить", chatEmpty: "Сообщений за последние 7 дней пока нет.", chatStaffRoom: "Чат команды (тьюторы и директор)", chatCooldown: "Подожди 2 секунды перед следующим сообщением.", chatLoading: "Загрузка...", chatGroupGeneral: "Общие чаты", chatGroupDm: "Личные сообщения (ЛС)", chatDmPrefix: "ЛС", chatDirectorName: "Директор"
+        chatTitle: "Чат потока и ЛС", chatPlaceholder: "Написать сообщение...", chatSend: "Отправить", chatNetworkError: "Не удалось связаться с чатом. Проверьте интернет — обновим автоматически.", chatEmpty: "Сообщений за последние 7 дней пока нет.", chatStaffRoom: "Чат команды (тьюторы и директор)", chatCooldown: "Подожди 2 секунды перед следующим сообщением.", chatLoading: "Загрузка...", chatGroupGeneral: "Общие чаты", chatGroupDm: "Личные сообщения (ЛС)", chatDmPrefix: "ЛС", chatDirectorName: "Директор"
       },
       kz: {
         logout: "Шығу", loginTitle: "LMS-ке кіру", loginLead: "Өтінім берген кезде көрсетілген email мен құпиясөзді пайдалан.", email: "Email", password: "Құпиясөз", forgot: "Құпиясөзді ұмыттың ба?", login: "Кіру", backToLanding: "← Басты бетке оралу және өтінім беру",
@@ -2857,7 +2863,7 @@
         autoExpelled: "Оқушы себепсіз 3 рет қатыспағаны үшін автоматты түрде шығарылды.",
         hourShort: "сағ", minShort: "мин", dateLocale: "kk-KZ", assignTutorBtn: "Тьютор етіп тағайындау", close: "Жабу",
         phSessionTitle: "2-тур есептерін талдау", phMeet: "https://meet.google.com/...", phMaterials: "https://drive.google.com/...", phRecording: "https://drive.google.com/...", phHwText: "Файлдағы №1-10 есептерді шығар", phTutorEmail: "Тіркелген тьютордың email-і",
-        chatTitle: "Лек чаты және ЖХ", chatPlaceholder: "Хабарлама жазу...", chatSend: "Жіберу", chatEmpty: "Соңғы 7 күнде хабарламалар жоқ.", chatStaffRoom: "Команда чаты (тьюторлар және директор)", chatCooldown: "Келесі хабарлама алдында 2 секунд күт.", chatLoading: "Жүктелуде...", chatGroupGeneral: "Жалпы чаттар", chatGroupDm: "Жеке хабарламалар (ЖХ)", chatDmPrefix: "ЖХ", chatDirectorName: "Директор"
+        chatTitle: "Лек чаты және ЖХ", chatPlaceholder: "Хабарлама жазу...", chatSend: "Жіберу", chatNetworkError: "Чатқа қосылу мүмкін болмады. Интернетті тексеріңіз — автоматты түрде жаңартамыз.", chatEmpty: "Соңғы 7 күнде хабарламалар жоқ.", chatStaffRoom: "Команда чаты (тьюторлар және директор)", chatCooldown: "Келесі хабарлама алдында 2 секунд күт.", chatLoading: "Жүктелуде...", chatGroupGeneral: "Жалпы чаттар", chatGroupDm: "Жеке хабарламалар (ЖХ)", chatDmPrefix: "ЖХ", chatDirectorName: "Директор"
       }
     };
 
@@ -2960,6 +2966,7 @@
         clearInterval(chatPollTimer);
         chatPollTimer = null;
       }
+      unsubscribeChatRealtime();
     }
 
     function showOnly(viewId) {
@@ -3049,10 +3056,13 @@
         const tutorLine = e.tutor
           ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${t("tutorLabel")}: <strong>${escapeHtml(e.tutor.full_name)}</strong>${contactsStr}</div>`
           : "";
+        const streamBadge = (currentProfile?.language === "ru" && e.courses?.language === "kz")
+          ? ` <span class="role-badge" style="background:#fef3c7;color:#92400e;margin-left:6px">ҚАЗ</span>`
+          : "";
         return `
           <div class="item-row">
             <div>
-              <strong>${escapeHtml(courseTitle(e.courses))}</strong>
+              <strong>${escapeHtml(courseTitle(e.courses))}</strong>${streamBadge}
               ${tutorLine}
             </div>
             <span class="role-badge">${e.courses.category === "mandatory" ? t("mandatory") : t("profile")}</span>
@@ -3095,7 +3105,7 @@
 
       const {data: enrollments} = await sb
         .from("enrollments")
-        .select("id, course_id, status, tutor_id, dm_room_id, courses(id, title_ru, title_kz, category, language)")
+        .select("id, course_id, status, tutor_id, dm_room_id, courses(id, code, title_ru, title_kz, category, language)")
         .eq("student_id", currentProfile.id)
         .eq("status", "approved");
 
@@ -3136,7 +3146,7 @@
       const courseIds = enrollments.map(e => e.course_id);
       const {data: sessions} = await sb
         .from("sessions")
-        .select("*, courses(title_ru, title_kz)")
+        .select("*, courses(code, title_ru, title_kz)")
         .in("course_id", courseIds)
         .order("scheduled_at", {ascending: true});
 
@@ -3158,12 +3168,14 @@
       studentScheduleTimer = setInterval(renderStudentSchedule, 60000);
 
       const dmSources = enrollments
-        .filter(e => e.tutor && e.dm_room_id)
+        .filter(e => e.tutor)
         .map(e => ({
           dmRoomId: e.dm_room_id,
+          peerId: e.tutor_id,
           peerName: e.tutor.full_name,
           course: e.courses
         }));
+      (await loadChatDirectors()).forEach(d => dmSources.push({peerId: d.id, peerKey: "chatDirectorName", course: null}));
       initCourseChat(enrollments.map(e => e.courses).filter(Boolean), dmSources);
     }
 
@@ -3173,7 +3185,26 @@
 
     function courseTitle(course) {
       if (!course) return "";
-      return (dashboardLanguage === "kz" ? (course.title_kz || course.title_ru) : (course.title_ru || course.title_kz)) || "";
+      const base = (dashboardLanguage === "kz" ? (course.title_kz || course.title_ru) : (course.title_ru || course.title_kz)) || "";
+      return KZ_ONLY_COURSE_CODES.has(course.code) && !/\(KAZ\)/.test(base) ? `${base} (KAZ)` : base;
+    }
+
+    // Тег потока: hist / logic / eng всегда KAZ, остальные — по языку курса
+    function courseStreamTag(course) {
+      if (!course) return "";
+      if (KZ_ONLY_COURSE_CODES.has(course.code)) return "KAZ";
+      const lang = String(course.language || "").toLowerCase();
+      return lang === "kz" ? "KAZ" : lang.toUpperCase();
+    }
+
+    function courseStreamSuffix(course) {
+      if (!course || KZ_ONLY_COURSE_CODES.has(course.code)) return "";
+      const tag = courseStreamTag(course);
+      return tag ? ` (${tag})` : "";
+    }
+
+    function isRuKzOnly(course) {
+      return !!course && course.language === "ru" && KZ_ONLY_COURSE_CODES.has(course.code);
     }
 
     function normalizePhoneDigits(raw) {
@@ -3261,27 +3292,21 @@
 
       const {data: assigned} = await sb
         .from("tutor_courses")
-        .select("course_id, dm_room_id, courses(id, title_ru, title_kz, language)")
+        .select("course_id, dm_room_id, courses(id, code, title_ru, title_kz, language)")
         .eq("tutor_id", currentProfile.id);
 
-      tutorStaffDmRooms = (assigned || [])
-        .filter(a => a.courses && a.dm_room_id)
-        .map(a => ({
-          dmRoomId: a.dm_room_id,
-          peerKey: "chatDirectorName",
-          course: a.courses
-        }));
+      tutorStaffDmRooms = (await loadChatDirectors()).map(d => ({peerId: d.id, peerKey: "chatDirectorName", course: null}));
 
-      let courses = (assigned || []).map(a => a.courses).filter(Boolean);
+      let courses = (assigned || []).map(a => a.courses).filter(c => c && !isRuKzOnly(c));
       let fallback = false;
       if (courses.length === 0) {
         const {data: allActive} = await sb.from("courses").select("*").eq("status", "active");
-        courses = allActive || [];
+        courses = (allActive || []).filter(c => !isRuKzOnly(c));
         fallback = true;
       }
 
       document.getElementById("tutorCourseSelect").innerHTML = courses.map(c =>
-        `<option value="${c.id}">${escapeHtml(courseTitle(c))} (${String(c.language || "").toUpperCase()})</option>`
+        `<option value="${c.id}">${escapeHtml(courseTitle(c))}${courseStreamSuffix(c)}</option>`
       ).join("");
 
       await loadTutorGroups(courses, fallback);
@@ -3290,9 +3315,10 @@
       const studentDmRooms = [];
       tutorGroups.forEach(group => {
         group.students.forEach(st => {
-          if (st.dm_room_id) {
+          if (st.id) {
             studentDmRooms.push({
               dmRoomId: st.dm_room_id,
+              peerId: st.id,
               peerName: st.full_name,
               course: group.course
             });
@@ -3441,7 +3467,7 @@
     async function loadTutorSessions() {
       const {data: sessions} = await sb
         .from("sessions")
-        .select("*, courses(title_ru, title_kz, language)")
+        .select("*, courses(code, title_ru, title_kz, language)")
         .eq("tutor_id", currentProfile.id)
         .order("scheduled_at", {ascending: false});
 
@@ -3456,7 +3482,7 @@
       list.innerHTML = tutorSessions.map((s, index) => `
     <div class="item-row">
       <div>
-        <strong>${escapeHtml(courseTitle(s.courses))} (${String(s.courses?.language || "").toUpperCase()})</strong>
+        <strong>${escapeHtml(courseTitle(s.courses))}${courseStreamSuffix(s.courses)}</strong>
         <div style="font-size:12px;color:var(--muted)">${escapeHtml(s.title)} • ${formatSessionDate(s.scheduled_at)}</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -3734,24 +3760,19 @@
 
     function refreshDirectorChatRooms() {
       const dmSources = [];
+      const tutorNames = {};
       (directorTutorLinks || []).forEach(l => {
-        if (l.dm_room_id && l.profiles && l.courses) {
-          dmSources.push({
-            dmRoomId: l.dm_room_id,
-            peerName: `${l.profiles.full_name} (${t("roleTutor")})`,
-            course: l.courses
-          });
-        }
+        if (!l.tutor_id || !l.profiles) return;
+        tutorNames[l.tutor_id] = l.profiles.full_name;
+        dmSources.push({peerId: l.tutor_id, peerName: `${l.profiles.full_name} (${t("roleTutor")})`, course: null});
       });
       (directorStudents || []).forEach(st => {
         if (st.status !== "active") return;
+        dmSources.push({peerId: st.id, peerName: st.full_name, course: null});
         (st.enrollments || []).forEach(e => {
-          if (e.status === "approved" && e.dm_room_id && e.courses) {
-            dmSources.push({
-              dmRoomId: e.dm_room_id,
-              peerName: st.full_name,
-              course: e.courses
-            });
+          if (e.status === "approved" && e.tutor_id && tutorNames[e.tutor_id]) {
+            // директор видит и может писать в переписку ученик ↔ тьютор
+            dmSources.push({dmRoomId: chatDmKey(st.id, e.tutor_id), peerName: `${st.full_name} ↔ ${tutorNames[e.tutor_id]}`, course: null});
           }
         });
       });
@@ -3779,9 +3800,9 @@
         loadDirectorApps(),
         loadDirectorStudents(),
         loadDirectorBlocked(),
-        sb.from("courses").select("id, title_ru, title_kz, language").order("id")
+        sb.from("courses").select("id, code, title_ru, title_kz, language, status").eq("status", "active").order("id")
       ]);
-      directorCoursesList = coursesRes?.data || [];
+      directorCoursesList = (coursesRes?.data || []).filter(c => !isRuKzOnly(c));
       refreshDirectorChatRooms();
       if (!directorStatsTimer) {
         directorStatsTimer = setInterval(() => {
@@ -3802,7 +3823,7 @@
       if (list.length > 0) {
         const {data: enrs} = await sb
           .from("enrollments")
-          .select("id, student_id, course_id, tutor_id, courses(title_ru, title_kz, category)")
+          .select("id, student_id, course_id, tutor_id, courses(code, title_ru, title_kz, category, language)")
           .in("student_id", list.map(st => st.id));
         list.forEach(st => {
           st.enrollments = (enrs || []).filter(e => String(e.student_id) === String(st.id));
@@ -3822,14 +3843,17 @@
       }
 
       box.innerHTML = directorPendingApps.map(st => {
-        const enrollmentsHtml = (st.enrollments || []).map(e => `
+        const enrollmentsHtml = (st.enrollments || []).map(e => {
+          const cLang = courseStreamSuffix(e.courses);
+          return `
           <div class="student-tutor-assign-row">
-            <span><strong>${escapeHtml(courseTitle(e.courses))}:</strong></span>
+            <span><strong>${escapeHtml(courseTitle(e.courses))}${escapeHtml(cLang)}:</strong></span>
             <select class="input" data-app-enrollment-tutor="${e.id}">
               ${buildCourseTutorOptionsHtml(e.course_id, e.tutor_id)}
             </select>
           </div>
-        `).join("") || `<div style="font-size:12px;margin-top:4px"><strong>${t("courses")}:</strong> ${t("notSelected")}</div>`;
+        `;
+        }).join("") || `<div style="font-size:12px;margin-top:4px"><strong>${t("courses")}:</strong> ${t("notSelected")}</div>`;
 
         return `
       <div class="item-row">
@@ -3882,7 +3906,7 @@
       if (list.length > 0) {
         const {data: enrs} = await sb
           .from("enrollments")
-          .select("id, student_id, course_id, status, tutor_id, dm_room_id, courses(id, title_ru, title_kz, language)")
+          .select("id, student_id, course_id, status, tutor_id, dm_room_id, courses(id, code, title_ru, title_kz, language)")
           .in("student_id", list.map(st => st.id));
         list.forEach(st => {
           st.enrollments = (enrs || []).filter(e => String(e.student_id) === String(st.id));
@@ -4044,14 +4068,15 @@
         await sb.from("enrollments").delete().in("student_id", staffIds);
       }
 
-      const {data: courses} = await sb.from("courses").select("*").order("id");
-      document.getElementById("dirCourseSelect").innerHTML = (courses || []).map(c =>
-        `<option value="${c.id}">${escapeHtml(courseTitle(c))} (${String(c.language || "").toUpperCase()})</option>`
+      const {data: rawCourses} = await sb.from("courses").select("*").eq("status", "active").order("id");
+      const courses = (rawCourses || []).filter(c => !(c.language === "ru" && KZ_ONLY_COURSE_CODES.has(c.code)));
+      document.getElementById("dirCourseSelect").innerHTML = courses.map(c =>
+        `<option value="${c.id}">${escapeHtml(courseTitle(c))}${courseStreamSuffix(c)}</option>`
       ).join("");
 
       const {data: links} = await sb
         .from("tutor_courses")
-        .select("tutor_id, course_id, dm_room_id, profiles(id, full_name, email), courses(id, title_ru, title_kz, language)");
+        .select("tutor_id, course_id, dm_room_id, profiles(id, full_name, email), courses(id, code, title_ru, title_kz, language)");
 
       directorTutorLinks = links || [];
       directorCourseTutors = {};
@@ -4069,7 +4094,7 @@
 
       document.getElementById("dirTutorsList").innerHTML = directorTutorLinks.map(l => `
     <div class="item-row">
-      <span><strong>${escapeHtml(l.profiles?.full_name)}</strong> (${escapeHtml(l.profiles?.email)}) → ${escapeHtml(courseTitle(l.courses))} (${String(l.courses?.language || "").toUpperCase()})</span>
+      <span><strong>${escapeHtml(l.profiles?.full_name)}</strong> (${escapeHtml(l.profiles?.email)}) → ${escapeHtml(courseTitle(l.courses))}${courseStreamSuffix(l.courses)}</span>
       <button class="btn btn-outline btn-sm" onclick="unlinkTutorCourse('${l.tutor_id}', ${l.course_id})">${t("unlinkTutor")}</button>
     </div>
   `).join("");
@@ -4087,13 +4112,13 @@
         return;
       }
 
-      const courseOptions = (courses || []).map(c =>
-        `<option value="${c.id}">${escapeHtml(courseTitle(c))} (${String(c.language || "").toUpperCase()})</option>`
+      const courseOptions = courses.map(c =>
+        `<option value="${c.id}">${escapeHtml(courseTitle(c))}${courseStreamSuffix(c)}</option>`
       ).join("");
       appsBox.innerHTML = pendingTutors.map(app => `
         <div class="item-row">
           <div>
-            <strong>${escapeHtml(app.full_name)}</strong> (${String(app.language || "").toUpperCase()})
+            <strong>${escapeHtml(app.full_name)}</strong>${courseStreamSuffix(app)}
             <div style="font-size:12px;color:var(--muted)">${t("phone")}: ${escapeHtml(app.phone || "—")} | Email: ${escapeHtml(app.email || "—")} | TG: ${escapeHtml(app.telegram || "-")}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -4193,28 +4218,52 @@
     }
 
     /* ================= ЧАТ И ЛИЧНЫЕ СООБЩЕНИЯ (ВТОРАЯ БАЗА SUPABASE) ================= */
+    // ЛС: детерминированный ключ из отсортированных UUID — оба собеседника открывают одну переписку
+    function chatDmKey(a, b) {
+      return `dm_${[String(a), String(b)].sort().join("_")}`;
+    }
+
+    let chatDirectorsRaw = null;
+    async function loadChatDirectors() {
+      if (!chatDirectorsRaw) {
+        try {
+          const {data, error} = await sb.from("profiles").select("id, full_name").eq("role", "director");
+          if (error) throw error;
+          chatDirectorsRaw = data || [];
+        } catch (err) {
+          console.error("[chat] не удалось загрузить директора для ЛС:", err);
+          return [];
+        }
+      }
+      return chatDirectorsRaw.filter(d => String(d.id) !== String(currentProfile?.id));
+    }
+
     function buildChatRoomsList(coursesList, dmSources) {
       const rooms = [];
+      const seen = new Set();
+      const add = room => {
+        if (seen.has(room.roomKey)) return;
+        seen.add(room.roomKey);
+        rooms.push(room);
+      };
       if (currentProfile.role === "tutor" || currentProfile.role === "director") {
-        rooms.push({id: "staff", group: "general", label: t("chatStaffRoom")});
+        add({id: "staff", roomKey: "staff", group: "general", label: t("chatStaffRoom")});
       }
       (coursesList || []).forEach(c => {
         if (!c || !c.id) return;
-        const langTag = c.language ? ` (${String(c.language).toUpperCase()})` : "";
-        rooms.push({id: `course_${c.id}`, group: "general", label: `${courseTitle(c)}${langTag}`});
+        const code = c.code || `course${c.id}`;
+        const stream = courseStreamTag(c) || "RU";          // hist / logic / eng → всегда KAZ
+        const roomKey = `${code}_${stream}`;                // например math_RU, hist_KAZ
+        add({id: `gen_${roomKey}`, roomKey, group: "general", courseCode: code, stream,
+          label: `${courseTitle(c)}${courseStreamSuffix(c)}`});
       });
-
-      const seenDm = new Set();
       (dmSources || []).forEach(dm => {
-        if (!dm || !dm.dmRoomId || seenDm.has(dm.dmRoomId)) return;
-        seenDm.add(dm.dmRoomId);
+        if (!dm) return;
+        const roomKey = dm.peerId ? chatDmKey(currentProfile.id, dm.peerId) : dm.dmRoomId;
+        if (!roomKey) return;
         const peer = dm.peerKey ? t(dm.peerKey) : (dm.peerName || "");
-        const cTitle = dm.course ? ` — ${courseTitle(dm.course)}` : "";
-        rooms.push({
-          id: `dm_${dm.dmRoomId}`,
-          group: "dm",
-          label: `${t("chatDmPrefix")}: ${peer}${cTitle}`
-        });
+        add({id: `dm_${roomKey}`, roomKey, group: "dm", recipientId: dm.peerId || null,
+          label: `${t("chatDmPrefix")}: ${peer}`});
       });
       return rooms;
     }
@@ -4272,27 +4321,55 @@
       if (targetRoom !== activeChatRoom || !chatPollTimer) switchChatRoom(targetRoom);
     }
 
-    let chatBusy = false, chatSig = "";
+    const CHAT_COLUMNS = "id, room_id, dm_room_id, course_code, stream, sender_id, sender_name, sender_role, recipient_id, content, created_at";
+    let chatSig = "", chatChannel = null, chatFetchSeq = 0;
+
+    function unsubscribeChatRealtime() {
+      if (chatChannel && chatSb) {
+        try {chatSb.removeChannel(chatChannel);} catch (err) {console.error("[chat]", err);}
+      }
+      chatChannel = null;
+    }
+
+    function showChatError(box, error) {
+      console.error("[chat] ошибка сети или запроса:", error);
+      const html = `<div class="chat-empty chat-error">${escapeHtml(t("chatNetworkError"))}</div>`;
+      if (!box.querySelector(".chat-msg")) box.innerHTML = html;
+      else if (!box.querySelector(".chat-error")) box.insertAdjacentHTML("beforeend", html);
+    }
+
+    // Последние 50 сообщений комнаты (резервная загрузка + при переключении комнат)
     async function fetchChatMessages(roomId, forceScroll) {
-      if (!chatSb || !roomId || roomId !== activeChatRoom || chatBusy) return;
-      chatBusy = true;
+      const room = chatRooms.find(r => r.id === roomId);
+      if (!chatSb || !room || roomId !== activeChatRoom) return;
+      const seq = ++chatFetchSeq;
       const box = document.getElementById("chatMessagesBox");
       try {
-        const {data, error} = await chatSb.rpc("get_room_messages", {p_room_id: roomId});
-        if (roomId !== activeChatRoom) return;
-        if (error) {
-          if (!box.querySelector(".chat-msg")) box.innerHTML = `<div class="chat-empty">${/function|does not exist|schema cache/i.test(error.message) ? "Чат не настроен: выполните chat_setup.sql в Supabase." : escapeHtml(error.message)}</div>`;
-          return;
-        }
-        const sig = roomId + "|" + (data || []).map(m => m.id).join(",");
+        const {data, error} = await chatSb.from("messages").select(CHAT_COLUMNS)
+          .eq("room_id", room.roomKey).order("created_at", {ascending: false}).limit(50);
+        if (seq !== chatFetchSeq || roomId !== activeChatRoom) return;
+        if (error) {showChatError(box, error); return;}
+        box.querySelector(".chat-error")?.remove();
+        const list = (data || []).reverse();
+        const sig = roomId + "|" + list.map(m => m.id).join(",");
         if (sig === chatSig && !forceScroll) return;
         chatSig = sig;
-        renderChatMessages(data || [], forceScroll);
-      } finally {chatBusy = false;}
+        renderChatMessages(list, forceScroll);
+      } catch (err) {
+        if (seq === chatFetchSeq) showChatError(box, err);
+      }
+    }
+
+    function appendIncomingChatMessage(msg) {
+      const box = document.getElementById("chatMessagesBox");
+      if (!msg || !box || box.querySelector(`[data-msg-id="${msg.id}"]`)) return;
+      appendOptimisticChatMessage(msg);
+      while (box.querySelectorAll(".chat-msg").length > 50) box.querySelector(".chat-msg").remove();
     }
 
     async function switchChatRoom(roomId) {
-      if (!chatSb || !roomId) return;
+      const room = chatRooms.find(r => r.id === roomId);
+      if (!chatSb || !room) return;
       activeChatRoom = roomId;
       chatSig = "";
       stopChatPolling();
@@ -4300,13 +4377,24 @@
       const box = document.getElementById("chatMessagesBox");
       box.innerHTML = `<div class="chat-empty">${t("chatLoading")}</div>`;
 
+      try {
+        chatChannel = chatSb.channel(`room_${room.roomKey}_${Date.now()}`)
+          .on("postgres_changes", {event: "INSERT", schema: "public", table: "messages", filter: `room_id=eq.${room.roomKey}`}, payload => {
+            if (activeChatRoom === roomId) appendIncomingChatMessage(payload.new);
+          })
+          .subscribe(status => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") console.error("[chat] realtime недоступен, работает резервное обновление:", status);
+          });
+      } catch (err) {
+        console.error("[chat] не удалось подписаться на realtime:", err);
+      }
+
       await fetchChatMessages(roomId, true);
+      if (activeChatRoom !== roomId) return;
 
       chatPollTimer = setInterval(() => {
-        if (!document.hidden && activeChatRoom === roomId) {
-          fetchChatMessages(roomId, false);
-        }
-      }, 4000);
+        if (!document.hidden && activeChatRoom === roomId) fetchChatMessages(roomId, false);
+      }, 8000);
     }
 
     function chatMessageHtml(msg) {
@@ -4320,7 +4408,7 @@
             <span>${escapeHtml(msg.sender_name)}</span>
             <span class="chat-role-tag ${escapeHtml(role)}">${escapeHtml(t(roleKey))}</span>
           </div>
-          <div class="chat-msg-text">${escapeHtml(msg.body)}</div>
+          <div class="chat-msg-text">${escapeHtml(msg.content ?? msg.body)}</div>
           <div class="chat-msg-time">${time}</div>
         </div>
       `;
@@ -4347,7 +4435,8 @@
 
     async function sendChatMessage(e) {
       e.preventDefault();
-      if (!chatSb || !activeChatRoom || !currentProfile) return;
+      const room = chatRooms.find(r => r.id === activeChatRoom);
+      if (!chatSb || !room || !currentProfile) return;
 
       const input = document.getElementById("chatInput");
       const text = input.value.trim();
@@ -4363,29 +4452,28 @@
       lastChatSentAt = Date.now();
 
       const payload = {
-        room_id: activeChatRoom,
-        sender_id: currentProfile.id,
+        room_id: room.roomKey,
+        dm_room_id: room.group === "dm" ? room.roomKey : null,
+        course_code: room.courseCode || null,
+        stream: room.stream || null,
+        sender_id: String(currentProfile.id),
         sender_name: String(currentProfile.full_name || "User").slice(0, 200),
         sender_role: currentProfile.role,
-        body: text
+        recipient_id: room.recipientId ? String(room.recipientId) : null,
+        content: text
       };
 
-      const {error} = await chatSb.from("messages").insert(payload);
-
-      btn.disabled = false;
-      if (error) {
-        alert(error.message);
-        return;
+      try {
+        const {data, error} = await chatSb.from("messages").insert(payload).select(CHAT_COLUMNS).single();
+        if (error) throw error;
+        input.value = "";
+        if (data) appendIncomingChatMessage(data);
+      } catch (err) {
+        console.error("[chat] отправка не удалась:", err);
+        alert(t("chatNetworkError"));
+      } finally {
+        btn.disabled = false;
       }
-
-      appendOptimisticChatMessage({
-        ...payload,
-        id: `temp_${Date.now()}`,
-        created_at: new Date().toISOString()
-      });
-      input.value = "";
-      chatSig = "";
-      fetchChatMessages(activeChatRoom, true);
     }
 
     init();

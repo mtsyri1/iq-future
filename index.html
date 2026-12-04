@@ -2418,6 +2418,28 @@
         transform: none;
       }
     }
+
+    /* ===== KAZ-only предметы и UX-полировка ===== */
+    .lang-note.kaz-only { background: var(--cyan-soft); color: #00758a; border-radius: 999px; padding: 3px 10px; font-weight: 800; letter-spacing: .04em; }
+    .plan-chip[data-code="logic"]::after, .plan-chip[data-code="eng"]::after, .plan-chip[data-code="hist"]::after,
+    .select-chip[data-val="logic"]::after, .select-chip[data-val="eng"]::after, .select-chip[data-val="hist"]::after {
+      content: "KAZ"; margin-left: 8px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      letter-spacing: .06em; background: var(--cyan-soft); color: #00758a; vertical-align: 1px;
+    }
+    .kaz-note { margin: -4px 0 16px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--cyan-soft);
+      border: 1px solid rgba(0, 183, 212, .28); color: #0b5d70; font-size: 13px; line-height: 1.5; font-weight: 600; }
+    .select-chip, .plan-chip, .subject-action, .btn-primary {
+      transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease; }
+    .select-chip:hover, .plan-chip:hover { transform: translateY(-1px); }
+    .select-chip:focus-visible, .plan-chip:focus-visible, .subject-action:focus-visible, .btn-primary:focus-visible {
+      outline: 3px solid rgba(36, 86, 240, .35); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      .kaz-note { font-size: 12.5px; }
+      .select-chip, .plan-chip { padding-top: 9px; padding-bottom: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
   </style>
   <noscript>
     <style>
@@ -2615,7 +2637,7 @@
             <div>
               <div class="subject-top">
                 <span class="subject-tag" data-i18n="tagMand">Обязательный</span>
-                <span class="lang-note">RU / ҚАЗ</span>
+                <span class="lang-note kaz-only" title="Тек қазақ ағыны / Only KAZ stream">ҚАЗ · KAZ</span>
               </div>
               <h4 data-i18n="sLogic">Логика</h4>
               <p data-i18n="sLogicDesc">Алгоритмическое и критическое мышление, числовые и словесные закономерности.</p>
@@ -2628,7 +2650,7 @@
             <div>
               <div class="subject-top">
                 <span class="subject-tag" data-i18n="tagMand">Обязательный</span>
-                <span class="lang-note">RU / ҚАЗ</span>
+                <span class="lang-note kaz-only" title="Тек қазақ ағыны / Only KAZ stream">ҚАЗ · KAZ</span>
               </div>
               <h4 data-i18n="sEng">Английский язык</h4>
               <p data-i18n="sEngDesc">Работа с академическими текстами, грамматикой и словарным запасом.</p>
@@ -2700,7 +2722,7 @@
             <div>
               <div class="subject-top">
                 <span class="subject-tag profile" data-i18n="tagProf">Профильный</span>
-                <span class="lang-note">RU / ҚАЗ</span>
+                <span class="lang-note kaz-only" title="Тек қазақ ағыны / Only KAZ stream">ҚАЗ · KAZ</span>
               </div>
               <h4 data-i18n="sHist">История Казахстана</h4>
               <p data-i18n="sHistDesc">Хронология, ключевые личности, события и работа с историческими источниками.</p>
@@ -3105,6 +3127,8 @@
           </div>
         </div>
 
+        <div class="kaz-note" data-modal-i18n="kazOnlyNote">История Казахстана, Логика и Английский язык проводятся только в казахском потоке — при любом выбранном языке вы будете записаны в группу (KAZ).</div>
+
         <label class="consent"><input type="checkbox" required><span data-modal-i18n="consentLabel">Согласен(на) на
             обработку персональных данных и принимаю правила курса *</span></label>
         <button type="submit" id="applySubmitBtn" class="btn-primary" data-modal-i18n="appSubmit">Отправить заявку
@@ -3198,6 +3222,9 @@
   <script>
     const SUPABASE_URL = "https://sjrjgqjbueurqwyioooq.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqcmpncWpidWV1cnF3eWlvb29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDIzNzQsImV4cCI6MjExMTYxODM3NH0.d3i_jlwJgSX7Ml_NUSUF9cMaJkkY2LATx5U05hMaicY";
+
+    // История Казахстана, Логика и Английский язык существуют ТОЛЬКО в казахском потоке (KAZ)
+    const KAZ_ONLY_CODES = ["hist", "logic", "eng"];
 
     // Текущий этап набора: "round2" или "final"
     const CURRENT_INTAKE_STAGE = "round2";
@@ -3500,7 +3527,7 @@
         appPhoneLabel: "Номер телефона (WhatsApp) *", appEmailLabel: "Электронная почта *", appTelegramLabel: "Ник в Telegram",
         appLangLabel: "Язык обучения *", appLangKz: "Қазақша (ҚАЗ поток)", appLangRu: "Русский (RU поток)",
         appPasswordLabel: "Пароль для входа в кабинет (минимум 8 символов) *", mandatoryLabel: "Обязательные блоки (можно выбрать любые или ни одного)",
-        profileLabel: "Профильный предмет (не более 1 предмета; можно не выбирать)", chipMg: "Мат. грамотность (МС)", chipLogic: "Логика", chipEng: "Английский язык",
+        profileLabel: "Профильный предмет (не более 1 предмета; можно не выбирать)", kazOnlyNote: "История Казахстана, Логика и Английский язык проводятся только в казахском потоке — при любом выбранном языке вы будете записаны в группу (KAZ).", chipMg: "Мат. грамотность (МС)", chipLogic: "Логика", chipEng: "Английский язык",
         chipMath: "Математика", chipPhys: "Физика", chipChem: "Химия", chipBio: "Биология", chipHist: "История Казахстана", chipGeo: "География",
         appSubmit: "Отправить заявку директору", loginEmailLabel: "Email", loginPasswordLabel: "Пароль", forgotPassword: "Забыли пароль?", loginSubmit: "Войти в личный кабинет",
         chooseSubject: "Выбери хотя бы один обязательный блок или один профильный предмет.", blocked: "Этот номер телефона или email заблокирован после исключения с курса. Повторная регистрация недоступна.",
@@ -3523,7 +3550,7 @@
         appPhoneLabel: "Телефон нөмірі (WhatsApp) *", appEmailLabel: "Электрондық пошта *", appTelegramLabel: "Telegram лақап аты",
         appLangLabel: "Оқу тілі *", appLangKz: "Қазақша (ҚАЗ легі)", appLangRu: "Орысша (RU легі)",
         appPasswordLabel: "Жеке кабинетке кіру құпиясөзі (кемінде 8 таңба) *", mandatoryLabel: "Міндетті блоктар (қалағаныңды немесе ешқайсысын таңдамауға болады)",
-        profileLabel: "Бейіндік пән (1 пәннен артық емес; таңдамауға болады)", chipMg: "Мат. сауаттылық (МС)", chipLogic: "Логика", chipEng: "Ағылшын тілі",
+        profileLabel: "Бейіндік пән (1 пәннен артық емес; таңдамауға болады)", kazOnlyNote: "Қазақстан тарихы, Логика және Ағылшын тілі тек қазақ ағынында өтеді — қай тілді таңдасаңыз да, сіз (KAZ) тобына тіркелесіз.", chipMg: "Мат. сауаттылық (МС)", chipLogic: "Логика", chipEng: "Ағылшын тілі",
         chipMath: "Математика", chipPhys: "Физика", chipChem: "Химия", chipBio: "Биология", chipHist: "Қазақстан тарихы", chipGeo: "География",
         appSubmit: "Өтінімді директорға жіберу", loginEmailLabel: "Email", loginPasswordLabel: "Құпиясөз", forgotPassword: "Құпиясөзді ұмыттың ба?", loginSubmit: "Жеке кабинетке кіру",
         chooseSubject: "Кемінде бір міндетті блокты немесе бір бейіндік пәнді таңда.", blocked: "Бұл телефон нөмірі немесе email курстан шығарылғаннан кейін бұғатталған. Қайта тіркелу қолжетімсіз.",
@@ -3668,7 +3695,8 @@
 
     function getCourseName(code, lang) {
       const names = {mg: "sMg", logic: "sLogic", eng: "sEng", math: "sMath", phys: "sPhys", chem: "sChem", bio: "sBio", hist: "sHist", geo: "sGeo"};
-      return i18n[lang][names[code]] || code;
+      const base = i18n[lang][names[code]] || code;
+      return KAZ_ONLY_CODES.includes(code) ? base + " (KAZ)" : base;
     }
 
     function renderPlanner() {
@@ -3962,11 +3990,14 @@
         return;
       }
 
-      const {data: dbCourses} = await sb
-        .from("courses")
-        .select("id, code")
-        .eq("language", language)
-        .in("code", allCodes);
+      // hist / logic / eng — только казахский поток, даже если ученик выбрал RU
+      const kazOnlySelected = allCodes.filter(code => KAZ_ONLY_CODES.includes(code));
+      const streamSelected = allCodes.filter(code => !KAZ_ONLY_CODES.includes(code));
+      const courseQueries = [];
+      if (streamSelected.length) courseQueries.push(sb.from("courses").select("id, code").eq("language", language).in("code", streamSelected));
+      if (kazOnlySelected.length) courseQueries.push(sb.from("courses").select("id, code").eq("language", "kz").in("code", kazOnlySelected));
+      const courseResults = await Promise.all(courseQueries);
+      const dbCourses = courseResults.flatMap(r => r.data || []);
 
       if (dbCourses && dbCourses.length > 0) {
         const rows = dbCourses.map(c => ({
