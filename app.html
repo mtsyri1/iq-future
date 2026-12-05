@@ -3518,15 +3518,38 @@
         clearInterval(studentScheduleTimer);
         studentScheduleTimer = setInterval(renderStudentSchedule, 60000);
 
-        const dmSources = enrollments
-          .filter(e => e.tutor)
-          .map(e => ({
-            dmRoomId: e.dm_room_id,
+        const dmSources = [];
+        const directors = await loadChatDirectors();
+        directors.forEach(d => {
+          dmSources.push({
+            peerId: d.id,
+            label: directors.length > 1 && d.full_name
+              ? `${t("chatDmPrefix")}: ${t("chatDirectorName")} (${d.full_name})`
+              : `${t("chatDmPrefix")}: ${t("chatDirectorName")}`
+          });
+        });
+
+        enrollments.forEach(e => {
+          if (!e.tutor) return;
+          dmSources.push({
             peerId: e.tutor_id,
-            peerName: e.tutor.full_name,
-            course: e.courses
-          }));
-        (await loadChatDirectors()).forEach(d => dmSources.push({peerId: d.id, peerKey: "chatDirectorName", course: null}));
+            label: `${t("chatDmPrefix")}: ${e.tutor.full_name}`
+          });
+        });
+
+        try {
+          const {data: classmates} = await sb.rpc("get_group_classmates");
+          (classmates || []).forEach(peer => {
+            if (!peer?.peer_id) return;
+            dmSources.push({
+              peerId: peer.peer_id,
+              label: `${t("chatDmPrefix")} (${dashboardLanguage === "kz" ? "топ" : "группа"}): ${peer.peer_name}`
+            });
+          });
+        } catch (err) {
+          console.error("[chat] не удалось загрузить одногруппников:", err);
+        }
+
         initCourseChat(enrollments.map(e => e.courses).filter(Boolean), dmSources);
       }
 
@@ -3646,8 +3669,6 @@
           .select("course_id, dm_room_id, courses(id, code, title_ru, title_kz, language)")
           .eq("tutor_id", currentProfile.id);
 
-        tutorStaffDmRooms = (await loadChatDirectors()).map(d => ({peerId: d.id, peerKey: "chatDirectorName", course: null}));
-
         let courses = (assigned || []).map(a => a.courses).filter(c => c && !isRuKzOnly(c));
         let fallback = false;
         if (courses.length === 0) {
@@ -3663,15 +3684,20 @@
         await loadTutorGroups(courses, fallback);
         loadTutorSessions();
 
-        const studentDmRooms = [];
+        const tutorDmSources = [];
+        (await loadChatDirectors()).forEach(d => {
+          tutorDmSources.push({
+            peerId: d.id,
+            label: `${t("chatDmPrefix")}: ${d.full_name || t("chatDirectorName")}`
+          });
+        });
+
         tutorGroups.forEach(group => {
           group.students.forEach(st => {
             if (st.id) {
-              studentDmRooms.push({
-                dmRoomId: st.dm_room_id,
+              tutorDmSources.push({
                 peerId: st.id,
-                peerName: st.full_name,
-                course: group.course
+                label: `${t("chatDmPrefix")}: ${st.full_name}`
               });
             }
           });
@@ -3679,8 +3705,35 @@
 
         initCourseChat(
           fallback ? tutorGroups.map(g => g.course) : courses,
-          [...tutorStaffDmRooms, ...studentDmRooms]
+          tutorDmSources
         );
+      }
+
+      document.getElementById("tutorCourseSelect").innerHTML = courses.map(c =>
+        `<option value="${c.id}">${escapeHtml(courseTitle(c))}${courseStreamSuffix(c)}</option>`
+      ).join("");
+
+      await loadTutorGroups(courses, fallback);
+      loadTutorSessions();
+
+      const studentDmRooms = [];
+      tutorGroups.forEach(group => {
+        group.students.forEach(st => {
+          if (st.id) {
+            studentDmRooms.push({
+              dmRoomId: st.dm_room_id,
+              peerId: st.id,
+              peerName: st.full_name,
+              course: group.course
+            });
+          }
+        });
+      });
+
+      initCourseChat(
+        fallback ? tutorGroups.map(g => g.course) : courses,
+        [...tutorStaffDmRooms, ...studentDmRooms]
+      );
       }
 
       async function loadTutorGroups(courses, fallback) {
@@ -4630,257 +4683,285 @@
         (coursesList || []).forEach(c => {
           if (!c || !c.id) return;
           const roomKey = `course_${c.id}`;
-          const title = typeof getCourseTitle === "function"
-            ? getCourseTitle(c)
+          const title = typeof courseTitle === "function"
+            ? `${courseTitle(c)}${typeof courseStreamSuffix === "function" ? courseStreamSuffix(c) : ""}`
             : (c.title_ru || c.title_kz || `Курс #${c.id}`);
+          add({id: roomKey, roomKey, group: "general", label: title});
+        });
 
-          // Все ЛС строятся строго через chatDmKey(myId, peerId) — дубли исключены через seen
-          (dmSources || []).forEach(dm => {
-            if (!dm?.peerId || String(dm.peerId) === String(currentProfile.id)) return;
-            const roomKey = chatDmKey(currentProfile.id, dm.peerId);
-            add({
-              id: roomKey,
-              roomKey,
-              group: "dm",
-              label: dm.label
-            });
+        // Все ЛС строятся строго через chatDmKey(myId, peerId) — дубли исключены через seen
+        (dmSources || []).forEach(dm => {
+          if (!dm?.peerId || String(dm.peerId) === String(currentProfile.id)) return;
+          const roomKey = chatDmKey(currentProfile.id, dm.peerId);
+          add({
+            id: roomKey,
+            roomKey,
+            group: "dm",
+            label: dm.label
           });
+        });
 
-          return rooms;
-        }
+        return rooms;
+      }
+
+      if (currentProfile.role === "tutor" || currentProfile.role === "director") {
+        add({id: "staff", roomKey: "staff", group: "general", label: t("chatStaffRoom")});
+      }
+
+      (coursesList || []).forEach(c => {
+        if (!c || !c.id) return;
+        const roomKey = `course_${c.id}`;
+        const title = typeof getCourseTitle === "function"
+          ? getCourseTitle(c)
+          : (c.title_ru || c.title_kz || `Курс #${c.id}`);
+
+        // Все ЛС строятся строго через chatDmKey(myId, peerId) — дубли исключены через seen
+        (dmSources || []).forEach(dm => {
+          if (!dm?.peerId || String(dm.peerId) === String(currentProfile.id)) return;
+          const roomKey = chatDmKey(currentProfile.id, dm.peerId);
+          add({
+            id: roomKey,
+            roomKey,
+            group: "dm",
+            label: dm.label
+          });
+        });
+
+        return rooms;
+      }
 
     function initCourseChat(coursesList, dmSources) {
-            const card = document.getElementById("courseChatCard");
-            if (!card || !chatSb || !currentProfile) return;
+          const card = document.getElementById("courseChatCard");
+          if (!card || !chatSb || !currentProfile) return;
 
-            chatCourseSources = coursesList || [];
-            chatDmSources = dmSources || [];
-            chatRooms = buildChatRoomsList(chatCourseSources, chatDmSources);
+          chatCourseSources = coursesList || [];
+          chatDmSources = dmSources || [];
+          chatRooms = buildChatRoomsList(chatCourseSources, chatDmSources);
 
-            if (chatRooms.length === 0) {
-              stopChatPolling();
-              card.classList.add("hidden");
-              return;
-            }
-
-            card.classList.remove("hidden");
-            const select = document.getElementById("chatRoomSelect");
-            renderChatRoomOptions();
-
-            const targetRoom = chatRooms.some(r => r.id === activeChatRoom) ? activeChatRoom : chatRooms[0].id;
-            select.value = targetRoom;
-            if (targetRoom !== activeChatRoom || !chatPollTimer) switchChatRoom(targetRoom);
+          if (chatRooms.length === 0) {
+            stopChatPolling();
+            card.classList.add("hidden");
+            return;
           }
+
+          card.classList.remove("hidden");
+          const select = document.getElementById("chatRoomSelect");
+          renderChatRoomOptions();
+
+          const targetRoom = chatRooms.some(r => r.id === activeChatRoom) ? activeChatRoom : chatRooms[0].id;
+          select.value = targetRoom;
+          if (targetRoom !== activeChatRoom || !chatPollTimer) switchChatRoom(targetRoom);
+        }
 
     // === ВСТАВИТЬ СЮДА (ПЕРЕД const CHAT_COLUMNS) ===
     let chatRoomGroupFilter = "all";
 
-        function chatPickerText(ru, kz) {
-          return dashboardLanguage === "kz" ? kz : ru;
-        }
+      function chatPickerText(ru, kz) {
+        return dashboardLanguage === "kz" ? kz : ru;
+      }
 
-        function toggleChatRoomPicker(open) {
-          const overlay = document.getElementById("chatRoomOverlay");
-          if (!overlay) return;
-          const shouldOpen = typeof open === "boolean" ? open : overlay.classList.contains("hidden");
-          overlay.classList.toggle("hidden", !shouldOpen);
-          if (shouldOpen) {
-            const search = document.getElementById("chatRoomSearch");
-            if (search) {
-              search.value = "";
-              search.placeholder = chatPickerText("Поиск по имени или предмету...", "Аты немесе пән бойынша іздеу...");
-            }
-            const titleEl = document.getElementById("chatPickerModalTitle");
-            if (titleEl) titleEl.textContent = chatPickerText("Выбор чата", "Чатты таңдау");
-            renderChatPickerList();
+      function toggleChatRoomPicker(open) {
+        const overlay = document.getElementById("chatRoomOverlay");
+        if (!overlay) return;
+        const shouldOpen = typeof open === "boolean" ? open : overlay.classList.contains("hidden");
+        overlay.classList.toggle("hidden", !shouldOpen);
+        if (shouldOpen) {
+          const search = document.getElementById("chatRoomSearch");
+          if (search) {
+            search.value = "";
+            search.placeholder = chatPickerText("Поиск по имени или предмету...", "Аты немесе пән бойынша іздеу...");
           }
-        }
-
-        function setChatRoomGroupFilter(group) {
-          chatRoomGroupFilter = group;
-          document.querySelectorAll("#chatRoomFilterTabs .chat-picker-tab").forEach(btn => {
-            btn.classList.toggle("active", btn.dataset.roomFilter === group);
-          });
+          const titleEl = document.getElementById("chatPickerModalTitle");
+          if (titleEl) titleEl.textContent = chatPickerText("Выбор чата", "Чатты таңдау");
           renderChatPickerList();
         }
+      }
 
-        function updateChatRoomTrigger() {
-          const badge = document.getElementById("chatRoomTriggerBadge");
-          const text = document.getElementById("chatRoomTriggerText");
-          if (!badge || !text) return;
-          const current = chatRooms.find(r => r.id === activeChatRoom) || chatRooms[0];
-          if (!current) {
-            badge.textContent = "—";
-            badge.classList.remove("dm");
-            text.textContent = chatPickerText("Нет доступных чатов", "Қолжетімді чаттар жоқ");
-            return;
-          }
-          const isDm = current.group === "dm";
-          badge.textContent = isDm ? chatPickerText("ЛС", "ЖХ") : chatPickerText("ЧАТ", "ЧАТ");
-          badge.classList.toggle("dm", isDm);
-          text.textContent = current.label;
-        }
-
-        function renderChatPickerList() {
-          const list = document.getElementById("chatRoomList");
-          if (!list) return;
-          const query = (document.getElementById("chatRoomSearch")?.value || "").trim().toLowerCase();
-
-          const filtered = chatRooms.filter(r => {
-            if (chatRoomGroupFilter !== "all" && r.group !== chatRoomGroupFilter) return false;
-            if (query && !String(r.label || "").toLowerCase().includes(query)) return false;
-            return true;
-          });
-
-          if (!filtered.length) {
-            list.innerHTML = `<div class="chat-empty" style="padding:24px 0">${escapeHtml(chatPickerText("Чаты не найдены", "Чаттар табылмады"))}</div>`;
-            return;
-          }
-
-          const general = filtered.filter(r => r.group !== "dm");
-          const dms = filtered.filter(r => r.group === "dm");
-          let html = "";
-
-          if (general.length) {
-            html += `<div class="chat-picker-group-title">${escapeHtml(t("chatGroupGeneral"))}</div>`;
-            html += general.map(r => `
-          <button type="button" class="chat-picker-item ${r.id === activeChatRoom ? "active" : ""}" data-pick-room="${escapeHtml(r.id)}">
-            <span>${escapeHtml(r.label)}</span>
-            <span>${r.id === activeChatRoom ? "✓" : ""}</span>
-          </button>
-        `).join("");
-          }
-
-          if (dms.length) {
-            html += `<div class="chat-picker-group-title">${escapeHtml(t("chatGroupDm"))}</div>`;
-            html += dms.map(r => `
-          <button type="button" class="chat-picker-item ${r.id === activeChatRoom ? "active" : ""}" data-pick-room="${escapeHtml(r.id)}">
-            <span>${escapeHtml(r.label)}</span>
-            <span>${r.id === activeChatRoom ? "✓" : ""}</span>
-          </button>
-        `).join("");
-          }
-
-          list.innerHTML = html;
-          list.querySelectorAll("[data-pick-room]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              const pickedId = btn.dataset.pickRoom;
-              const select = document.getElementById("chatRoomSelect");
-              if (select) select.value = pickedId;
-              toggleChatRoomPicker(false);
-              switchChatRoom(pickedId);
-            });
-          });
-        }
-
-        function renderChatRoomOptions() {
-          const select = document.getElementById("chatRoomSelect");
-          if (select) {
-            select.innerHTML = chatRooms.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.label)}</option>`).join("");
-          }
-          updateChatRoomTrigger();
-          renderChatPickerList();
-        }
-
-        function refreshChatRoomLabels() {
-          if (!chatRooms.length) return;
-          chatRooms = buildChatRoomsList(chatCourseSources, chatDmSources);
-          renderChatRoomOptions();
-          const select = document.getElementById("chatRoomSelect");
-          if (select && activeChatRoom && chatRooms.some(r => r.id === activeChatRoom)) {
-            select.value = activeChatRoom;
-          }
-          updateChatRoomTrigger();
-        }
-
-        document.addEventListener("keydown", e => {
-          if (e.key === "Escape") toggleChatRoomPicker(false);
+      function setChatRoomGroupFilter(group) {
+        chatRoomGroupFilter = group;
+        document.querySelectorAll("#chatRoomFilterTabs .chat-picker-tab").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.roomFilter === group);
         });
-        // === КОНЕЦ ВСТАВКИ ===
+        renderChatPickerList();
+      }
 
-        const CHAT_COLUMNS = "id, room_id, dm_room_id, course_code, stream, sender_id, sender_name, sender_role, recipient_id, content, created_at";
-        let chatSig = "", chatChannel = null, chatFetchSeq = 0;
+      function updateChatRoomTrigger() {
+        const badge = document.getElementById("chatRoomTriggerBadge");
+        const text = document.getElementById("chatRoomTriggerText");
+        if (!badge || !text) return;
+        const current = chatRooms.find(r => r.id === activeChatRoom) || chatRooms[0];
+        if (!current) {
+          badge.textContent = "—";
+          badge.classList.remove("dm");
+          text.textContent = chatPickerText("Нет доступных чатов", "Қолжетімді чаттар жоқ");
+          return;
+        }
+        const isDm = current.group === "dm";
+        badge.textContent = isDm ? chatPickerText("ЛС", "ЖХ") : chatPickerText("ЧАТ", "ЧАТ");
+        badge.classList.toggle("dm", isDm);
+        text.textContent = current.label;
+      }
 
-        function unsubscribeChatRealtime() {
-          if (chatChannel && chatSb) {
-            try {chatSb.removeChannel(chatChannel);} catch (err) {console.error("[chat]", err);}
-          }
-          chatChannel = null;
+      function renderChatPickerList() {
+        const list = document.getElementById("chatRoomList");
+        if (!list) return;
+        const query = (document.getElementById("chatRoomSearch")?.value || "").trim().toLowerCase();
+
+        const filtered = chatRooms.filter(r => {
+          if (chatRoomGroupFilter !== "all" && r.group !== chatRoomGroupFilter) return false;
+          if (query && !String(r.label || "").toLowerCase().includes(query)) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          list.innerHTML = `<div class="chat-empty" style="padding:24px 0">${escapeHtml(chatPickerText("Чаты не найдены", "Чаттар табылмады"))}</div>`;
+          return;
         }
 
-        function showChatError(box, error) {
-          console.error("[chat] ошибка сети или запроса:", error);
-          const html = `<div class="chat-empty chat-error">${escapeHtml(t("chatNetworkError"))}</div>`;
-          if (!box.querySelector(".chat-msg")) box.innerHTML = html;
-          else if (!box.querySelector(".chat-error")) box.insertAdjacentHTML("beforeend", html);
+        const general = filtered.filter(r => r.group !== "dm");
+        const dms = filtered.filter(r => r.group === "dm");
+        let html = "";
+
+        if (general.length) {
+          html += `<div class="chat-picker-group-title">${escapeHtml(t("chatGroupGeneral"))}</div>`;
+          html += general.map(r => `
+          <button type="button" class="chat-picker-item ${r.id === activeChatRoom ? "active" : ""}" data-pick-room="${escapeHtml(r.id)}">
+            <span>${escapeHtml(r.label)}</span>
+            <span>${r.id === activeChatRoom ? "✓" : ""}</span>
+          </button>
+        `).join("");
         }
 
-        // Последние 50 сообщений комнаты (резервная загрузка + при переключении комнат)
-        async function fetchChatMessages(roomId, forceScroll) {
-          const room = chatRooms.find(r => r.id === roomId);
-          if (!chatSb || !room || roomId !== activeChatRoom) return;
-          const seq = ++chatFetchSeq;
-          const box = document.getElementById("chatMessagesBox");
-          try {
-            const {data, error} = await chatSb.from("messages").select(CHAT_COLUMNS)
-              .eq("room_id", room.roomKey).order("created_at", {ascending: false}).limit(50);
-            if (seq !== chatFetchSeq || roomId !== activeChatRoom) return;
-            if (error) {showChatError(box, error); return;}
-            box.querySelector(".chat-error")?.remove();
-            const list = (data || []).reverse();
-            const sig = roomId + "|" + list.map(m => m.id).join(",");
-            if (sig === chatSig && !forceScroll) return;
-            chatSig = sig;
-            renderChatMessages(list, forceScroll);
-          } catch (err) {
-            if (seq === chatFetchSeq) showChatError(box, err);
-          }
+        if (dms.length) {
+          html += `<div class="chat-picker-group-title">${escapeHtml(t("chatGroupDm"))}</div>`;
+          html += dms.map(r => `
+          <button type="button" class="chat-picker-item ${r.id === activeChatRoom ? "active" : ""}" data-pick-room="${escapeHtml(r.id)}">
+            <span>${escapeHtml(r.label)}</span>
+            <span>${r.id === activeChatRoom ? "✓" : ""}</span>
+          </button>
+        `).join("");
         }
 
-        function appendIncomingChatMessage(msg) {
-          const box = document.getElementById("chatMessagesBox");
-          if (!msg || !box || box.querySelector(`[data-msg-id="${msg.id}"]`)) return;
-          appendOptimisticChatMessage(msg);
-          while (box.querySelectorAll(".chat-msg").length > 50) box.querySelector(".chat-msg").remove();
+        list.innerHTML = html;
+        list.querySelectorAll("[data-pick-room]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const pickedId = btn.dataset.pickRoom;
+            const select = document.getElementById("chatRoomSelect");
+            if (select) select.value = pickedId;
+            toggleChatRoomPicker(false);
+            switchChatRoom(pickedId);
+          });
+        });
+      }
+
+      function renderChatRoomOptions() {
+        const select = document.getElementById("chatRoomSelect");
+        if (select) {
+          select.innerHTML = chatRooms.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.label)}</option>`).join("");
+        }
+        updateChatRoomTrigger();
+        renderChatPickerList();
+      }
+
+      function refreshChatRoomLabels() {
+        if (!chatRooms.length) return;
+        chatRooms = buildChatRoomsList(chatCourseSources, chatDmSources);
+        renderChatRoomOptions();
+        const select = document.getElementById("chatRoomSelect");
+        if (select && activeChatRoom && chatRooms.some(r => r.id === activeChatRoom)) {
+          select.value = activeChatRoom;
+        }
+        updateChatRoomTrigger();
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") toggleChatRoomPicker(false);
+      });
+      // === КОНЕЦ ВСТАВКИ ===
+
+      const CHAT_COLUMNS = "id, room_id, dm_room_id, course_code, stream, sender_id, sender_name, sender_role, recipient_id, content, created_at";
+      let chatSig = "", chatChannel = null, chatFetchSeq = 0;
+
+      function unsubscribeChatRealtime() {
+        if (chatChannel && chatSb) {
+          try {chatSb.removeChannel(chatChannel);} catch (err) {console.error("[chat]", err);}
+        }
+        chatChannel = null;
+      }
+
+      function showChatError(box, error) {
+        console.error("[chat] ошибка сети или запроса:", error);
+        const html = `<div class="chat-empty chat-error">${escapeHtml(t("chatNetworkError"))}</div>`;
+        if (!box.querySelector(".chat-msg")) box.innerHTML = html;
+        else if (!box.querySelector(".chat-error")) box.insertAdjacentHTML("beforeend", html);
+      }
+
+      // Последние 50 сообщений комнаты (резервная загрузка + при переключении комнат)
+      async function fetchChatMessages(roomId, forceScroll) {
+        const room = chatRooms.find(r => r.id === roomId);
+        if (!chatSb || !room || roomId !== activeChatRoom) return;
+        const seq = ++chatFetchSeq;
+        const box = document.getElementById("chatMessagesBox");
+        try {
+          const {data, error} = await chatSb.from("messages").select(CHAT_COLUMNS)
+            .eq("room_id", room.roomKey).order("created_at", {ascending: false}).limit(50);
+          if (seq !== chatFetchSeq || roomId !== activeChatRoom) return;
+          if (error) {showChatError(box, error); return;}
+          box.querySelector(".chat-error")?.remove();
+          const list = (data || []).reverse();
+          const sig = roomId + "|" + list.map(m => m.id).join(",");
+          if (sig === chatSig && !forceScroll) return;
+          chatSig = sig;
+          renderChatMessages(list, forceScroll);
+        } catch (err) {
+          if (seq === chatFetchSeq) showChatError(box, err);
+        }
+      }
+
+      function appendIncomingChatMessage(msg) {
+        const box = document.getElementById("chatMessagesBox");
+        if (!msg || !box || box.querySelector(`[data-msg-id="${msg.id}"]`)) return;
+        appendOptimisticChatMessage(msg);
+        while (box.querySelectorAll(".chat-msg").length > 50) box.querySelector(".chat-msg").remove();
+      }
+
+      async function switchChatRoom(roomId) {
+        if (!canAccessChatRoom(roomId)) return;
+        const room = chatRooms.find(r => r.id === roomId);
+        if (!chatSb || !room) return;
+        activeChatRoom = roomId;
+        chatSig = "";
+        stopChatPolling();
+
+        const box = document.getElementById("chatMessagesBox");
+        box.innerHTML = `<div class="chat-empty">${t("chatLoading")}</div>`;
+
+        try {
+          chatChannel = chatSb.channel(`room_${room.roomKey}_${Date.now()}`)
+            .on("postgres_changes", {event: "INSERT", schema: "public", table: "messages", filter: `room_id=eq.${room.roomKey}`}, payload => {
+              if (activeChatRoom === roomId) appendIncomingChatMessage(payload.new);
+            })
+            .subscribe(status => {
+              if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") console.error("[chat] realtime недоступен, работает резервное обновление:", status);
+            });
+        } catch (err) {
+          console.error("[chat] не удалось подписаться на realtime:", err);
         }
 
-        async function switchChatRoom(roomId) {
-          if (!canAccessChatRoom(roomId)) return;
-          const room = chatRooms.find(r => r.id === roomId);
-          if (!chatSb || !room) return;
-          activeChatRoom = roomId;
-          chatSig = "";
-          stopChatPolling();
+        await fetchChatMessages(roomId, true);
+        if (activeChatRoom !== roomId) return;
 
-          const box = document.getElementById("chatMessagesBox");
-          box.innerHTML = `<div class="chat-empty">${t("chatLoading")}</div>`;
+        chatPollTimer = setInterval(() => {
+          if (!document.hidden && activeChatRoom === roomId) fetchChatMessages(roomId, false);
+        }, 8000);
+      }
 
-          try {
-            chatChannel = chatSb.channel(`room_${room.roomKey}_${Date.now()}`)
-              .on("postgres_changes", {event: "INSERT", schema: "public", table: "messages", filter: `room_id=eq.${room.roomKey}`}, payload => {
-                if (activeChatRoom === roomId) appendIncomingChatMessage(payload.new);
-              })
-              .subscribe(status => {
-                if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") console.error("[chat] realtime недоступен, работает резервное обновление:", status);
-              });
-          } catch (err) {
-            console.error("[chat] не удалось подписаться на realtime:", err);
-          }
-
-          await fetchChatMessages(roomId, true);
-          if (activeChatRoom !== roomId) return;
-
-          chatPollTimer = setInterval(() => {
-            if (!document.hidden && activeChatRoom === roomId) fetchChatMessages(roomId, false);
-          }, 8000);
-        }
-
-        function chatMessageHtml(msg) {
-          const isMine = String(msg.sender_id) === String(currentProfile?.id);
-          const role = ["student", "tutor", "director"].includes(msg.sender_role) ? msg.sender_role : "student";
-          const roleKey = `role${role[0].toUpperCase()}${role.slice(1)}`;
-          const time = new Date(msg.created_at).toLocaleTimeString(t("dateLocale"), {hour: "2-digit", minute: "2-digit"});
-          return `
+      function chatMessageHtml(msg) {
+        const isMine = String(msg.sender_id) === String(currentProfile?.id);
+        const role = ["student", "tutor", "director"].includes(msg.sender_role) ? msg.sender_role : "student";
+        const roleKey = `role${role[0].toUpperCase()}${role.slice(1)}`;
+        const time = new Date(msg.created_at).toLocaleTimeString(t("dateLocale"), {hour: "2-digit", minute: "2-digit"});
+        return `
         <div class="chat-msg ${isMine ? "mine" : ""}" data-msg-id="${msg.id}">
           <div class="chat-msg-meta">
             <span>${escapeHtml(msg.sender_name)}</span>
@@ -4890,173 +4971,173 @@
           <div class="chat-msg-time">${time}</div>
         </div>
       `;
+      }
+
+      function renderChatMessages(messages, forceScroll) {
+        const box = document.getElementById("chatMessagesBox");
+        if (!messages.length) {
+          box.innerHTML = `<div class="chat-empty">${t("chatEmpty")}</div>`;
+          return;
+        }
+        const isNearBottom = forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight < 60);
+        box.innerHTML = messages.map(chatMessageHtml).join("");
+        if (isNearBottom) box.scrollTop = box.scrollHeight;
+      }
+
+      function appendOptimisticChatMessage(msg) {
+        const box = document.getElementById("chatMessagesBox");
+        const empty = box.querySelector(".chat-empty");
+        if (empty) empty.remove();
+        box.insertAdjacentHTML("beforeend", chatMessageHtml(msg));
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function sendChatMessage(e) {
+        e.preventDefault();
+        const room = chatRooms.find(r => r.id === activeChatRoom);
+        if (!chatSb || !room || !currentProfile) return;
+
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        if (Date.now() - lastChatSentAt < 2000) {
+          alert(t("chatCooldown"));
+          return;
         }
 
-        function renderChatMessages(messages, forceScroll) {
-          const box = document.getElementById("chatMessagesBox");
-          if (!messages.length) {
-            box.innerHTML = `<div class="chat-empty">${t("chatEmpty")}</div>`;
-            return;
-          }
-          const isNearBottom = forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight < 60);
-          box.innerHTML = messages.map(chatMessageHtml).join("");
-          if (isNearBottom) box.scrollTop = box.scrollHeight;
+        const btn = document.getElementById("chatSendBtn");
+        btn.disabled = true;
+        lastChatSentAt = Date.now();
+
+        const payload = {
+          room_id: room.roomKey,
+          dm_room_id: room.group === "dm" ? room.roomKey : null,
+          course_code: room.courseCode || null,
+          stream: room.stream || null,
+          sender_id: String(currentProfile.id),
+          sender_name: String(currentProfile.full_name || "User").slice(0, 200),
+          sender_role: currentProfile.role,
+          recipient_id: room.recipientId ? String(room.recipientId) : null,
+          content: text
+        };
+
+        try {
+          const {data, error} = await chatSb.from("messages").insert(payload).select(CHAT_COLUMNS).single();
+          if (error) throw error;
+          input.value = "";
+          if (data) appendIncomingChatMessage(data);
+        } catch (err) {
+          console.error("[chat] отправка не удалась:", err);
+          alert(t("chatNetworkError"));
+        } finally {
+          btn.disabled = false;
         }
+      }
 
-        function appendOptimisticChatMessage(msg) {
-          const box = document.getElementById("chatMessagesBox");
-          const empty = box.querySelector(".chat-empty");
-          if (empty) empty.remove();
-          box.insertAdjacentHTML("beforeend", chatMessageHtml(msg));
-          box.scrollTop = box.scrollHeight;
-        }
-
-        async function sendChatMessage(e) {
-          e.preventDefault();
-          const room = chatRooms.find(r => r.id === activeChatRoom);
-          if (!chatSb || !room || !currentProfile) return;
-
-          const input = document.getElementById("chatInput");
-          const text = input.value.trim();
-          if (!text) return;
-
-          if (Date.now() - lastChatSentAt < 2000) {
-            alert(t("chatCooldown"));
-            return;
-          }
-
-          const btn = document.getElementById("chatSendBtn");
-          btn.disabled = true;
-          lastChatSentAt = Date.now();
-
-          const payload = {
-            room_id: room.roomKey,
-            dm_room_id: room.group === "dm" ? room.roomKey : null,
-            course_code: room.courseCode || null,
-            stream: room.stream || null,
-            sender_id: String(currentProfile.id),
-            sender_name: String(currentProfile.full_name || "User").slice(0, 200),
-            sender_role: currentProfile.role,
-            recipient_id: room.recipientId ? String(room.recipientId) : null,
-            content: text
-          };
-
-          try {
-            const {data, error} = await chatSb.from("messages").insert(payload).select(CHAT_COLUMNS).single();
-            if (error) throw error;
-            input.value = "";
-            if (data) appendIncomingChatMessage(data);
-          } catch (err) {
-            console.error("[chat] отправка не удалась:", err);
-            alert(t("chatNetworkError"));
-          } finally {
-            btn.disabled = false;
-          }
-        }
-
-        init();
+      init();
     </script>
     <div class="iq-toast" id="iqToast" role="status" aria-live="polite"></div>
     <script>
-  let _iqT; window.alert = m => {const t = document.getElementById("iqToast"); t.textContent = m; t.classList.add("show"); clearTimeout(_iqT); _iqT = setTimeout(() => t.classList.remove("show"), 3500);};
-  function icsLink(s) {
-    try {
-      const d = new Date(s.scheduled_at); if (isNaN(d)) return "";
-      const f = x => x.toISOString().replace(/[-:]|\.\d{3}/g, "");
-      const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//IQ.Future//LMS//RU", "BEGIN:VEVENT", "UID:" + (s.id || f(d)) + "@iqfuture", "DTSTAMP:" + f(new Date()), "DTSTART:" + f(d), "DTEND:" + f(new Date(d.getTime() + 3600000)), "SUMMARY:" + String(s.title || "IQ.Future").replace(/[\r\n,;]/g, " ")];
-      if (/^https?:/.test(s.meet_url || "")) L.push("URL:" + s.meet_url);
-      L.push("END:VEVENT", "END:VCALENDAR");
-      return `<a class="tag-link" href="data:text/calendar;charset=utf-8,${encodeURIComponent(L.join("\r\n"))}" download="iq-future.ics">${dashboardLanguage === "kz" ? "Күнтізбеге" : "В календар"}</a>`;
-    } catch (e) {return "";}
-  }
-    </script>
-    <script>
-  /* Визуальный слой: обновляет шапку профиля и индикатор пропусков. Логику приложения не меняет. */
-  (function () {
-    function setText(id, value) {
-      const el = document.getElementById(id);
-      if (el && value && el.textContent !== value) el.textContent = value;
-    }
-
-    function updateStudentChrome() {
-      if (typeof currentProfile === "undefined" || !currentProfile || currentProfile.role !== "student") return;
-      setText("studentAvatarInitial", String(currentProfile.full_name || "?").trim().charAt(0).toUpperCase());
-      setText("studentStageChip", typeof stageLabel === "function" ? stageLabel(currentProfile.stage) : currentProfile.stage);
-      const profileCourses = (studentEnrollments || [])
-        .filter(item => item.courses && item.courses.category === "profile")
-        .map(item => courseTitle(item.courses))
-        .filter(Boolean);
-      setText("studentSubjectChip", profileCourses.length ? profileCourses.join(", ") : "Не выбран");
-      setText("studentStreamChip", currentProfile.language === "kz" ? "ҚАЗ поток" : "RU поток");
-
-      const absences = Math.min(3, Math.max(0, Number(currentProfile.unexcused_absences) || 0));
-      document.querySelectorAll(".js-att-dot").forEach((dot, index) => {
-        dot.classList.toggle("used", index < absences);
-      });
-      document.querySelectorAll(".js-att-bar").forEach(bar => {
-        bar.style.width = ((3 - absences) / 3 * 100) + "%";
-      });
-      const left = document.getElementById("studentAttendanceLeft");
-      if (left) {
-        left.textContent = absences >= 3
-          ? "Допустимый лимит пропусков исчерпан"
-          : "Осталось " + (3 - absences) + " из 3 допустимых пропусков";
+      let _iqT; window.alert = m => {const t = document.getElementById("iqToast"); t.textContent = m; t.classList.add("show"); clearTimeout(_iqT); _iqT = setTimeout(() => t.classList.remove("show"), 3500);};
+      function icsLink(s) {
+        try {
+          const d = new Date(s.scheduled_at); if (isNaN(d)) return "";
+          const f = x => x.toISOString().replace(/[-:]|\.\d{3}/g, "");
+          const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//IQ.Future//LMS//RU", "BEGIN:VEVENT", "UID:" + (s.id || f(d)) + "@iqfuture", "DTSTAMP:" + f(new Date()), "DTSTART:" + f(d), "DTEND:" + f(new Date(d.getTime() + 3600000)), "SUMMARY:" + String(s.title || "IQ.Future").replace(/[\r\n,;]/g, " ")];
+          if (/^https?:/.test(s.meet_url || "")) L.push("URL:" + s.meet_url);
+          L.push("END:VEVENT", "END:VCALENDAR");
+          return `<a class="tag-link" href="data:text/calendar;charset=utf-8,${encodeURIComponent(L.join("\r\n"))}" download="iq-future.ics">${dashboardLanguage === "kz" ? "Күнтізбеге" : "В календар"}</a>`;
+        } catch (e) {return "";}
       }
-    }
-
-    function updateTutorChrome() {
-      if (typeof currentProfile === "undefined" || !currentProfile || currentProfile.role !== "tutor") return;
-      setText("tutorAvatarInitial", String(currentProfile.full_name || "?").trim().charAt(0).toUpperCase());
-    }
-
-    function observe(id, callback) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      new MutationObserver(callback).observe(el, {childList: true, characterData: true, subtree: true});
-      callback();
-    }
-
-    observe("studentStatStrikes", updateStudentChrome);
-    observe("studentHeroTitle", updateStudentChrome);
-    observe("tutorHeroTitle", updateTutorChrome);
-    updateStudentChrome();
-    updateTutorChrome();
-  })();
     </script>
     <script>
-        /* ===== Режим «директор ⇄ тьютор» ===== */
-        let directorTutorMode = false;
-        function paintRoleSwitch() {
-          const kz = dashboardLanguage === "kz", b = document.getElementById("roleSwitchBtn");
-          if (b) b.textContent = directorTutorMode ? (kz ? "← Директор режимі" : "← Режим директора") : (kz ? "Тьютор режимі" : "Режим тьютора");
-          document.getElementById("userRoleDisplay").textContent = directorTutorMode ? (kz ? "Директор · тьютор" : "Директор · тьютор") : t("roleDirector");
+      /* Визуальный слой: обновляет шапку профиля и индикатор пропусков. Логику приложения не меняет. */
+      (function () {
+        function setText(id, value) {
+          const el = document.getElementById(id);
+          if (el && value && el.textContent !== value) el.textContent = value;
         }
-        function injectRoleSwitch() {
-          if (currentProfile?.role !== "director" || document.getElementById("roleSwitchBtn")) return;
-          directorTutorMode = false;
-          const b = document.createElement("button");
-          b.id = "roleSwitchBtn"; b.type = "button"; b.className = "btn btn-sm";
-          b.onclick = () => {directorTutorMode = !directorTutorMode; paintRoleSwitch(); directorTutorMode ? loadTutorDashboard() : loadDirectorDashboard();};
-          const bar = document.getElementById("userBar");
-          bar.insertBefore(b, bar.querySelector(".app-lang-switch"));
-          paintRoleSwitch();
+
+        function updateStudentChrome() {
+          if (typeof currentProfile === "undefined" || !currentProfile || currentProfile.role !== "student") return;
+          setText("studentAvatarInitial", String(currentProfile.full_name || "?").trim().charAt(0).toUpperCase());
+          setText("studentStageChip", typeof stageLabel === "function" ? stageLabel(currentProfile.stage) : currentProfile.stage);
+          const profileCourses = (studentEnrollments || [])
+            .filter(item => item.courses && item.courses.category === "profile")
+            .map(item => courseTitle(item.courses))
+            .filter(Boolean);
+          setText("studentSubjectChip", profileCourses.length ? profileCourses.join(", ") : "Не выбран");
+          setText("studentStreamChip", currentProfile.language === "kz" ? "ҚАЗ поток" : "RU поток");
+
+          const absences = Math.min(3, Math.max(0, Number(currentProfile.unexcused_absences) || 0));
+          document.querySelectorAll(".js-att-dot").forEach((dot, index) => {
+            dot.classList.toggle("used", index < absences);
+          });
+          document.querySelectorAll(".js-att-bar").forEach(bar => {
+            bar.style.width = ((3 - absences) / 3 * 100) + "%";
+          });
+          const left = document.getElementById("studentAttendanceLeft");
+          if (left) {
+            left.textContent = absences >= 3
+              ? "Допустимый лимит пропусков исчерпан"
+              : "Осталось " + (3 - absences) + " из 3 допустимых пропусков";
+          }
         }
-        /* ===== Вкладка «Сайты» (редактируйте список) ===== */
-        const SITES = [
-          {t: "Сайт курса IQ.Future", d: "Лендинг и подача заявки", u: "index.html"},
-          {t: "Telegram", d: "Вопросы и новости потока", u: "https://t.me/iqfutureforyou"},
-          {t: "WhatsApp", d: "Связь с командой", u: "https://wa.me/77000260811"}
-        ];
-        (function () {
-          const anchor = document.getElementById("courseChatCard"), bar = document.getElementById("userBar");
-          if (!anchor || !bar) return;
-          const card = document.createElement("div");
-          card.className = "card sites-card hidden";
-          card.innerHTML = `<h3 style="margin-bottom:12px">Сайты и ресурсы</h3><div class="sites-grid">${SITES.map(s => `<a class="site-tile" href="${escapeHtml(s.u)}" target="_blank" rel="noopener"><b>${escapeHtml(s.t)}</b><span>${escapeHtml(s.d)}</span></a>`).join("")}</div>`;
-          anchor.insertAdjacentElement("afterend", card);
-          const sync = () => card.classList.toggle("hidden", bar.classList.contains("hidden"));
-          new MutationObserver(sync).observe(bar, {attributes: true, attributeFilter: ["class"]}); sync();
-        })();
+
+        function updateTutorChrome() {
+          if (typeof currentProfile === "undefined" || !currentProfile || currentProfile.role !== "tutor") return;
+          setText("tutorAvatarInitial", String(currentProfile.full_name || "?").trim().charAt(0).toUpperCase());
+        }
+
+        function observe(id, callback) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          new MutationObserver(callback).observe(el, {childList: true, characterData: true, subtree: true});
+          callback();
+        }
+
+        observe("studentStatStrikes", updateStudentChrome);
+        observe("studentHeroTitle", updateStudentChrome);
+        observe("tutorHeroTitle", updateTutorChrome);
+        updateStudentChrome();
+        updateTutorChrome();
+      })();
+    </script>
+    <script>
+      /* ===== Режим «директор ⇄ тьютор» ===== */
+      let directorTutorMode = false;
+      function paintRoleSwitch() {
+        const kz = dashboardLanguage === "kz", b = document.getElementById("roleSwitchBtn");
+        if (b) b.textContent = directorTutorMode ? (kz ? "← Директор режимі" : "← Режим директора") : (kz ? "Тьютор режимі" : "Режим тьютора");
+        document.getElementById("userRoleDisplay").textContent = directorTutorMode ? (kz ? "Директор · тьютор" : "Директор · тьютор") : t("roleDirector");
+      }
+      function injectRoleSwitch() {
+        if (currentProfile?.role !== "director" || document.getElementById("roleSwitchBtn")) return;
+        directorTutorMode = false;
+        const b = document.createElement("button");
+        b.id = "roleSwitchBtn"; b.type = "button"; b.className = "btn btn-sm";
+        b.onclick = () => {directorTutorMode = !directorTutorMode; paintRoleSwitch(); directorTutorMode ? loadTutorDashboard() : loadDirectorDashboard();};
+        const bar = document.getElementById("userBar");
+        bar.insertBefore(b, bar.querySelector(".app-lang-switch"));
+        paintRoleSwitch();
+      }
+      /* ===== Вкладка «Сайты» (редактируйте список) ===== */
+      const SITES = [
+        {t: "Сайт курса IQ.Future", d: "Лендинг и подача заявки", u: "index.html"},
+        {t: "Telegram", d: "Вопросы и новости потока", u: "https://t.me/iqfutureforyou"},
+        {t: "WhatsApp", d: "Связь с командой", u: "https://wa.me/77000260811"}
+      ];
+      (function () {
+        const anchor = document.getElementById("courseChatCard"), bar = document.getElementById("userBar");
+        if (!anchor || !bar) return;
+        const card = document.createElement("div");
+        card.className = "card sites-card hidden";
+        card.innerHTML = `<h3 style="margin-bottom:12px">Сайты и ресурсы</h3><div class="sites-grid">${SITES.map(s => `<a class="site-tile" href="${escapeHtml(s.u)}" target="_blank" rel="noopener"><b>${escapeHtml(s.t)}</b><span>${escapeHtml(s.d)}</span></a>`).join("")}</div>`;
+        anchor.insertAdjacentElement("afterend", card);
+        const sync = () => card.classList.toggle("hidden", bar.classList.contains("hidden"));
+        new MutationObserver(sync).observe(bar, {attributes: true, attributeFilter: ["class"]}); sync();
+      })();
     </script>
 </body>
 
