@@ -3709,27 +3709,6 @@
         );
       }
 
-      document.getElementById("tutorCourseSelect").innerHTML = courses.map(c =>
-        `<option value="${c.id}">${escapeHtml(courseTitle(c))}${courseStreamSuffix(c)}</option>`
-      ).join("");
-
-      await loadTutorGroups(courses, fallback);
-      loadTutorSessions();
-
-      const studentDmRooms = [];
-      tutorGroups.forEach(group => {
-        group.students.forEach(st => {
-          if (st.id) {
-            studentDmRooms.push({
-              dmRoomId: st.dm_room_id,
-              peerId: st.id,
-              peerName: st.full_name,
-              course: group.course
-            });
-          }
-        });
-      });
-
       initCourseChat(
         fallback ? tutorGroups.map(g => g.course) : courses,
         [...tutorStaffDmRooms, ...studentDmRooms]
@@ -4704,57 +4683,31 @@
         return rooms;
       }
 
-      if (currentProfile.role === "tutor" || currentProfile.role === "director") {
-        add({id: "staff", roomKey: "staff", group: "general", label: t("chatStaffRoom")});
-      }
+      function initCourseChat(coursesList, dmSources) {
+        const card = document.getElementById("courseChatCard");
+        if (!card || !chatSb || !currentProfile) return;
 
-      (coursesList || []).forEach(c => {
-        if (!c || !c.id) return;
-        const roomKey = `course_${c.id}`;
-        const title = typeof getCourseTitle === "function"
-          ? getCourseTitle(c)
-          : (c.title_ru || c.title_kz || `Курс #${c.id}`);
+        chatCourseSources = coursesList || [];
+        chatDmSources = dmSources || [];
+        chatRooms = buildChatRoomsList(chatCourseSources, chatDmSources);
 
-        // Все ЛС строятся строго через chatDmKey(myId, peerId) — дубли исключены через seen
-        (dmSources || []).forEach(dm => {
-          if (!dm?.peerId || String(dm.peerId) === String(currentProfile.id)) return;
-          const roomKey = chatDmKey(currentProfile.id, dm.peerId);
-          add({
-            id: roomKey,
-            roomKey,
-            group: "dm",
-            label: dm.label
-          });
-        });
-
-        return rooms;
-      }
-
-    function initCourseChat(coursesList, dmSources) {
-          const card = document.getElementById("courseChatCard");
-          if (!card || !chatSb || !currentProfile) return;
-
-          chatCourseSources = coursesList || [];
-          chatDmSources = dmSources || [];
-          chatRooms = buildChatRoomsList(chatCourseSources, chatDmSources);
-
-          if (chatRooms.length === 0) {
-            stopChatPolling();
-            card.classList.add("hidden");
-            return;
-          }
-
-          card.classList.remove("hidden");
-          const select = document.getElementById("chatRoomSelect");
-          renderChatRoomOptions();
-
-          const targetRoom = chatRooms.some(r => r.id === activeChatRoom) ? activeChatRoom : chatRooms[0].id;
-          select.value = targetRoom;
-          if (targetRoom !== activeChatRoom || !chatPollTimer) switchChatRoom(targetRoom);
+        if (chatRooms.length === 0) {
+          stopChatPolling();
+          card.classList.add("hidden");
+          return;
         }
 
-    // === ВСТАВИТЬ СЮДА (ПЕРЕД const CHAT_COLUMNS) ===
-    let chatRoomGroupFilter = "all";
+        card.classList.remove("hidden");
+        const select = document.getElementById("chatRoomSelect");
+        renderChatRoomOptions();
+
+        const targetRoom = chatRooms.some(r => r.id === activeChatRoom) ? activeChatRoom : chatRooms[0].id;
+        select.value = targetRoom;
+        if (targetRoom !== activeChatRoom || !chatPollTimer) switchChatRoom(targetRoom);
+      }
+
+      // === ВСТАВИТЬ СЮДА (ПЕРЕД const CHAT_COLUMNS) ===
+      let chatRoomGroupFilter = "all";
 
       function chatPickerText(ru, kz) {
         return dashboardLanguage === "kz" ? kz : ru;
@@ -4930,6 +4883,7 @@
         const room = chatRooms.find(r => r.id === roomId);
         if (!chatSb || !room) return;
         activeChatRoom = roomId;
+        updateChatRoomTrigger();
         chatSig = "";
         stopChatPolling();
 
