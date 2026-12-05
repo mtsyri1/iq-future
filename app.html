@@ -346,6 +346,57 @@
       font-size: 12px;
     }
 
+    .tutor-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tutor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .tutor-chip.is-director {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tutor-chip-x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.1);
+      color: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .tutor-chip-x:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .tutor-chip-empty {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
     @media (max-width: 850px) {
       .grid-2 {
         grid-template-columns: 1fr;
@@ -3175,6 +3226,61 @@
       let chatPollTimer = null;
       let lastChatSentAt = 0;
 
+      /* ===== Тьюторы и директор: общие помощники ===== */
+      const TUTOR_ROLES = ["tutor", "director"];
+      const isTutorRole = role => TUTOR_ROLES.includes(role);
+      let enrollmentTutorRows = []; // строки enrollment_tutors, загруженные вместе с enrollments
+      let staffProfilesById = {}; // тьюторы и директора: id → профиль (для подписей в списках)
+
+      // Директор работает как тьютор только в режиме «Режим тьютора»
+      function actsAsTutor() {
+        if (!currentProfile) return false;
+        if (currentProfile.role === "tutor") return true;
+        try {return currentProfile.role === "director" && directorTutorMode;} catch (err) {return false;}
+      }
+
+      function tutorLabelWithRole(person) {
+        if (!person) return "—";
+        const name = person.full_name || person.email || "—";
+        return person.role === "director" ? `${name} ${t("directorMark")}` : name;
+      }
+
+      // Все тьюторы записи: enrollments.tutor_id (записи до появления таблицы) + строки enrollment_tutors
+      function getEnrollmentTutorIds(enrollment, rows) {
+        const ids = [];
+        const push = id => {if (id && !ids.some(x => String(x) === String(id))) ids.push(id);};
+        if (!enrollment) return ids;
+        push(enrollment.tutor_id);
+        (rows || enrollmentTutorRows)
+          .filter(r => String(r.enrollment_id) === String(enrollment.id))
+          .forEach(r => push(r.tutor_id));
+        return ids;
+      }
+
+      async function fetchEnrollmentTutorRows(enrollmentIds) {
+        const ids = [...new Set((enrollmentIds || []).filter(id => id !== null && id !== undefined))];
+        const rows = [];
+        for (let i = 0; i < ids.length; i += 150) {
+          const {data, error} = await sb
+            .from("enrollment_tutors")
+            .select("id, enrollment_id, tutor_id, created_at")
+            .in("enrollment_id", ids.slice(i, i + 150))
+            .order("created_at", {ascending: true});
+          if (error) {console.error("[enrollment_tutors] не удалось загрузить:", error.message); continue;}
+          rows.push(...(data || []));
+        }
+        return rows;
+      }
+
+      async function fetchMyEnrollmentTutorRows() {
+        const {data, error} = await sb
+          .from("enrollment_tutors")
+          .select("id, enrollment_id, tutor_id, created_at")
+          .eq("tutor_id", currentProfile.id);
+        if (error) {console.error("[enrollment_tutors] не удалось загрузить:", error.message); return [];}
+        return data || [];
+      }
+
       const APP_I18N = {
         ru: {
           logout: "Выйти", loginTitle: "Вход в LMS", loginLead: "Используй email и пароль, указанные при подаче заявки.", email: "Email", password: "Пароль", forgot: "Забыли пароль?", login: "Войти", backToLanding: "← Вернуться на главную и подать заявку",
@@ -3186,7 +3292,7 @@
           pendingBanner: "Ваша заявка на проверке у директора курса. Доступ к созвонам откроется после одобрения.", expelledBanner: "Вы исключены с курса за 3 пропуска без уважительной причины.", eliminatedBanner: "Обучение завершено по итогам 2-го тура олимпиады.", noCourses: "Одобренных курсов пока нет.", noUpcoming: "Ближайших созвонов пока нет.", noArchive: "В архиве пока нет занятий.", allCourses: "Все", mandatory: "Обязательный", profile: "Профильный", today: "Сегодня", startsIn: "До начала: ", started: "Уже началось", meet: "Войти в Google Meet →", materials: "Материалы", recording: "Запись созвона", homework: "Домашнее задание:", openHomework: "Открыть файл ДЗ", homeworkDefault: "Смотреть по ссылке",
           noTutorSessions: "Вы ещё не создали ни одного занятия.", attendance: "Посещаемость", present: "Был", unexcused: "Пропуск без причины", excused: "Уважительная", noActiveStudents: "На этот предмет за вами пока не закреплены активные ученики.", sessionSaved: "Занятие опубликовано!", changesSaved: "Изменения сохранены.", deleteSession: "Удалить", edit: "Редактировать", deleteConfirm: "Удалить это занятие? Это действие нельзя отменить.", deleted: "Занятие удалено.",
           pendingApproval: "Ожидают одобрения директора", noPending: "Новых заявок нет.", accept: "Принять", reject: "Отклонить", courses: "Курсы", notSelected: "Не выбраны", phone: "Тел", studentListEmpty: "Учеников по выбранным фильтрам нет.", status: "Статус", stage: "Этап", passedFinal: "Прошёл в Финал", failedRound2: "Не прошёл 2-й тур", restore: "Сбросить пропуск и восстановить", restored: "Ученик восстановлен, контакты разблокированы.", noBlocked: "Список пуст.", tutorNotFound: "Пользователь с таким email не найден. Сначала он должен зарегистрироваться.", tutorAssigned: "Тьютор назначен!", tutorEnrollmentsCleared: "Записи на курсы ученика удалены.", tutorCleanupFailed: "Не удалось удалить записи ученика: проверь права доступа (RLS) к таблице enrollments в Supabase.", tutorDirectorConflict: "Этот пользователь — директор. Его роль нельзя изменить на тьютора.", tutorPendingTitle: "Заявка на тьютора отправлена", tutorPendingLead: "Директор проверит заявку и назначит курс. Доступ к кабинету откроется после одобрения.", tutorPendingRejected: "Заявка на роль тьютора отклонена директором.", tutorAppsTitle: "Заявки на роль тьютора", tutorAppsEmpty: "Новых заявок тьюторов нет.", tutorAppCourse: "Курс", tutorAppApprove: "Одобрить", tutorAppReject: "Отклонить", tutorAppApproved: "Тьютор одобрен и привязан к курсу.", tutorAppRejected: "Заявка тьютора отклонена.", tutorAppNoCourse: "Не выбран курс для тьютора.", roleStudent: "ученик", roleTutor: "тьютор", roleDirector: "директор",
-          tutorLabel: "Тьютор", noTutorAssigned: "Без тьютора", tutorAssignedStudent: "Тьютор привязан к ученику.", tutorUnlinked: "Тьютор откреплён от курса.", unlinkTutor: "Открепить",
+          tutorLabel: "Тьютор", noTutorAssigned: "Без тьютора", addTutor: "+ Добавить тьютора", removeTutor: "Убрать тьютора", tutorsLabel: "Тьюторы", directorMark: "(Директор)", noTutorsYet: "Тьютор не назначен", tutorAddedToStudent: "Тьютор добавлен ученику.", tutorRemovedFromStudent: "Тьютор убран у ученика.", enrollmentTutorsDeleteFailed: "Не удалось убрать тьютора: проверь права доступа (RLS) к таблице enrollment_tutors в Supabase.", directorCourseLinked: "Директор назначен на курс (роль не изменена).", tutorAssignedStudent: "Тьютор привязан к ученику.", tutorUnlinked: "Тьютор откреплён от курса.", unlinkTutor: "Открепить",
           resetEmailNeeded: "Введи email в поле выше, чтобы отправить ссылку для сброса.", resetSent: "Если аккаунт с этим email существует, письмо уже отправлено. Проверь «Входящие» и «Спам».", passwordUpdated: "Пароль обновлён! Открываем кабинет...", loginError: "Ошибка входа: ", updatePasswordError: "Не удалось обновить пароль: ",
           noStudentsAccepted: "Принятых учеников пока нет.", stActive: "Активен", stPending: "На проверке", stExpelled: "Исключён", stEliminated: "Не прошёл 2-й тур",
           stageRound2: "2-й тур", stageFinal: "Финал", strikesShort: "Пропуски без причины", attendancePrefix: "Посещаемость: ", past: "Прошло",
@@ -3206,7 +3312,7 @@
           pendingBanner: "Өтінімің курс директорының тексеруінде. Созвондарға қолжетімділік мақұлданғаннан кейін ашылады.", expelledBanner: "Себепсіз 3 рет қатыспағаның үшін курстан шығарылдың.", eliminatedBanner: "Оқу олимпиаданың 2-туры нәтижесі бойынша аяқталды.", noCourses: "Әзірге мақұлданған курс жоқ.", noUpcoming: "Жақын созвондар әзірге жоқ.", noArchive: "Мұрағатта сабақтар әзірге жоқ.", allCourses: "Барлығы", mandatory: "Міндетті", profile: "Бейіндік", today: "Бүгін", startsIn: "Басталуына: ", started: "Басталып кетті", meet: "Google Meet-ке кіру →", materials: "Материалдар", recording: "Созвон жазбасы", homework: "Үй тапсырмасы:", openHomework: "ҮТ файлын ашу", homeworkDefault: "Сілтемеден қара",
           noTutorSessions: "Әлі бірде-бір сабақ құрмадың.", attendance: "Қатысу", present: "Қатысты", unexcused: "Себепсіз қатыспады", excused: "Себепті", noActiveStudents: "Бұл пәнде саған бекітілген белсенді оқушылар әзірге жоқ.", sessionSaved: "Сабақ жарияланды!", changesSaved: "Өзгерістер сақталды.", deleteSession: "Жою", edit: "Өңдеу", deleteConfirm: "Бұл сабақты жою керек пе? Бұл әрекетті қайтару мүмкін емес.", deleted: "Сабақ жойылды.",
           pendingApproval: "Директор мақұлдауын күтіп тұр", noPending: "Жаңа өтінімдер жоқ.", accept: "Қабылдау", reject: "Қабылдамау", courses: "Курстар", notSelected: "Таңдалмаған", phone: "Тел", studentListEmpty: "Таңдалған сүзгілерге сай оқушылар жоқ.", status: "Мәртебе", stage: "Кезең", passedFinal: "Финалға өтті", failedRound2: "2-турдан өтпеді", restore: "Страйкты өшіру және қалпына келтіру", restored: "Оқушы қалпына келтірілді, байланыстар бұғаттан шығарылды.", noBlocked: "Тізім бос.", tutorNotFound: "Мұндай email-мен қолданушы табылмады. Алдымен ол тіркелуі керек.", tutorAssigned: "Тьютор тағайындалды!", tutorEnrollmentsCleared: "Оқушының курсқа жазылу жазбалары жойылды.", tutorCleanupFailed: "Оқушы жазбаларын жою мүмкін болмады: Supabase-тегі enrollments кестесіне RLS рұқсаттарын тексер.", tutorDirectorConflict: "Бұл қолданушы — директор. Оның рөлін тьюторға өзгерту мүмкін емес.", tutorPendingTitle: "Тьютор өтінімі жіберілді", tutorPendingLead: "Директор өтінімді тексеріп, курс тағайындайды. Кабинетке қолжетімділік мақұлданғаннан кейін ашылады.", tutorPendingRejected: "Тьютор рөліне өтінім директормен қабылданбады.", tutorAppsTitle: "Тьютор рөліне өтінімдер", tutorAppsEmpty: "Жаңа тьютор өтінімдері жоқ.", tutorAppCourse: "Курс", tutorAppApprove: "Мақұлдау", tutorAppReject: "Қабылдамау", tutorAppApproved: "Тьютор мақұлданып, курсқа байланыстырылды.", tutorAppRejected: "Тьютор өтінімі қабылданбады.", tutorAppNoCourse: "Тьютор үшін курс таңдалмаған.", roleStudent: "оқушы", roleTutor: "тьютор", roleDirector: "директор",
-          tutorLabel: "Тьютор", noTutorAssigned: "Тьюторсыз", tutorAssignedStudent: "Тьютор оқушыға байланыстырылды.", tutorUnlinked: "Тьютор курстан ажыратылды.", unlinkTutor: "Ажырату",
+          tutorLabel: "Тьютор", noTutorAssigned: "Тьюторсыз", addTutor: "+ Тьютор қосу", removeTutor: "Тьюторды алып тастау", tutorsLabel: "Тьюторлар", directorMark: "(Директор)", noTutorsYet: "Тьютор тағайындалмаған", tutorAddedToStudent: "Тьютор оқушыға қосылды.", tutorRemovedFromStudent: "Тьютор оқушыдан алынып тасталды.", enrollmentTutorsDeleteFailed: "Тьюторды алып тастау мүмкін болмады: Supabase-тегі enrollment_tutors кестесіне RLS рұқсаттарын тексер.", directorCourseLinked: "Директор курсқа тағайындалды (рөлі өзгермеді).", tutorAssignedStudent: "Тьютор оқушыға байланыстырылды.", tutorUnlinked: "Тьютор курстан ажыратылды.", unlinkTutor: "Ажырату",
           resetEmailNeeded: "Қалпына келтіру сілтемесін жіберу үшін жоғарыдағы өріске email-іңді енгіз.", resetSent: "Егер бұл email-мен аккаунт болса, хат жіберілді. «Кіріс» және «Спам» бумаларын тексер.", passwordUpdated: "Құпиясөз жаңартылды! Жеке кабинет ашылуда...", loginError: "Кіру қатесі: ", updatePasswordError: "Құпиясөзді жаңарту мүмкін болмады: ",
           noStudentsAccepted: "Қабылданған оқушылар әзірге жоқ.", stActive: "Белсенді", stPending: "Тексеруде", stExpelled: "Шығарылған", stEliminated: "2-турдан өтпеді",
           stageRound2: "2-тур", stageFinal: "Финал", strikesShort: "Себепсіз қатыспау", attendancePrefix: "Қатысу: ", past: "Өтті",
@@ -3399,14 +3505,14 @@
           return;
         }
         coursesBox.innerHTML = studentEnrollments.map(e => {
-          const contacts = [
-            e.tutor?.phone ? `${t("phone")}: ${escapeHtml(e.tutor.phone)}` : "",
-            e.tutor?.telegram ? `TG: ${escapeHtml(e.tutor.telegram)}` : ""
-          ].filter(Boolean).join(" • ");
-          const contactsStr = contacts ? ` • ${contacts}` : "";
-          const tutorLine = e.tutor
-            ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${t("tutorLabel")}: <strong>${escapeHtml(e.tutor.full_name)}</strong>${contactsStr}</div>`
-            : "";
+          const tutorLine = (e.tutors || []).map(tutor => {
+            const contacts = [
+              tutor.phone ? `${t("phone")}: ${escapeHtml(tutor.phone)}` : "",
+              tutor.telegram ? `TG: ${escapeHtml(tutor.telegram)}` : ""
+            ].filter(Boolean).join(" • ");
+            const contactsStr = contacts ? ` • ${contacts}` : "";
+            return `<div style="font-size:12px;color:var(--muted);margin-top:4px">${t("tutorLabel")}: <strong>${escapeHtml(tutor.full_name)}</strong>${contactsStr}</div>`;
+          }).join("");
           const streamBadge = (currentProfile?.language === "ru" && e.courses?.language === "kz")
             ? ` <span class="role-badge" style="background:#fef3c7;color:#92400e;margin-left:6px">ҚАЗ</span>`
             : "";
@@ -3473,22 +3579,25 @@
           return;
         }
 
-        // Загружаем ТОЛЬКО привязанных к этому ученику тьюторов (по enrollments.tutor_id)
-        const boundTutorIds = [...new Set(enrollments.map(e => e.tutor_id).filter(Boolean))];
+        // Загружаем ТОЛЬКО привязанных к этому ученику тьюторов (enrollment_tutors + enrollments.tutor_id для старых записей)
+        enrollmentTutorRows = await fetchEnrollmentTutorRows(enrollments.map(e => e.id));
+        enrollments.forEach(e => {e.tutorIds = getEnrollmentTutorIds(e, enrollmentTutorRows);});
+        const boundTutorIds = [...new Set(enrollments.flatMap(e => e.tutorIds))];
         const tutorsById = {};
         if (boundTutorIds.length > 0) {
           const {data: tutorsData} = await sb
             .from("profiles")
-            .select("id, full_name, telegram, phone")
+            .select("id, full_name, telegram, phone, role")
             .in("id", boundTutorIds)
-            .eq("role", "tutor");
+            .in("role", TUTOR_ROLES);
           (tutorsData || []).forEach(tutor => {
             tutorsById[tutor.id] = tutor;
           });
         }
 
         enrollments.forEach(e => {
-          e.tutor = e.tutor_id ? (tutorsById[e.tutor_id] || null) : null;
+          e.tutors = e.tutorIds.map(id => tutorsById[id]).filter(Boolean);
+          e.tutor = e.tutors[0] || null; // первый тьютор — для мест, где ожидается один
         });
 
         studentEnrollments = enrollments;
@@ -3501,15 +3610,15 @@
           .in("course_id", courseIds)
           .order("scheduled_at", {ascending: true});
 
-        const boundTutorByCourse = {};
+        const boundTutorsByCourse = {};
         enrollments.forEach(e => {
-          boundTutorByCourse[e.course_id] = e.tutor_id || null;
+          boundTutorsByCourse[e.course_id] = e.tutorIds || [];
         });
 
         studentSessions = (sessions || []).filter(s => {
-          const assignedTutorId = boundTutorByCourse[s.course_id];
-          if (!assignedTutorId) return true;
-          return !s.tutor_id || String(s.tutor_id) === String(assignedTutorId);
+          const assignedIds = boundTutorsByCourse[s.course_id] || [];
+          if (!assignedIds.length) return true;
+          return !s.tutor_id || assignedIds.some(id => String(id) === String(s.tutor_id));
         });
 
         studentCourseFilter = "all";
@@ -3530,10 +3639,11 @@
         });
 
         enrollments.forEach(e => {
-          if (!e.tutor) return;
-          dmSources.push({
-            peerId: e.tutor_id,
-            label: `${t("chatDmPrefix")}: ${e.tutor.full_name}`
+          (e.tutors || []).forEach(tutor => {
+            dmSources.push({
+              peerId: tutor.id,
+              label: `${t("chatDmPrefix")}: ${tutor.full_name}`
+            });
           });
         });
 
@@ -3632,8 +3742,11 @@
         const isToday = start.toDateString() === new Date().toDateString();
         const badge = isArchive ? t("past") : (isToday ? `${t("today")} · ${timeUntilSession(session.scheduled_at)}` : timeUntilSession(session.scheduled_at));
         const boundEnrollment = studentEnrollments.find(e => String(e.course_id) === String(session.course_id));
-        const tutorTag = boundEnrollment?.tutor
-          ? `<span>• ${t("tutorLabel")}: <strong>${escapeHtml(boundEnrollment.tutor.full_name)}</strong></span>`
+        const courseTutors = boundEnrollment?.tutors || [];
+        const sessionTutors = courseTutors.filter(tutor => String(tutor.id) === String(session.tutor_id));
+        const shownTutors = sessionTutors.length ? sessionTutors : courseTutors;
+        const tutorTag = shownTutors.length
+          ? `<span>• ${t("tutorLabel")}: <strong>${escapeHtml(shownTutors.map(tutor => tutor.full_name).join(", "))}</strong></span>`
           : "";
         const links = [
           !isArchive ? icsLink(session) : "",
@@ -3712,12 +3825,16 @@
       async function loadTutorGroups(courses, fallback) {
         const ids = courses.map(c => c.id);
         let rows = [];
+        let myEnrollmentIds = new Set();
         if (ids.length) {
           const {data} = await sb
             .from("enrollments")
-            .select("course_id, student_id, status, tutor_id, dm_room_id")
+            .select("id, course_id, student_id, status, tutor_id, dm_room_id")
             .in("course_id", ids);
           rows = data || [];
+          // enrollment_tutors, где tutor_id = текущий пользователь (тьютор или директор в режиме тьютора)
+          const myTutorRows = await fetchMyEnrollmentTutorRows();
+          myEnrollmentIds = new Set(myTutorRows.map(r => String(r.enrollment_id)));
           const studentIds = [...new Set(rows.map(r => r.student_id).filter(Boolean))];
           if (studentIds.length) {
             const {data: profs} = await sb
@@ -3733,7 +3850,7 @@
         tutorGroups = courses.map(course => {
           const courseRows = rows.filter(row =>
             String(row.course_id) === String(course.id) &&
-            String(row.tutor_id || "") === String(currentProfile.id)
+            (myEnrollmentIds.has(String(row.id)) || String(row.tutor_id || "") === String(currentProfile.id))
           );
           const seen = new Set();
           const students = [];
@@ -3986,9 +4103,10 @@
 
         const {data: enrolled} = await sb
           .from("enrollments")
-          .select("student_id, tutor_id")
+          .select("id, student_id, tutor_id")
           .eq("course_id", courseId)
           .eq("status", "approved");
+        const attTutorRows = await fetchEnrollmentTutorRows((enrolled || []).map(e => e.id));
 
         const attStudentIds = [...new Set((enrolled || []).map(e => e.student_id).filter(Boolean))];
         const attProfMap = {};
@@ -4010,7 +4128,7 @@
         (existingAtt || []).forEach(a => attMap[a.student_id] = a.status);
 
         const students = (enrolled || [])
-          .filter(e => currentProfile.role !== "tutor" || String(e.tutor_id || "") === String(currentProfile.id))
+          .filter(e => !actsAsTutor() || getEnrollmentTutorIds(e, attTutorRows).some(id => String(id) === String(currentProfile.id)))
           .map(e => e.profiles)
           .filter(p => p && p.role === "student" && p.status === "active");
         const box = document.getElementById("attendanceStudentsList");
@@ -4130,7 +4248,7 @@
         let html = `<option value="">${escapeHtml(t("noTutorAssigned"))}</option>`;
         tutors.forEach(tutor => {
           const sel = String(tutor.id) === String(effectiveSelected) ? "selected" : "";
-          html += `<option value="${tutor.id}" ${sel}>${escapeHtml(tutor.full_name)}</option>`;
+          html += `<option value="${tutor.id}" ${sel}>${escapeHtml(tutorLabelWithRole(tutor))}</option>`;
         });
         return html;
       }
@@ -4220,6 +4338,31 @@
         renderDirectorApps();
       }
 
+      function findPendingEnrollment(enrollmentId) {
+        for (const st of directorPendingApps) {
+          const enr = (st.enrollments || []).find(e => String(e.id) === String(enrollmentId));
+          if (enr) return enr;
+        }
+        return null;
+      }
+
+      function addPendingAppTutor(enrollmentId, tutorId) {
+        const enr = findPendingEnrollment(enrollmentId);
+        if (!enr || !tutorId) return;
+        if (!Array.isArray(enr.selectedTutorIds)) enr.selectedTutorIds = [];
+        if (!enr.selectedTutorIds.some(id => String(id) === String(tutorId))) {
+          enr.selectedTutorIds.push(tutorId);
+        }
+        renderDirectorApps();
+      }
+
+      function removePendingAppTutor(enrollmentId, tutorId) {
+        const enr = findPendingEnrollment(enrollmentId);
+        if (!enr || !Array.isArray(enr.selectedTutorIds)) return;
+        enr.selectedTutorIds = enr.selectedTutorIds.filter(id => String(id) !== String(tutorId));
+        renderDirectorApps();
+      }
+
       function renderDirectorApps() {
         const box = document.getElementById("dirAppsList");
         if (!box) return;
@@ -4231,14 +4374,30 @@
         box.innerHTML = directorPendingApps.map(st => {
           const enrollmentsHtml = (st.enrollments || []).map(e => {
             const cLang = courseStreamSuffix(e.courses);
+            const courseTutors = directorCourseTutors[e.course_id] || [];
+            if (!Array.isArray(e.selectedTutorIds)) {
+              e.selectedTutorIds = e.tutor_id
+                ? [e.tutor_id]
+                : (courseTutors.length === 1 ? [courseTutors[0].id] : []);
+            }
+
+            const chipsHtml = e.selectedTutorIds.map(id => {
+              const person = staffProfilesById[id] || courseTutors.find(x => String(x.id) === String(id)) || {id, full_name: "—"};
+              const removeTitle = escapeHtml(t("removeTutor"));
+              return `<span class="tutor-chip${person.role === "director" ? " is-director" : ""}">${escapeHtml(tutorLabelWithRole(person))}<button type="button" class="tutor-chip-x" title="${removeTitle}" aria-label="${removeTitle}" onclick="removePendingAppTutor('${e.id}', '${id}')">×</button></span>`;
+            }).join("") || `<span class="tutor-chip-empty">${escapeHtml(t("noTutorsYet"))}</span>`;
+
+            const available = courseTutors.filter(tutor => !e.selectedTutorIds.some(id => String(id) === String(tutor.id)));
+            const addOptions = `<option value="">${escapeHtml(t("addTutor"))}</option>` +
+              available.map(tutor => `<option value="${tutor.id}">${escapeHtml(tutorLabelWithRole(tutor))}</option>`).join("");
+
             return `
-          <div class="student-tutor-assign-row">
-            <span><strong>${escapeHtml(courseTitle(e.courses))}${escapeHtml(cLang)}:</strong></span>
-            <select class="input" data-app-enrollment-tutor="${e.id}">
-              ${buildCourseTutorOptionsHtml(e.course_id, e.tutor_id)}
-            </select>
-          </div>
-        `;
+        <div class="student-tutor-assign-row">
+          <span><strong>${escapeHtml(courseTitle(e.courses))}${escapeHtml(cLang)}:</strong></span>
+          <div class="tutor-chips">${chipsHtml}</div>
+          <select class="input" ${available.length ? "" : "disabled"} onchange="addPendingAppTutor('${e.id}', this.value)">${addOptions}</select>
+        </div>
+      `;
           }).join("") || `<div style="font-size:12px;margin-top:4px"><strong>${t("courses")}:</strong> ${t("notSelected")}</div>`;
 
           return `
@@ -4265,14 +4424,22 @@
 
         if (approve && enrollments.length > 0) {
           for (const enr of enrollments) {
-            const select = document.querySelector(`[data-app-enrollment-tutor="${enr.id}"]`);
-            const selectedTutorId = select ? (select.value || null) : null;
-            const dmRoomId = selectedTutorId ? `st_${studentId}_c_${enr.course_id}` : null;
+            const tutorIds = Array.isArray(enr.selectedTutorIds) ? enr.selectedTutorIds : [];
+            const firstTutorId = tutorIds[0] || null;
+            const dmRoomId = firstTutorId ? `st_${studentId}_c_${enr.course_id}` : null;
+
             await sb.from("enrollments").update({
               status: "approved",
-              tutor_id: selectedTutorId,
+              tutor_id: firstTutorId,
               dm_room_id: dmRoomId
             }).eq("id", enr.id);
+
+            for (const tutorId of tutorIds) {
+              const {error: etError} = await sb
+                .from("enrollment_tutors")
+                .insert({enrollment_id: enr.id, tutor_id: tutorId});
+              if (etError && etError.code !== "23505") console.error("[enrollment_tutors]", etError.message);
+            }
           }
         }
 
@@ -4289,13 +4456,16 @@
           .order("created_at", {ascending: false});
 
         const list = students || [];
+        enrollmentTutorRows = [];
         if (list.length > 0) {
           const {data: enrs} = await sb
             .from("enrollments")
             .select("id, student_id, course_id, status, tutor_id, dm_room_id, courses(id, code, title_ru, title_kz, language)")
             .in("student_id", list.map(st => st.id));
+          enrollmentTutorRows = await fetchEnrollmentTutorRows((enrs || []).map(e => e.id));
           list.forEach(st => {
             st.enrollments = (enrs || []).filter(e => String(e.student_id) === String(st.id));
+            st.enrollments.forEach(e => {e.tutorIds = getEnrollmentTutorIds(e, enrollmentTutorRows);});
           });
         }
 
@@ -4303,28 +4473,71 @@
         renderDirectorStudents();
       }
 
-      async function assignStudentCourseTutor(enrollmentId, tutorId) {
+      function findDirectorEnrollment(enrollmentId) {
+        for (const st of directorStudents) {
+          const enr = (st.enrollments || []).find(e => String(e.id) === String(enrollmentId));
+          if (enr) return enr;
+        }
+        return null;
+      }
+
+      // enrollments.tutor_id (обратная совместимость) = первый тьютор из списка или null
+      function syncEnrollmentLegacyTutor(enrollment, tutorIds) {
+        const firstTutorId = tutorIds[0] || null;
+        const dmRoomId = firstTutorId ? `st_${enrollment.student_id}_c_${enrollment.course_id}` : null;
+        return sb.from("enrollments").update({tutor_id: firstTutorId, dm_room_id: dmRoomId}).eq("id", enrollment.id);
+      }
+
+      async function addEnrollmentTutor(enrollmentId, tutorId) {
         const msg = document.getElementById("dirStudentMsg");
-        const {data: currentEnr} = await sb
-          .from("enrollments")
-          .select("student_id, course_id")
-          .eq("id", enrollmentId)
-          .maybeSingle();
+        const enr = findDirectorEnrollment(enrollmentId);
+        if (!enr || !tutorId) return;
+        const current = getEnrollmentTutorIds(enr, enrollmentTutorRows);
+        if (current.some(id => String(id) === String(tutorId))) return;
 
-        const dmRoomId = (tutorId && currentEnr)
-          ? `st_${currentEnr.student_id}_c_${currentEnr.course_id}`
-          : null;
+        // Старый тьютор из enrollments.tutor_id переносится в enrollment_tutors, чтобы не пропасть из списка
+        const rowIds = enrollmentTutorRows
+          .filter(r => String(r.enrollment_id) === String(enr.id))
+          .map(r => String(r.tutor_id));
+        const toInsert = current.filter(id => !rowIds.includes(String(id))).concat(tutorId);
+        for (const id of toInsert) {
+          const {error} = await sb.from("enrollment_tutors").insert({enrollment_id: enr.id, tutor_id: id});
+          if (error && error.code !== "23505") {
+            msg.innerHTML = `<div class="alert alert-err">${escapeHtml(error.message)}</div>`;
+            await loadDirectorStudents();
+            return;
+          }
+        }
 
-        const {error} = await sb
-          .from("enrollments")
-          .update({tutor_id: tutorId || null, dm_room_id: dmRoomId})
-          .eq("id", enrollmentId);
+        const {error: syncError} = await syncEnrollmentLegacyTutor(enr, [...current, tutorId]);
+        msg.innerHTML = syncError
+          ? `<div class="alert alert-err">${escapeHtml(syncError.message)}</div>`
+          : `<div class="alert alert-ok">${t("tutorAddedToStudent")}</div>`;
+        await loadDirectorStudents();
+        refreshDirectorChatRooms();
+      }
 
-        if (error) {
-          msg.innerHTML = `<div class="alert alert-err">${escapeHtml(error.message)}</div>`;
+      async function removeEnrollmentTutor(enrollmentId, tutorId) {
+        const msg = document.getElementById("dirStudentMsg");
+        const enr = findDirectorEnrollment(enrollmentId);
+        if (!enr || !tutorId) return;
+        const hadRow = enrollmentTutorRows.some(r => String(r.enrollment_id) === String(enr.id) && String(r.tutor_id) === String(tutorId));
+        const {data: deleted, error} = await sb
+          .from("enrollment_tutors")
+          .delete()
+          .eq("enrollment_id", enr.id)
+          .eq("tutor_id", tutorId)
+          .select("id");
+        if (error || (hadRow && !(deleted || []).length)) {
+          msg.innerHTML = `<div class="alert alert-err">${escapeHtml(error ? error.message : t("enrollmentTutorsDeleteFailed"))}</div>`;
           return;
         }
-        msg.innerHTML = `<div class="alert alert-ok">${t("tutorAssignedStudent")}</div>`;
+
+        const remaining = getEnrollmentTutorIds(enr, enrollmentTutorRows).filter(id => String(id) !== String(tutorId));
+        const {error: syncError} = await syncEnrollmentLegacyTutor(enr, remaining);
+        msg.innerHTML = syncError
+          ? `<div class="alert alert-err">${escapeHtml(syncError.message)}</div>`
+          : `<div class="alert alert-ok">${t("tutorRemovedFromStudent")}</div>`;
         await loadDirectorStudents();
         refreshDirectorChatRooms();
       }
@@ -4359,18 +4572,21 @@
         box.innerHTML = filtered.map(st => {
           const approvedEnrollments = (st.enrollments || []).filter(e => e.status === "approved");
           const tutorSelectorsHtml = approvedEnrollments.map(e => {
-            const tutors = directorCourseTutors[e.course_id] || [];
-            let opts = `<option value="">${escapeHtml(t("noTutorAssigned"))}</option>`;
-            tutors.forEach(tutor => {
-              const sel = String(tutor.id) === String(e.tutor_id || "") ? "selected" : "";
-              opts += `<option value="${tutor.id}" ${sel}>${escapeHtml(tutor.full_name)}</option>`;
-            });
+            const assignedIds = getEnrollmentTutorIds(e, enrollmentTutorRows);
+            const chipsHtml = assignedIds.map(id => {
+              const person = staffProfilesById[id] || {id, full_name: "—"};
+              const removeTitle = escapeHtml(t("removeTutor"));
+              return `<span class="tutor-chip${person.role === "director" ? " is-director" : ""}">${escapeHtml(tutorLabelWithRole(person))}<button type="button" class="tutor-chip-x" title="${removeTitle}" aria-label="${removeTitle}" onclick="removeEnrollmentTutor('${e.id}', '${id}')">×</button></span>`;
+            }).join("") || `<span class="tutor-chip-empty">${escapeHtml(t("noTutorsYet"))}</span>`;
+            const available = (directorCourseTutors[e.course_id] || [])
+              .filter(tutor => !assignedIds.some(id => String(id) === String(tutor.id)));
+            const addOptions = `<option value="">${escapeHtml(t("addTutor"))}</option>` +
+              available.map(tutor => `<option value="${tutor.id}">${escapeHtml(tutorLabelWithRole(tutor))}</option>`).join("");
             return `
             <div class="student-tutor-assign-row">
-              <span>${escapeHtml(courseTitle(e.courses))} — ${t("tutorLabel")}:</span>
-              <select class="input" onchange="assignStudentCourseTutor('${e.id}', this.value)">
-                ${opts}
-              </select>
+              <span>${escapeHtml(courseTitle(e.courses))} — ${t("tutorsLabel")}:</span>
+              <div class="tutor-chips">${chipsHtml}</div>
+              <select class="input" ${available.length ? "" : "disabled"} onchange="addEnrollmentTutor('${e.id}', this.value)">${addOptions}</select>
             </div>
           `;
           }).join("");
@@ -4434,11 +4650,20 @@
           return;
         }
 
-        await sb
+        // Снимаем тьютора с учеников курса: enrollment_tutors + enrollments.tutor_id (первый из оставшихся или null)
+        const {data: courseEnrs} = await sb
           .from("enrollments")
-          .update({tutor_id: null})
-          .eq("course_id", courseId)
-          .eq("tutor_id", tutorId);
+          .select("id, student_id, course_id, tutor_id")
+          .eq("course_id", courseId);
+        const courseEnrIds = (courseEnrs || []).map(e => e.id);
+        for (let i = 0; i < courseEnrIds.length; i += 150) {
+          await sb.from("enrollment_tutors").delete().eq("tutor_id", tutorId).in("enrollment_id", courseEnrIds.slice(i, i + 150));
+        }
+        const leftRows = await fetchEnrollmentTutorRows(courseEnrIds);
+        for (const enr of (courseEnrs || [])) {
+          if (String(enr.tutor_id || "") !== String(tutorId)) continue;
+          await syncEnrollmentLegacyTutor(enr, getEnrollmentTutorIds({id: enr.id, tutor_id: null}, leftRows));
+        }
 
         msg.innerHTML = `<div class="alert alert-ok">${t("tutorUnlinked")}</div>`;
         await loadDirectorTutors();
@@ -4448,8 +4673,10 @@
       }
 
       async function loadDirectorTutors() {
-        const {data: staff} = await sb.from("profiles").select("id").in("role", ["tutor", "director"]);
+        const {data: staff} = await sb.from("profiles").select("id, full_name, email, role").in("role", TUTOR_ROLES);
         const staffIds = (staff || []).map(person => person.id);
+        staffProfilesById = {};
+        (staff || []).forEach(person => {staffProfilesById[person.id] = person;});
         if (staffIds.length) {
           await sb.from("enrollments").delete().in("student_id", staffIds);
         }
@@ -4462,25 +4689,26 @@
 
         const {data: links} = await sb
           .from("tutor_courses")
-          .select("tutor_id, course_id, dm_room_id, profiles(id, full_name, email), courses(id, code, title_ru, title_kz, language)");
+          .select("tutor_id, course_id, dm_room_id, profiles(id, full_name, email, role), courses(id, code, title_ru, title_kz, language)");
 
         directorTutorLinks = links || [];
         directorCourseTutors = {};
         directorTutorLinks.forEach(l => {
-          if (!l.course_id || !l.profiles) return;
+          if (!l.course_id || !l.profiles || !isTutorRole(l.profiles.role)) return;
           if (!directorCourseTutors[l.course_id]) directorCourseTutors[l.course_id] = [];
           if (!directorCourseTutors[l.course_id].some(tutor => String(tutor.id) === String(l.tutor_id))) {
             directorCourseTutors[l.course_id].push({
               id: l.tutor_id,
               full_name: l.profiles.full_name,
-              email: l.profiles.email
+              email: l.profiles.email,
+              role: l.profiles.role
             });
           }
         });
 
         document.getElementById("dirTutorsList").innerHTML = directorTutorLinks.map(l => `
     <div class="item-row">
-      <span><strong>${escapeHtml(l.profiles?.full_name)}</strong> (${escapeHtml(l.profiles?.email)}) → ${escapeHtml(courseTitle(l.courses))}${courseStreamSuffix(l.courses)}</span>
+      <span><strong>${escapeHtml(l.profiles ? tutorLabelWithRole(l.profiles) : "")}</strong> (${escapeHtml(l.profiles?.email)}) → ${escapeHtml(courseTitle(l.courses))}${courseStreamSuffix(l.courses)}</span>
       <button class="btn btn-outline btn-sm" onclick="unlinkTutorCourse('${l.tutor_id}', ${l.course_id})">${t("unlinkTutor")}</button>
     </div>
   `).join("");
@@ -4559,29 +4787,28 @@
           msg.innerHTML = `<div class="alert alert-err">${t("tutorNotFound")}</div>`;
           return;
         }
-        if (user.role === "director") {
-          msg.innerHTML = `<div class="alert alert-err">${t("tutorDirectorConflict")}</div>`;
-          return;
-        }
+        // Директор может назначить курс себе (или другому директору): роль и записи не трогаем
+        const isDirectorUser = user.role === "director";
+        if (!isDirectorUser) {
+          const {error: cleanupError} = await sb.from("enrollments").delete().eq("student_id", user.id);
+          if (cleanupError) {
+            msg.innerHTML = `<div class="alert alert-err">${escapeHtml(cleanupError.message)}</div>`;
+            return;
+          }
+          const {data: leftover} = await sb.from("enrollments").select("id").eq("student_id", user.id).limit(1);
+          if (leftover && leftover.length) {
+            msg.innerHTML = `<div class="alert alert-err">${t("tutorCleanupFailed")}</div>`;
+            return;
+          }
 
-        const {error: cleanupError} = await sb.from("enrollments").delete().eq("student_id", user.id);
-        if (cleanupError) {
-          msg.innerHTML = `<div class="alert alert-err">${escapeHtml(cleanupError.message)}</div>`;
-          return;
+          await sb.from("profiles").update({role: "tutor", status: "active", unexcused_absences: 0}).eq("id", user.id);
         }
-        const {data: leftover} = await sb.from("enrollments").select("id").eq("student_id", user.id).limit(1);
-        if (leftover && leftover.length) {
-          msg.innerHTML = `<div class="alert alert-err">${t("tutorCleanupFailed")}</div>`;
-          return;
-        }
-
-        await sb.from("profiles").update({role: "tutor", status: "active", unexcused_absences: 0}).eq("id", user.id);
         const {error: linkError} = await sb.from("tutor_courses").upsert({tutor_id: user.id, course_id: courseId, dm_room_id: `tc_${user.id}_c_${courseId}`}, {onConflict: "tutor_id,course_id"});
         if (linkError) {
           msg.innerHTML = `<div class="alert alert-err">${escapeHtml(linkError.message)}</div>`;
           return;
         }
-        msg.innerHTML = `<div class="alert alert-ok">${t("tutorAssigned")} ${t("tutorEnrollmentsCleared")}</div>`;
+        msg.innerHTML = `<div class="alert alert-ok">${isDirectorUser ? t("directorCourseLinked") : `${t("tutorAssigned")} ${t("tutorEnrollmentsCleared")}`}</div>`;
         await loadDirectorTutors();
         renderDirectorApps();
         await Promise.all([loadDirectorStudents(), loadDirectorStats()]);
@@ -4639,6 +4866,18 @@
         return true;
       }
 
+      // Собеседники по enrollment_tutors: ученик → все его тьюторы; тьютор/директор → все его ученики
+      function getEnrollmentChatPeers() {
+        const peers = [];
+        if (!currentProfile?.id) return peers;
+        if (currentProfile.role === "student") {
+          (studentEnrollments || []).forEach(e => (e.tutors || []).forEach(tutor => peers.push({id: tutor.id, name: tutor.full_name})));
+        } else if (isTutorRole(currentProfile.role)) {
+          (tutorGroups || []).forEach(g => (g.students || []).forEach(st => peers.push({id: st.id, name: st.full_name})));
+        }
+        return peers.filter(p => p.id && String(p.id) !== String(currentProfile.id));
+      }
+
       function buildChatRoomsList(coursesList, dmSources) {
         const rooms = [];
         const seen = new Set();
@@ -4660,6 +4899,12 @@
             ? `${courseTitle(c)}${typeof courseStreamSuffix === "function" ? courseStreamSuffix(c) : ""}`
             : (c.title_ru || c.title_kz || `Курс #${c.id}`);
           add({id: roomKey, roomKey, group: "general", label: title});
+        });
+
+        // Личные комнаты dm_<minUUID>_<maxUUID> по enrollment_tutors
+        getEnrollmentChatPeers().forEach(peer => {
+          const roomKey = chatDmKey(currentProfile.id, peer.id);
+          add({id: roomKey, roomKey, group: "dm", label: `${t("chatDmPrefix")}: ${peer.name}`});
         });
 
         // Все ЛС строятся строго через chatDmKey(myId, peerId) — дубли исключены через seen
@@ -5034,7 +5279,7 @@
         }
 
         function updateTutorChrome() {
-          if (typeof currentProfile === "undefined" || !currentProfile || currentProfile.role !== "tutor") return;
+          if (typeof currentProfile === "undefined" || !currentProfile || !["tutor", "director"].includes(currentProfile.role)) return;
           setText("tutorAvatarInitial", String(currentProfile.full_name || "?").trim().charAt(0).toUpperCase());
         }
 
