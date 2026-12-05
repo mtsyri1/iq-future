@@ -4338,6 +4338,31 @@
         renderDirectorApps();
       }
 
+      function findPendingEnrollment(enrollmentId) {
+        for (const st of directorPendingApps) {
+          const enr = (st.enrollments || []).find(e => String(e.id) === String(enrollmentId));
+          if (enr) return enr;
+        }
+        return null;
+      }
+
+      function addPendingAppTutor(enrollmentId, tutorId) {
+        const enr = findPendingEnrollment(enrollmentId);
+        if (!enr || !tutorId) return;
+        if (!Array.isArray(enr.selectedTutorIds)) enr.selectedTutorIds = [];
+        if (!enr.selectedTutorIds.some(id => String(id) === String(tutorId))) {
+          enr.selectedTutorIds.push(tutorId);
+        }
+        renderDirectorApps();
+      }
+
+      function removePendingAppTutor(enrollmentId, tutorId) {
+        const enr = findPendingEnrollment(enrollmentId);
+        if (!enr || !Array.isArray(enr.selectedTutorIds)) return;
+        enr.selectedTutorIds = enr.selectedTutorIds.filter(id => String(id) !== String(tutorId));
+        renderDirectorApps();
+      }
+
       function renderDirectorApps() {
         const box = document.getElementById("dirAppsList");
         if (!box) return;
@@ -4349,14 +4374,30 @@
         box.innerHTML = directorPendingApps.map(st => {
           const enrollmentsHtml = (st.enrollments || []).map(e => {
             const cLang = courseStreamSuffix(e.courses);
+            const courseTutors = directorCourseTutors[e.course_id] || [];
+            if (!Array.isArray(e.selectedTutorIds)) {
+              e.selectedTutorIds = e.tutor_id
+                ? [e.tutor_id]
+                : (courseTutors.length === 1 ? [courseTutors[0].id] : []);
+            }
+
+            const chipsHtml = e.selectedTutorIds.map(id => {
+              const person = staffProfilesById[id] || courseTutors.find(x => String(x.id) === String(id)) || {id, full_name: "—"};
+              const removeTitle = escapeHtml(t("removeTutor"));
+              return `<span class="tutor-chip${person.role === "director" ? " is-director" : ""}">${escapeHtml(tutorLabelWithRole(person))}<button type="button" class="tutor-chip-x" title="${removeTitle}" aria-label="${removeTitle}" onclick="removePendingAppTutor('${e.id}', '${id}')">×</button></span>`;
+            }).join("") || `<span class="tutor-chip-empty">${escapeHtml(t("noTutorsYet"))}</span>`;
+
+            const available = courseTutors.filter(tutor => !e.selectedTutorIds.some(id => String(id) === String(tutor.id)));
+            const addOptions = `<option value="">${escapeHtml(t("addTutor"))}</option>` +
+              available.map(tutor => `<option value="${tutor.id}">${escapeHtml(tutorLabelWithRole(tutor))}</option>`).join("");
+
             return `
-          <div class="student-tutor-assign-row">
-            <span><strong>${escapeHtml(courseTitle(e.courses))}${escapeHtml(cLang)}:</strong></span>
-            <select class="input" data-app-enrollment-tutor="${e.id}">
-              ${buildCourseTutorOptionsHtml(e.course_id, e.tutor_id)}
-            </select>
-          </div>
-        `;
+        <div class="student-tutor-assign-row">
+          <span><strong>${escapeHtml(courseTitle(e.courses))}${escapeHtml(cLang)}:</strong></span>
+          <div class="tutor-chips">${chipsHtml}</div>
+          <select class="input" ${available.length ? "" : "disabled"} onchange="addPendingAppTutor('${e.id}', this.value)">${addOptions}</select>
+        </div>
+      `;
           }).join("") || `<div style="font-size:12px;margin-top:4px"><strong>${t("courses")}:</strong> ${t("notSelected")}</div>`;
 
           return `
@@ -4383,16 +4424,20 @@
 
         if (approve && enrollments.length > 0) {
           for (const enr of enrollments) {
-            const select = document.querySelector(`[data-app-enrollment-tutor="${enr.id}"]`);
-            const selectedTutorId = select ? (select.value || null) : null;
-            const dmRoomId = selectedTutorId ? `st_${studentId}_c_${enr.course_id}` : null;
+            const tutorIds = Array.isArray(enr.selectedTutorIds) ? enr.selectedTutorIds : [];
+            const firstTutorId = tutorIds[0] || null;
+            const dmRoomId = firstTutorId ? `st_${studentId}_c_${enr.course_id}` : null;
+
             await sb.from("enrollments").update({
               status: "approved",
-              tutor_id: selectedTutorId,
+              tutor_id: firstTutorId,
               dm_room_id: dmRoomId
             }).eq("id", enr.id);
-            if (selectedTutorId) {
-              const {error: etError} = await sb.from("enrollment_tutors").insert({enrollment_id: enr.id, tutor_id: selectedTutorId});
+
+            for (const tutorId of tutorIds) {
+              const {error: etError} = await sb
+                .from("enrollment_tutors")
+                .insert({enrollment_id: enr.id, tutor_id: tutorId});
               if (etError && etError.code !== "23505") console.error("[enrollment_tutors]", etError.message);
             }
           }
@@ -5288,4 +5333,5 @@
       })();
     </script>
 </body>
+
 </html>
