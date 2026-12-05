@@ -3709,12 +3709,6 @@
         );
       }
 
-      initCourseChat(
-        fallback ? tutorGroups.map(g => g.course) : courses,
-        [...tutorStaffDmRooms, ...studentDmRooms]
-      );
-      }
-
       async function loadTutorGroups(courses, fallback) {
         const ids = courses.map(c => c.id);
         let rows = [];
