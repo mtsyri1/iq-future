@@ -3362,13 +3362,58 @@
 
       let isRecoveryMode = isPasswordRecoveryLink();
 
+      function clearStaleAuthStorage() {
+        try {
+          Object.keys(localStorage)
+            .filter(key => key.startsWith("sb-sjrjgqjbueurqwyioooq-auth-token"))
+            .forEach(key => localStorage.removeItem(key));
+        } catch (e) { }
+      }
+
+      function stopChatPolling() {
+        if (chatPollTimer) {
+          clearInterval(chatPollTimer);
+          chatPollTimer = null;
+        }
+        unsubscribeChatRealtime();
+      }
+
+      function showOnly(id) {
+        ["loginView", "tutorPendingView", "resetPassView", "studentView", "tutorView", "directorView"].forEach(v => {
+          document.getElementById(v)?.classList.toggle("hidden", v !== id);
+        });
+        if (["loginView", "tutorPendingView", "resetPassView"].includes(id)) {
+          document.getElementById("userBar")?.classList.add("hidden");
+          document.getElementById("courseChatCard")?.classList.add("hidden");
+          stopChatPolling();
+        }
+      }
+
+      sb.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+          isRecoveryMode = true;
+          showOnly("resetPassView");
+        }
+        if (event === "SIGNED_OUT" && !session) {
+          clearStaleAuthStorage();
+        }
+      });
+
       async function init() {
         if (isRecoveryMode) {
           showOnly("resetPassView");
           return;
         }
 
-        const {data: {session}} = await sb.auth.getSession();
+        const {data: {session}, error: sessionError} = await sb.auth.getSession();
+
+        // Если refresh-токен повреждён или сервер отклонил сессию — чистим localStorage,
+        // чтобы браузер не спамил запросами при следующих перезагрузках
+        if (sessionError) {
+          clearStaleAuthStorage();
+          showOnly("loginView");
+          return;
+        }
 
         if (isRecoveryMode) {
           showOnly("resetPassView");
@@ -3392,6 +3437,7 @@
         }
 
         if (error || !profile) {
+          clearStaleAuthStorage();
           showOnly("loginView");
           return;
         }
@@ -3417,31 +3463,6 @@
         }
         if (profile.role === "director") {loadDirectorDashboard(); injectRoleSwitch();}
       }
-
-      function stopChatPolling() {
-        if (chatPollTimer) {
-          clearInterval(chatPollTimer);
-          chatPollTimer = null;
-        }
-        unsubscribeChatRealtime();
-      }
-
-      function showOnly(viewId) {
-        ["loginView", "resetPassView", "tutorPendingView", "studentView", "tutorView", "directorView"].forEach(id => {
-          document.getElementById(id).classList.toggle("hidden", id !== viewId);
-        });
-        if (["loginView", "resetPassView", "tutorPendingView"].includes(viewId)) {
-          stopChatPolling();
-          document.getElementById("courseChatCard")?.classList.add("hidden");
-        }
-      }
-
-      sb.auth.onAuthStateChange((event) => {
-        if (event === "PASSWORD_RECOVERY") {
-          isRecoveryMode = true;
-          showOnly("resetPassView");
-        }
-      });
 
       async function requestResetFromApp() {
         const msg = document.getElementById("loginMsg");
@@ -3475,19 +3496,67 @@
         setTimeout(() => init(), 800);
       }
 
+      let loginCooldownUntil = 0;
+
       async function handleLogin(e) {
         e.preventDefault();
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
         const msg = document.getElementById("loginMsg");
-        msg.innerHTML = "";
-        const email = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPass").value;
 
-        const {error} = await sb.auth.signInWithPassword({email, password});
-        if (error) {
-          msg.innerHTML = `<div class="alert alert-err">${t("loginError")}${escapeHtml(error.message)}</div>`;
+        if (submitBtn && submitBtn.disabled) return;
+
+        if (Date.now() < loginCooldownUntil) {
+          const waitText = dashboardLanguage === "kz"
+            ? "Сәл күте тұрыңыз (5 секунд) және қайта көріңіз."
+            : "Подождите 5 секунд перед следующей попыткой.";
+          msg.innerHTML = `<div class="alert alert-err">${waitText}</div>`;
           return;
         }
-        init();
+
+        msg.innerHTML = "";
+        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        const password = document.getElementById("loginPass").value;
+
+        const originalBtnText = submitBtn ? submitBtn.textContent : "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = dashboardLanguage === "kz" ? "Кіру..." : "Входим...";
+        }
+
+        try {
+          const {error} = await sb.auth.signInWithPassword({email, password});
+          if (error) {
+            loginCooldownUntil = Date.now() + 3000;
+            const raw = String(error.message || "").toLowerCase();
+
+            if (raw.includes("rate limit")) {
+              const rateMsg = dashboardLanguage === "kz"
+                ? "Бір IP-ден сұраныстар тым көп. 5 минут күтіңіз немесе Wi-Fi-ды мобильді интернетке ауыстырыңыз."
+                : "Слишком много попыток входа с вашего IP. Подождите 5 минут или переключите Wi-Fi на мобильный интернет.";
+              msg.innerHTML = `<div class="alert alert-err">${rateMsg}</div>`;
+              return;
+            }
+
+            if (raw.includes("invalid login credentials")) {
+              const credMsg = dashboardLanguage === "kz"
+                ? "Email немесе құпиясөз қате. Деректерді тексеріңіз немесе құпиясөзді қалпына келтіріңіз."
+                : "Неверный email или пароль. Проверьте данные (без лишних пробелов) или нажмите «Забыли пароль?».";
+              msg.innerHTML = `<div class="alert alert-err">${credMsg}</div>`;
+              return;
+            }
+
+            msg.innerHTML = `<div class="alert alert-err">${t("loginError")}${escapeHtml(error.message)}</div>`;
+            return;
+          }
+
+          await init();
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
+        }
       }
 
       async function logout() {
