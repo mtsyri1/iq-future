@@ -2673,7 +2673,51 @@
         scroll-behavior: auto !important;
       }
     }
-  </style>
+  
+/* ===== iq: mobile + tools layer ===== */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,a,.btn,.tab-btn{touch-action:manipulation}
+[id]{scroll-margin-top:92px}
+header{padding-top:env(safe-area-inset-top)}
+#iqBar{display:none}
+.iq-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.iq-tabs button{flex:0 0 auto;padding:10px 15px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+.iq-tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.iq-clock{font:800 clamp(44px,14vw,64px)/1 Sora,Manrope,sans-serif;text-align:center;margin:10px 0;font-variant-numeric:tabular-nums}
+.iq-row{display:flex;gap:8px;justify-content:center;align-items:center}
+.iq-tools input,.iq-tools textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:12px;font:inherit;background:var(--surface);color:var(--text)}
+.iq-tools textarea{min-height:160px;resize:vertical}
+.iq-goal{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--border)}
+.iq-goal span{flex:1;word-break:break-word}
+.iq-goal.done span{text-decoration:line-through;color:var(--muted)}
+.iq-goal input{width:22px;height:22px;flex:none;padding:0}
+.iq-note{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+@media(max-width:1020px){
+ #iqBar.show{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:60;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(15,23,42,.08)}
+ #iqBar button{background:none;border:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 11px Manrope,sans-serif;color:var(--muted);border-radius:12px}
+ #iqBar button b{font-size:19px;line-height:1}
+ #iqBar button.on{color:var(--blue);background:var(--blue-soft)}
+ body.iq-has-bar main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(max-width:640px){
+ input,select,textarea{font-size:16px!important}
+ .btn,.tab-btn,.lms-nav-link{min-height:44px}
+ .card table,.modal table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ body{overflow-x:hidden}
+}
+
+/* ===== iq: mobile 2 ===== */
+[id]{scroll-margin-top:calc(var(--iq-h,78px) + var(--iq-s,0px) + 14px)}
+@media(min-width:641px) and (max-width:1020px){.lms-sidebar{top:calc(var(--iq-h,78px) + 2px)!important}}
+@media(max-width:640px){
+ header{position:static}
+ .lms-sidebar{top:calc(env(safe-area-inset-top,0px) + 4px)!important}
+ .topbar{height:auto;min-height:62px;padding:8px 0;flex-wrap:wrap}
+ .user-bar{min-width:0;flex-wrap:wrap;justify-content:flex-end}
+ #userNameDisplay{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .role-badge{white-space:nowrap}
+}
+</style>
 </head>
 
 <body>
@@ -5439,6 +5483,94 @@
         new MutationObserver(sync).observe(bar, {attributes: true, attributeFilter: ["class"]}); sync();
       })();
     </script>
+<script>
+(function(){
+const ub=document.getElementById('userBar'),anchor=document.getElementById('courseChatCard');if(!ub||!anchor)return;
+const T0=document.title;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const key=k=>'iqt_'+((typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.id)||'guest')+'_'+k;
+const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(key(k)));return v==null?d:v}catch(e){return d}};
+const S=(k,v)=>{try{localStorage.setItem(key(k),JSON.stringify(v))}catch(e){}};
+const card=document.createElement('div');card.id='iqTools';card.className='card iq-tools hidden';
+card.innerHTML='<h3>Инструменты ученика</h3><div class="iq-tabs">'+[['focus','Фокус'],['goals','Цели'],['notes','Заметки'],['date','Дедлайн']].map((x,i)=>'<button data-t="'+x[0]+'"'+(i?'':' class="on"')+'>'+x[1]+'</button>').join('')+'</div><div id="iqPane"></div>';
+(document.querySelector('.sites-card')||anchor).insertAdjacentElement('afterend',card);
+const pane=card.querySelector('#iqPane');
+let tab='focus',mode='work',left=1500,end=0,tm=0;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function paintTimer(){const c=document.getElementById('iqClk');if(!c)return;c.textContent=fmt(left);document.getElementById('iqMode').textContent=mode==='work'?'Работа · 25 минут':'Перерыв · 5 минут';document.getElementById('iqGo').textContent=tm?'Пауза':'Старт'}
+function tick(){left=Math.max(0,Math.round((end-Date.now())/1000));if(tm)document.title=fmt(left)+' · IQ.Future';paintTimer();if(left>0)return;
+ clearInterval(tm);tm=0;document.title=T0;
+ if(mode==='work'){const p=J('pomo',{d:day(),n:0});S('pomo',{d:day(),n:(p.d===day()?p.n:0)+1})}
+ navigator.vibrate&&navigator.vibrate([200,100,200]);
+ alert(mode==='work'?'Сессия завершена. Отдохни 5 минут.':'Перерыв окончен. Пора заниматься!');
+ mode=mode==='work'?'rest':'work';left=mode==='work'?1500:300;render()}
+function toggle(){if(tm){clearInterval(tm);tm=0;document.title=T0}else{end=Date.now()+left*1000;tm=setInterval(tick,500)}paintTimer()}
+function reset(){clearInterval(tm);tm=0;document.title=T0;mode='work';left=1500;render()}
+function goals(){const g=J('goals',{d:day(),items:[],streak:0,last:''});
+ if(g.d!==day()){g.items=g.items.filter(x=>!x.x);g.d=day();S('goals',g)}
+ if(g.streak&&g.last!==day()&&g.last!==day(-1)){g.streak=0;S('goals',g)}return g}
+function render(){
+ card.querySelectorAll('.iq-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ if(tab==='focus'){const p=J('pomo',{d:day(),n:0});
+  pane.innerHTML='<div class="iq-clock" id="iqClk"></div><div class="iq-note" id="iqMode"></div><div class="iq-row" style="margin-top:12px"><button class="btn" id="iqGo" data-a="go"></button><button class="btn btn-outline" data-a="rs">Сброс</button></div><div class="iq-note">Сессий сегодня: <b>'+(p.d===day()?p.n:0)+'</b></div>';paintTimer()}
+ else if(tab==='goals'){const g=goals();
+  pane.innerHTML='<div class="iq-note" style="margin:0 0 10px">Серия дней с выполненной целью: <b>'+g.streak+'</b></div><div class="iq-row"><input id="iqNew" maxlength="80" placeholder="Новая цель на сегодня"><button class="btn" data-a="add" aria-label="Добавить">+</button></div>'+
+  (g.items.map((x,i)=>'<div class="iq-goal'+(x.x?' done':'')+'"><input type="checkbox" data-a="chk" data-i="'+i+'"'+(x.x?' checked':'')+'><span>'+esc(x.t)+'</span><button class="btn btn-outline btn-sm" data-a="del" data-i="'+i+'" aria-label="Удалить">✕</button></div>').join('')||'<div class="iq-note">Целей пока нет — добавь первую.</div>')}
+ else if(tab==='notes'){
+  pane.innerHTML='<textarea id="iqNotes" maxlength="5000" placeholder="Формулы, ошибки, идеи — сохраняется само"></textarea><div class="iq-note">Хранится только на этом устройстве</div>';
+  const t=document.getElementById('iqNotes');t.value=J('notes','');t.oninput=()=>S('notes',t.value)}
+ else{pane.innerHTML='<input type="date" id="iqDate" value="'+esc(J('deadline',''))+'"><div class="iq-clock" id="iqLeft" style="font-size:40px"></div><div class="iq-note">Укажи дату ближайшего тура или экзамена</div>';
+  const f=()=>{const v=document.getElementById('iqDate').value,o=document.getElementById('iqLeft');S('deadline',v);
+   if(!v){o.textContent='—';return}const n=Math.round((new Date(v)-new Date(day()))/864e5);o.textContent=n>0?n+' дн.':n===0?'Сегодня!':'Дата прошла'};
+  document.getElementById('iqDate').onchange=f;f()}}
+card.querySelector('.iq-tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
+pane.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='go')return toggle();if(a==='rs')return reset();
+ const g=goals(),i=+b.dataset.i;
+ if(a==='add'){const v=document.getElementById('iqNew').value.trim();if(v&&g.items.length<30)g.items.push({t:v,x:0})}
+ if(a==='del')g.items.splice(i,1);
+ if(a==='chk'){const it=g.items[i];it.x=it.x?0:1;if(it.x&&g.last!==day()){g.streak=g.last===day(-1)?g.streak+1:1;g.last=day()}}
+ S('goals',g);render()});
+pane.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='iqNew'){const b=pane.querySelector('[data-a=add]');b&&b.click()}});
+/* нижняя навигация для телефонов */
+const NAV=[['🏠','Обзор','studentProfileBar'],['🗓','Занятия','studentScheduleCard'],['📚','Курсы','studentCoursesCard'],['💬','Чат','courseChatCard'],['🎯','Фокус','iqTools']];
+const bar=document.createElement('nav');bar.id='iqBar';bar.setAttribute('aria-label','Быстрая навигация');
+bar.innerHTML=NAV.map(n=>'<button data-go="'+n[2]+'"><b>'+n[0]+'</b>'+n[1]+'</button>').join('');document.body.appendChild(bar);
+bar.onclick=e=>{const b=e.target.closest('button'),t=b&&document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.go===e.target.id))}),{rootMargin:'-30% 0px -60% 0px'});
+NAV.forEach(n=>{const t=document.getElementById(n[2]);t&&io.observe(t)});
+let lastK=key('');
+function sync(){const k=key('');if(k!==lastK){lastK=k;render()}
+ const logged=!ub.classList.contains('hidden');card.classList.toggle('hidden',!logged);
+ const on=logged&&!!anchor.offsetParent;bar.classList.toggle('show',on);document.body.classList.toggle('iq-has-bar',on)}
+setInterval(sync,800);render();sync();
+})();
+</script>
+<script>
+(function(){
+const KZ={'Инструменты ученика':'Оқушы құралдары','Цели':'Мақсаттар','Заметки':'Жазбалар','Дедлайн':'Мерзім','Обзор':'Шолу','Занятия':'Сабақтар','Курсы':'Курстар','Работа · 25 минут':'Жұмыс · 25 минут','Перерыв · 5 минут':'Үзіліс · 5 минут','Старт':'Бастау','Пауза':'Кідірту','Сброс':'Қайта бастау','Сессий сегодня:':'Бүгінгі сессиялар:','Серия дней с выполненной целью:':'Мақсат орындалған күндер қатары:','Целей пока нет — добавь первую.':'Әзірге мақсат жоқ — біріншісін қос.','Хранится только на этом устройстве':'Тек осы құрылғыда сақталады','Укажи дату ближайшего тура или экзамена':'Жақын тур немесе емтихан күнін көрсет','Сегодня!':'Бүгін!','Дата прошла':'Күн өтіп кетті',' дн.':' күн','Новая цель на сегодня':'Бүгінге жаңа мақсат','Формулы, ошибки, идеи — сохраняется само':'Формулалар, қателер, идеялар — өзі сақталады','Добавить':'Қосу','Удалить':'Жою','Быстрая навигация':'Жылдам навигация'};
+const TOAST={'Сессия завершена. Отдохни 5 минут.':'Сессия аяқталды. 5 минут демал.','Перерыв окончен. Пора заниматься!':'Үзіліс аяқталды. Оқуға кірісетін уақыт!'};
+const kz=()=>typeof dashboardLanguage!=='undefined'&&dashboardLanguage==='kz';
+const T=(s,on)=>{if(on)for(const k in KZ)s=s.split(k).join(KZ[k]);return s};
+function tr(root,on){
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const o=n.__ru??(n.__ru=n.nodeValue),v=T(o,on);if(n.nodeValue!==v)n.nodeValue=v}
+ [root,...root.querySelectorAll('[placeholder],[aria-label]')].forEach(e=>['placeholder','aria-label'].forEach(a=>{
+  if(!e.hasAttribute(a))return;const k='ru'+a.replace('-','');const o=e.dataset[k]??(e.dataset[k]=e.getAttribute(a));e.setAttribute(a,T(o,on))}))}
+const a0=window.alert;window.alert=m=>a0(kz()&&TOAST[m]?TOAST[m]:m);
+addEventListener('offline',()=>alert(kz()?'Интернет жоқ. Деректер жаңартылмайды.':'Нет интернета. Данные не обновятся.'));
+addEventListener('online',()=>alert(kz()?'Байланыс қалпына келді.':'Связь восстановлена.'));
+const bar=document.getElementById('iqBar');bar&&bar.addEventListener('click',()=>navigator.vibrate&&navigator.vibrate(8));
+const R=document.documentElement;
+function metrics(){const h=document.querySelector('header'),s=document.querySelector('.lms-sidebar');
+ R.style.setProperty('--iq-h',(h&&getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px');
+ R.style.setProperty('--iq-s',(s&&s.offsetParent&&getComputedStyle(s).position==='sticky'?s.offsetHeight:0)+'px')}
+addEventListener('resize',metrics);addEventListener('orientationchange',metrics);
+setInterval(()=>{metrics();const on=kz();['iqTools','iqBar'].forEach(id=>{const e=document.getElementById(id);e&&tr(e,on)})},600);
+metrics();
+})();
+</script>
 </body>
 
 </html>

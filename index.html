@@ -2440,7 +2440,23 @@
     @media (prefers-reduced-motion: reduce) {
       * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
-  </style>
+  
+/* ===== iq: mobile layer ===== */
+html{-webkit-tap-highlight-color:transparent;scroll-padding-top:78px}
+button,a{touch-action:manipulation}
+header{padding-top:env(safe-area-inset-top)}
+#iqProg{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#2456f0,#00b7d4);z-index:9999;pointer-events:none}
+@media(max-width:640px){
+ input,select,textarea{font-size:16px!important}
+ .btn-primary,.btn-outline,.menu-btn{min-height:44px}
+ .sticky-cta{margin-bottom:env(safe-area-inset-bottom)}
+ body{overflow-x:hidden}
+}
+
+/* ===== iq: mobile 2 ===== */
+.modal-backdrop,.modal{overscroll-behavior:contain}
+@supports(height:100dvh){.modal{max-height:calc(100dvh - 32px)}}
+</style>
   <noscript>
     <style>
       .reveal {
@@ -4133,6 +4149,10 @@
     setLanguage(savedLang);
     initLandingInteractions();
   </script>
+<script>
+(function(){const b=document.createElement('div');b.id='iqProg';document.body.appendChild(b);let r=0;
+addEventListener('scroll',()=>{if(r)return;r=requestAnimationFrame(()=>{r=0;const h=document.documentElement;b.style.width=(h.scrollTop/((h.scrollHeight-h.clientHeight)||1)*100)+'%'})},{passive:true})})();
+</script>
 </body>
 
 </html>
