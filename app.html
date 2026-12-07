@@ -2673,59 +2673,286 @@
         scroll-behavior: auto !important;
       }
     }
-  
-/* ===== iq: mobile + tools layer ===== */
-html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-button,a,.btn,.tab-btn{touch-action:manipulation}
-[id]{scroll-margin-top:92px}
-header{padding-top:env(safe-area-inset-top)}
-#iqBar{display:none}
-.iq-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
-.iq-tabs button{flex:0 0 auto;padding:10px 15px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
-.iq-tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.iq-clock{font:800 clamp(44px,14vw,64px)/1 Sora,Manrope,sans-serif;text-align:center;margin:10px 0;font-variant-numeric:tabular-nums}
-.iq-row{display:flex;gap:8px;justify-content:center;align-items:center}
-.iq-tools input,.iq-tools textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:12px;font:inherit;background:var(--surface);color:var(--text)}
-.iq-tools textarea{min-height:160px;resize:vertical}
-.iq-goal{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--border)}
-.iq-goal span{flex:1;word-break:break-word}
-.iq-goal.done span{text-decoration:line-through;color:var(--muted)}
-.iq-goal input{width:22px;height:22px;flex:none;padding:0}
-.iq-note{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
-@media(max-width:1020px){
- #iqBar.show{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:60;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(15,23,42,.08)}
- #iqBar button{background:none;border:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 11px Manrope,sans-serif;color:var(--muted);border-radius:12px}
- #iqBar button b{font-size:19px;line-height:1}
- #iqBar button.on{color:var(--blue);background:var(--blue-soft)}
- body.iq-has-bar main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-}
-@media(max-width:640px){
- input,select,textarea{font-size:16px!important}
- .btn,.tab-btn,.lms-nav-link{min-height:44px}
- .card table,.modal table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
- body{overflow-x:hidden}
-}
 
-/* ===== iq: mobile 2 ===== */
-[id]{scroll-margin-top:calc(var(--iq-h,78px) + var(--iq-s,0px) + 14px)}
-@media(min-width:641px) and (max-width:1020px){.lms-sidebar{top:calc(var(--iq-h,78px) + 2px)!important}}
-@media(max-width:640px){
- header{position:static}
- .lms-sidebar{top:calc(env(safe-area-inset-top,0px) + 4px)!important}
- .topbar{height:auto;min-height:62px;padding:8px 0;flex-wrap:wrap}
- .user-bar{min-width:0;flex-wrap:wrap;justify-content:flex-end}
- #userNameDisplay{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .role-badge{white-space:nowrap}
-}
+    /* ===== iq: mobile + tools layer ===== */
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%
+    }
 
-/* ===== iq: mobile 3 (course changes) ===== */
-.iq-ch-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--border)}
-.iq-ch-row>span:first-child,.iq-ch-row>div:first-child{flex:1;min-width:0;word-break:break-word}
-.iq-ch-row select{flex:1}
-.iq-st{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap;background:var(--blue-soft);color:var(--blue)}
-.iq-st.iq-approved{background:#d1fae5;color:#047857}.iq-st.iq-rejected{background:#fee2e2;color:#b91c1c}
-@media(max-width:640px){.iq-ch-row{flex-wrap:wrap}.iq-ch-row .btn{min-height:44px}}
-</style>
+    button,
+    a,
+    .btn,
+    .tab-btn {
+      touch-action: manipulation
+    }
+
+    [id] {
+      scroll-margin-top: 92px
+    }
+
+    header {
+      padding-top: env(safe-area-inset-top)
+    }
+
+    #iqBar {
+      display: none
+    }
+
+    .iq-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin: 12px 0
+    }
+
+    .iq-tabs button {
+      flex: 0 0 auto;
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer
+    }
+
+    .iq-tabs button.on {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff
+    }
+
+    .iq-clock {
+      font: 800 clamp(44px, 14vw, 64px)/1 Sora, Manrope, sans-serif;
+      text-align: center;
+      margin: 10px 0;
+      font-variant-numeric: tabular-nums
+    }
+
+    .iq-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center
+    }
+
+    .iq-tools input,
+    .iq-tools textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font: inherit;
+      background: var(--surface);
+      color: var(--text)
+    }
+
+    .iq-tools textarea {
+      min-height: 160px;
+      resize: vertical
+    }
+
+    .iq-goal {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 2px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .iq-goal span {
+      flex: 1;
+      word-break: break-word
+    }
+
+    .iq-goal.done span {
+      text-decoration: line-through;
+      color: var(--muted)
+    }
+
+    .iq-goal input {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      padding: 0
+    }
+
+    .iq-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center
+    }
+
+    @media(max-width:1020px) {
+      #iqBar.show {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        z-index: 60;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, .08)
+      }
+
+      #iqBar button {
+        background: none;
+        border: 0;
+        min-height: 48px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font: 700 11px Manrope, sans-serif;
+        color: var(--muted);
+        border-radius: 12px
+      }
+
+      #iqBar button b {
+        font-size: 19px;
+        line-height: 1
+      }
+
+      #iqBar button.on {
+        color: var(--blue);
+        background: var(--blue-soft)
+      }
+
+      body.iq-has-bar main {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom))
+      }
+    }
+
+    @media(max-width:640px) {
+
+      input,
+      select,
+      textarea {
+        font-size: 16px !important
+      }
+
+      .btn,
+      .tab-btn,
+      .lms-nav-link {
+        min-height: 44px
+      }
+
+      .card table,
+      .modal table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch
+      }
+
+      body {
+        overflow-x: hidden
+      }
+    }
+
+    /* ===== iq: mobile 2 ===== */
+    [id] {
+      scroll-margin-top: calc(var(--iq-h, 78px) + var(--iq-s, 0px) + 14px)
+    }
+
+    @media(min-width:641px) and (max-width:1020px) {
+      .lms-sidebar {
+        top: calc(var(--iq-h, 78px) + 2px) !important
+      }
+    }
+
+    @media(max-width:640px) {
+      header {
+        position: static
+      }
+
+      .lms-sidebar {
+        top: calc(env(safe-area-inset-top, 0px) + 4px) !important
+      }
+
+      .topbar {
+        height: auto;
+        min-height: 62px;
+        padding: 8px 0;
+        flex-wrap: wrap
+      }
+
+      .user-bar {
+        min-width: 0;
+        flex-wrap: wrap;
+        justify-content: flex-end
+      }
+
+      #userNameDisplay {
+        max-width: 42vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap
+      }
+
+      .role-badge {
+        white-space: nowrap
+      }
+    }
+
+    /* ===== iq: mobile 3 (course changes) ===== */
+    .iq-ch-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 2px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .iq-ch-row>span:first-child,
+    .iq-ch-row>div:first-child {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word
+    }
+
+    .iq-ch-row select {
+      flex: 1
+    }
+
+    .iq-st {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+      background: var(--blue-soft);
+      color: var(--blue)
+    }
+
+    .iq-st.iq-approved {
+      background: #d1fae5;
+      color: #047857
+    }
+
+    .iq-st.iq-rejected {
+      background: #fee2e2;
+      color: #b91c1c
+    }
+
+    @media(max-width:640px) {
+      .iq-ch-row {
+        flex-wrap: wrap
+      }
+
+      .iq-ch-row .btn {
+        min-height: 44px
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -3170,6 +3397,7 @@ header{padding-top:env(safe-area-inset-top)}
                 data-app-placeholder="studentSearch" placeholder="Поиск по ФИО или телефону">
               <select class="input" id="dirStatusFilter" onchange="renderDirectorStudents()">
                 <option value="all" data-app-i18n="allStatuses">Все статусы</option>
+                <option value="no_tutor" data-app-i18n="statusNoTutor">Без тьютора</option>
                 <option value="active" data-app-i18n="statusActive">Активен</option>
                 <option value="expelled" data-app-i18n="statusExpelled">Исключён</option>
                 <option value="eliminated_round2" data-app-i18n="statusRound2">Не прошёл 2-й тур</option>
@@ -3349,13 +3577,13 @@ header{padding-top:env(safe-area-inset-top)}
           scheduleTitle: "Расписание созвонов и материалы", upcomingTitle: "Ближайшие созвоны", archiveTitle: "Прошедшие занятия и записи", attendanceTitle: "Посещаемость и дисциплина", strikes: "Пропуски без причины:", strikesHelp: "За 3 пропуска без уважительной причины аккаунт автоматически исключается без права повторной регистрации.", myCourses: "Мои курсы", overviewTitle: "Обзор обучения", heroLead: "Расписание, посещаемость и материалы — всё в одном месте.", heroGreeting: "Привет, {name}!", nextSessionLabel: "Ближайший созвон", nextNone: "Пока нет", recordingsLabel: "Записи занятий",
           createSession: "Создать онлайн-созвон", courseAndFlow: "Предмет и поток", sessionTitle: "Тема занятия", sessionDate: "Дата и время начала", meetLink: "Ссылка на Google Meet *", materialsLink: "Ссылка на материалы (Google Диск)", recordingLink: "Ссылка на запись созвона (Google Диск / YouTube)", addHomework: "Добавить домашнее задание (по желанию)", homeworkText: "Описание ДЗ", homeworkLink: "Ссылка на файл ДЗ на Google Диске", publishSession: "Опубликовать занятие", mySessions: "Мои занятия и посещаемость", editSession: "Редактировать занятие", saveChanges: "Сохранить изменения",
           tutorOverviewEyebrow: "Кабинет тьютора", tutorHeroLead: "Группы, ученики и созвоны — всё в одном экране.", tutorHeroGreeting: "Здравствуйте, {name}!", tutorStatGroups: "Группы", tutorStatStudents: "Ученики", tutorStatSessions: "Занятия", tutorStatNext: "Ближайший созвон", tutorGroupsTitle: "Мои группы и ученики", tutorSearch: "Найти ученика или группу", tutorBadgeStudents: "учеников", tutorStudentsWord: "учеников", tutorPendingWord: "на проверке", tutorStrikesWord: "пропусков без причины", tutorNoStudents: "В группе пока нет закреплённых учеников.", tutorNoGroups: "Пока нет назначенных групп.", tutorEmptySearch: "Ничего не найдено.",
-          pendingApps: "Новые заявки", activeRu: "Активные RU", activeKz: "Активные ҚАЗ", expelled: "Исключены", allStudents: "Все ученики и 2-й тур", tutorAssignment: "Назначение тьюторов", blacklist: "Чёрный список (3 пропуска)", studentManagement: "Управление составом учеников", studentSearch: "Поиск по ФИО или телефону", allStatuses: "Все статусы", allLanguages: "Все языки", statusActive: "Активен", statusExpelled: "Исключён", statusRound2: "Не прошёл 2-й тур",
+          pendingApps: "Новые заявки", activeRu: "Активные RU", activeKz: "Активные ҚАЗ", expelled: "Исключены", allStudents: "Все ученики и 2-й тур", tutorAssignment: "Назначение тьюторов", blacklist: "Чёрный список (3 пропуска)", studentManagement: "Управление составом учеников", studentSearch: "Поиск по ФИО или телефону", allStatuses: "Все статусы", allLanguages: "Все языки", statusNoTutor: "Без тьютора", statusActive: "Активен", statusExpelled: "Исключён", statusRound2: "Не прошёл 2-й тур",
           pendingBanner: "Ваша заявка на проверке у директора курса. Доступ к созвонам откроется после одобрения.", expelledBanner: "Вы исключены с курса за 3 пропуска без уважительной причины.", eliminatedBanner: "Обучение завершено по итогам 2-го тура олимпиады.", noCourses: "Одобренных курсов пока нет.", noUpcoming: "Ближайших созвонов пока нет.", noArchive: "В архиве пока нет занятий.", allCourses: "Все", mandatory: "Обязательный", profile: "Профильный", today: "Сегодня", startsIn: "До начала: ", started: "Уже началось", meet: "Войти в Google Meet →", materials: "Материалы", recording: "Запись созвона", homework: "Домашнее задание:", openHomework: "Открыть файл ДЗ", homeworkDefault: "Смотреть по ссылке",
           noTutorSessions: "Вы ещё не создали ни одного занятия.", attendance: "Посещаемость", present: "Был", unexcused: "Пропуск без причины", excused: "Уважительная", noActiveStudents: "На этот предмет за вами пока не закреплены активные ученики.", sessionSaved: "Занятие опубликовано!", changesSaved: "Изменения сохранены.", deleteSession: "Удалить", edit: "Редактировать", deleteConfirm: "Удалить это занятие? Это действие нельзя отменить.", deleted: "Занятие удалено.",
           pendingApproval: "Ожидают одобрения директора", noPending: "Новых заявок нет.", appsSearch: "Поиск по ФИО, телефону, email или предмету", appsListEmpty: "Заявок по выбранному запросу нет.", accept: "Принять", reject: "Отклонить", courses: "Курсы", notSelected: "Не выбраны", phone: "Тел", studentListEmpty: "Учеников по выбранным фильтрам нет.", status: "Статус", stage: "Этап", passedFinal: "Прошёл в Финал", failedRound2: "Не прошёл 2-й тур", restore: "Сбросить пропуск и восстановить", restored: "Ученик восстановлен, контакты разблокированы.", noBlocked: "Список пуст.", tutorNotFound: "Пользователь с таким email не найден. Сначала он должен зарегистрироваться.", tutorAssigned: "Тьютор назначен!", tutorEnrollmentsCleared: "Записи на курсы ученика удалены.", tutorCleanupFailed: "Не удалось удалить записи ученика: проверь права доступа (RLS) к таблице enrollments в Supabase.", tutorDirectorConflict: "Этот пользователь — директор. Его роль нельзя изменить на тьютора.", tutorPendingTitle: "Заявка на тьютора отправлена", tutorPendingLead: "Директор проверит заявку и назначит курс. Доступ к кабинету откроется после одобрения.", tutorPendingRejected: "Заявка на роль тьютора отклонена директором.", tutorAppsTitle: "Заявки на роль тьютора", tutorAppsEmpty: "Новых заявок тьюторов нет.", tutorAppCourse: "Курс", tutorAppApprove: "Одобрить", tutorAppReject: "Отклонить", tutorAppApproved: "Тьютор одобрен и привязан к курсу.", tutorAppRejected: "Заявка тьютора отклонена.", tutorAppNoCourse: "Не выбран курс для тьютора.", roleStudent: "ученик", roleTutor: "тьютор", roleDirector: "директор",
           tutorLabel: "Тьютор", noTutorAssigned: "Без тьютора", addTutor: "+ Добавить тьютора", removeTutor: "Убрать тьютора", tutorsLabel: "Тьюторы", directorMark: "(Директор)", noTutorsYet: "Тьютор не назначен", tutorAddedToStudent: "Тьютор добавлен ученику.", tutorRemovedFromStudent: "Тьютор убран у ученика.", enrollmentTutorsDeleteFailed: "Не удалось убрать тьютора: проверь права доступа (RLS) к таблице enrollment_tutors в Supabase.", directorCourseLinked: "Директор назначен на курс (роль не изменена).", tutorAssignedStudent: "Тьютор привязан к ученику.", tutorUnlinked: "Тьютор откреплён от курса.", unlinkTutor: "Открепить",
           resetEmailNeeded: "Введи email в поле выше, чтобы отправить ссылку для сброса.", resetSent: "Если аккаунт с этим email существует, письмо уже отправлено. Проверь «Входящие» и «Спам».", passwordUpdated: "Пароль обновлён! Открываем кабинет...", loginError: "Ошибка входа: ", updatePasswordError: "Не удалось обновить пароль: ",
-          noStudentsAccepted: "Принятых учеников пока нет.", stActive: "Активен", stPending: "На проверке", stExpelled: "Исключён", stEliminated: "Не прошёл 2-й тур",
+          noStudentsAccepted: "Принятых учеников пока нет.", stActive: "Активен", stPending: "На проверке", stExpelled: "Исключён", stEliminated: "Не прошёл 2-й тур", stRejected: "Отклонён", warningTwoStrikes: "Внимание: у вас 2 из 3 пропусков без причины. Следующий пропуск приведёт к автоматическому исключению.", addRecBtn: "+ Запись",
           stageRound2: "2-й тур", stageFinal: "Финал", strikesShort: "Пропуски без причины", attendancePrefix: "Посещаемость: ", past: "Прошло",
           tutorAssignmentTitle: "Назначить роль тьютора и привязать к предмету", blockedTitle: "Заблокированные контакты после 3 пропусков",
           autoExpelled: "Ученик исключён автоматически за 3 пропуска без уважительной причины.",
@@ -3369,13 +3597,13 @@ header{padding-top:env(safe-area-inset-top)}
           scheduleTitle: "Созвон кестесі және материалдар", upcomingTitle: "Жақын созвондар", archiveTitle: "Өткен сабақтар мен жазбалар", attendanceTitle: "Қатысу және тәртіп", strikes: "Себепсіз қатыспау:", strikesHelp: "Себепсіз 3 рет қатыспаған аккаунт қайта тіркелу құқығынсыз автоматты түрде шығарылады.", myCourses: "Менің курстарым", overviewTitle: "Оқу шолуы", heroLead: "Кесте, қатысу және материалдар — бәрі бір жерде.", heroGreeting: "Сәлем, {name}!", nextSessionLabel: "Жақын созвон", nextNone: "Әзірге жоқ", recordingsLabel: "Сабақ жазбалары",
           createSession: "Онлайн созвон құру", courseAndFlow: "Пән және лек", sessionTitle: "Сабақ тақырыбы", sessionDate: "Басталу күні мен уақыты", meetLink: "Google Meet сілтемесі *", materialsLink: "Материалдарға сілтеме (Google Диск)", recordingLink: "Созвон жазбасына сілтеме (Google Диск / YouTube)", addHomework: "Үй тапсырмасын қосу (қалауыңша)", homeworkText: "Үй тапсырмасының сипаттамасы", homeworkLink: "Google Дисктегі ҮТ файлына сілтеме", publishSession: "Сабақты жариялау", mySessions: "Менің сабақтарым және қатысу", editSession: "Сабақты өңдеу", saveChanges: "Өзгерістерді сақтау",
           tutorOverviewEyebrow: "Тьютор кабинеті", tutorHeroLead: "Топтар, оқушылар және созвондар — бәрі бір экранда.", tutorHeroGreeting: "Сәлеметсіз бе, {name}!", tutorStatGroups: "Топтар", tutorStatStudents: "Оқушылар", tutorStatSessions: "Сабақтар", tutorStatNext: "Жақын созвон", tutorGroupsTitle: "Менің топтарым мен оқушыларым", tutorSearch: "Оқушыны немесе топты іздеу", tutorBadgeStudents: "оқушы", tutorStudentsWord: "оқушы", tutorPendingWord: "тексеруде", tutorStrikesWord: "себепсіз қатыспау", tutorNoStudents: "Топта әзірге бекітілген оқушы жоқ.", tutorNoGroups: "Әзірге тағайындалған топ жоқ.", tutorEmptySearch: "Ештеңе табылмады.",
-          pendingApps: "Жаңа өтінімдер", activeRu: "Белсенді RU", activeKz: "Белсенді ҚАЗ", expelled: "Шығарылғандар", allStudents: "Барлық оқушылар және 2-тур", tutorAssignment: "Тьюторларды тағайындау", blacklist: "Қара тізім (3 рет қатыспау)", studentManagement: "Оқушылар құрамын басқару", studentSearch: "Аты-жөні немесе телефон бойынша іздеу", allStatuses: "Барлық мәртебе", allLanguages: "Барлық тіл", statusActive: "Белсенді", statusExpelled: "Шығарылған", statusRound2: "2-турдан өтпеді",
+          pendingApps: "Жаңа өтінімдер", activeRu: "Белсенді RU", activeKz: "Белсенді ҚАЗ", expelled: "Шығарылғандар", allStudents: "Барлық оқушылар және 2-тур", tutorAssignment: "Тьюторларды тағайындау", blacklist: "Қара тізім (3 рет қатыспау)", studentManagement: "Оқушылар құрамын басқару", studentSearch: "Аты-жөні немесе телефон бойынша іздеу", allStatuses: "Барлық мәртебе", allLanguages: "Барлық тіл", statusNoTutor: "Тьюторсыз", statusActive: "Белсенді", statusExpelled: "Шығарылған", statusRound2: "2-турдан өтпеді",
           pendingBanner: "Өтінімің курс директорының тексеруінде. Созвондарға қолжетімділік мақұлданғаннан кейін ашылады.", expelledBanner: "Себепсіз 3 рет қатыспағаның үшін курстан шығарылдың.", eliminatedBanner: "Оқу олимпиаданың 2-туры нәтижесі бойынша аяқталды.", noCourses: "Әзірге мақұлданған курс жоқ.", noUpcoming: "Жақын созвондар әзірге жоқ.", noArchive: "Мұрағатта сабақтар әзірге жоқ.", allCourses: "Барлығы", mandatory: "Міндетті", profile: "Бейіндік", today: "Бүгін", startsIn: "Басталуына: ", started: "Басталып кетті", meet: "Google Meet-ке кіру →", materials: "Материалдар", recording: "Созвон жазбасы", homework: "Үй тапсырмасы:", openHomework: "ҮТ файлын ашу", homeworkDefault: "Сілтемеден қара",
           noTutorSessions: "Әлі бірде-бір сабақ құрмадың.", attendance: "Қатысу", present: "Қатысты", unexcused: "Себепсіз қатыспады", excused: "Себепті", noActiveStudents: "Бұл пәнде саған бекітілген белсенді оқушылар әзірге жоқ.", sessionSaved: "Сабақ жарияланды!", changesSaved: "Өзгерістер сақталды.", deleteSession: "Жою", edit: "Өңдеу", deleteConfirm: "Бұл сабақты жою керек пе? Бұл әрекетті қайтару мүмкін емес.", deleted: "Сабақ жойылды.",
           pendingApproval: "Директор мақұлдауын күтіп тұр", noPending: "Жаңа өтінімдер жоқ.", appsSearch: "Аты-жөні, телефон, email немесе пән бойынша іздеу", appsListEmpty: "Таңдалған сұрау бойынша өтінімдер жоқ.", accept: "Қабылдау", reject: "Қабылдамау", courses: "Курстар", notSelected: "Таңдалмаған", phone: "Тел", studentListEmpty: "Таңдалған сүзгілерге сай оқушылар жоқ.", status: "Мәртебе", stage: "Кезең", passedFinal: "Финалға өтті", failedRound2: "2-турдан өтпеді", restore: "Страйкты өшіру және қалпына келтіру", restored: "Оқушы қалпына келтірілді, байланыстар бұғаттан шығарылды.", noBlocked: "Тізім бос.", tutorNotFound: "Мұндай email-мен қолданушы табылмады. Алдымен ол тіркелуі керек.", tutorAssigned: "Тьютор тағайындалды!", tutorEnrollmentsCleared: "Оқушының курсқа жазылу жазбалары жойылды.", tutorCleanupFailed: "Оқушы жазбаларын жою мүмкін болмады: Supabase-тегі enrollments кестесіне RLS рұқсаттарын тексер.", tutorDirectorConflict: "Бұл қолданушы — директор. Оның рөлін тьюторға өзгерту мүмкін емес.", tutorPendingTitle: "Тьютор өтінімі жіберілді", tutorPendingLead: "Директор өтінімді тексеріп, курс тағайындайды. Кабинетке қолжетімділік мақұлданғаннан кейін ашылады.", tutorPendingRejected: "Тьютор рөліне өтінім директормен қабылданбады.", tutorAppsTitle: "Тьютор рөліне өтінімдер", tutorAppsEmpty: "Жаңа тьютор өтінімдері жоқ.", tutorAppCourse: "Курс", tutorAppApprove: "Мақұлдау", tutorAppReject: "Қабылдамау", tutorAppApproved: "Тьютор мақұлданып, курсқа байланыстырылды.", tutorAppRejected: "Тьютор өтінімі қабылданбады.", tutorAppNoCourse: "Тьютор үшін курс таңдалмаған.", roleStudent: "оқушы", roleTutor: "тьютор", roleDirector: "директор",
           tutorLabel: "Тьютор", noTutorAssigned: "Тьюторсыз", addTutor: "+ Тьютор қосу", removeTutor: "Тьюторды алып тастау", tutorsLabel: "Тьюторлар", directorMark: "(Директор)", noTutorsYet: "Тьютор тағайындалмаған", tutorAddedToStudent: "Тьютор оқушыға қосылды.", tutorRemovedFromStudent: "Тьютор оқушыдан алынып тасталды.", enrollmentTutorsDeleteFailed: "Тьюторды алып тастау мүмкін болмады: Supabase-тегі enrollment_tutors кестесіне RLS рұқсаттарын тексер.", directorCourseLinked: "Директор курсқа тағайындалды (рөлі өзгермеді).", tutorAssignedStudent: "Тьютор оқушыға байланыстырылды.", tutorUnlinked: "Тьютор курстан ажыратылды.", unlinkTutor: "Ажырату",
           resetEmailNeeded: "Қалпына келтіру сілтемесін жіберу үшін жоғарыдағы өріске email-іңді енгіз.", resetSent: "Егер бұл email-мен аккаунт болса, хат жіберілді. «Кіріс» және «Спам» бумаларын тексер.", passwordUpdated: "Құпиясөз жаңартылды! Жеке кабинет ашылуда...", loginError: "Кіру қатесі: ", updatePasswordError: "Құпиясөзді жаңарту мүмкін болмады: ",
-          noStudentsAccepted: "Қабылданған оқушылар әзірге жоқ.", stActive: "Белсенді", stPending: "Тексеруде", stExpelled: "Шығарылған", stEliminated: "2-турдан өтпеді",
+          noStudentsAccepted: "Қабылданған оқушылар әзірге жоқ.", stActive: "Белсенді", stPending: "Тексеруде", stExpelled: "Шығарылған", stEliminated: "2-турдан өтпеді", stRejected: "Қабылданбады", warningTwoStrikes: "Назар аударыңыз: себепсіз 3 қатыспаудың 2-еуі тіркелді. Келесі қатыспау автоматты түрде шығаруға әкеледі.", addRecBtn: "+ Жазба",
           stageRound2: "2-тур", stageFinal: "Финал", strikesShort: "Себепсіз қатыспау", attendancePrefix: "Қатысу: ", past: "Өтті",
           tutorAssignmentTitle: "Тьютор рөлін тағайындап, пәнге байланыстыру", blockedTitle: "3 рет қатыспағаннан кейінгі бұғатталған байланыстар",
           autoExpelled: "Оқушы себепсіз 3 рет қатыспағаны үшін автоматты түрде шығарылды.",
@@ -3685,9 +3913,12 @@ header{padding-top:env(safe-area-inset-top)}
           return;
         }
 
-        banner.innerHTML = "";
+        const strikesCount = Number(currentProfile.unexcused_absences) || 0;
+        banner.innerHTML = strikesCount === 2
+          ? `<div class="status-banner status-pending">${t("warningTwoStrikes")}</div>`
+          : "";
         content.classList.remove("hidden");
-        document.getElementById("studentStrikesText").textContent = `${Number(currentProfile.unexcused_absences) || 0} / 3`;
+        document.getElementById("studentStrikesText").textContent = `${strikesCount} / 3`;
         renderStudentOverview();
 
         const {data: enrollments} = await sb
@@ -4111,6 +4342,7 @@ header{padding-top:env(safe-area-inset-top)}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn btn-sm" data-session-action="attendance" data-index="${index}">${t("attendance")}</button>
+        ${!s.recording_drive_url ? `<button class="btn btn-outline btn-sm" data-session-action="rec" data-index="${index}">${t("addRecBtn")}</button>` : ""}
         <button class="btn btn-outline btn-sm" data-session-action="edit" data-index="${index}">${t("edit")}</button>
         <button class="btn btn-danger btn-sm" data-session-action="delete" data-index="${index}">${t("deleteSession")}</button>
       </div>
@@ -4122,6 +4354,10 @@ header{padding-top:env(safe-area-inset-top)}
             const session = tutorSessions[Number(btn.dataset.index)];
             if (!session) return;
             if (btn.dataset.sessionAction === "attendance") openAttendance(session.id, session.course_id, session.title);
+            if (btn.dataset.sessionAction === "rec") {
+              openSessionEditor(session.id);
+              setTimeout(() => document.getElementById("editSessRecording")?.focus(), 50);
+            }
             if (btn.dataset.sessionAction === "edit") openSessionEditor(session.id);
             if (btn.dataset.sessionAction === "delete") deleteSession(session.id);
           });
@@ -4303,13 +4539,11 @@ header{padding-top:env(safe-area-inset-top)}
       }
 
       async function setAtt(sessionId, studentId, status, courseId, title) {
-        const {data: previous} = await sb
-          .from("attendance")
+        const {data: before} = await sb
+          .from("profiles")
           .select("status")
-          .eq("session_id", sessionId)
-          .eq("student_id", studentId)
+          .eq("id", studentId)
           .maybeSingle();
-        const previousStatus = previous ? previous.status : null;
 
         const {error} = await sb.from("attendance").upsert(
           {session_id: sessionId, student_id: studentId, status},
@@ -4320,32 +4554,18 @@ header{padding-top:env(safe-area-inset-top)}
           return;
         }
 
-        if (status === "absent_unexcused" || previousStatus === "absent_unexcused") {
-          const {data: profile} = await sb
-            .from("profiles")
-            .select("unexcused_absences, phone, email, status")
-            .eq("id", studentId)
-            .single();
+        const {data: after} = await sb
+          .from("profiles")
+          .select("status")
+          .eq("id", studentId)
+          .maybeSingle();
 
-          if (profile) {
-            let count = Number(profile.unexcused_absences) || 0;
-            if (status === "absent_unexcused" && previousStatus !== "absent_unexcused") count += 1;
-            if (status !== "absent_unexcused" && previousStatus === "absent_unexcused") count = Math.max(0, count - 1);
-            const rc = await sb.from("attendance").select("*", {count: "exact", head: true}).eq("student_id", studentId).eq("status", "absent_unexcused");
-            if (!rc.error && rc.count !== null) count = rc.count;
-
-            await sb.from("profiles").update({unexcused_absences: count}).eq("id", studentId);
-
-            if (count >= 3 && profile.status !== "expelled") {
-              await sb.from("profiles").update({status: "expelled", unexcused_absences: count}).eq("id", studentId);
-              await ensureBlockedContact(profile.phone, profile.email);
-              alert(t("autoExpelled"));
-              if (currentProfile.role === "director") {
-                loadDirectorStudents();
-                loadDirectorStats();
-                loadDirectorBlocked();
-              }
-            }
+        if (before?.status !== "expelled" && after?.status === "expelled") {
+          alert(t("autoExpelled"));
+          if (currentProfile.role === "director") {
+            loadDirectorStudents();
+            loadDirectorStats();
+            loadDirectorBlocked();
           }
         }
 
@@ -4363,7 +4583,7 @@ header{padding-top:env(safe-area-inset-top)}
       }
 
       function statusLabel(status) {
-        const map = {active: t("stActive"), pending: t("stPending"), expelled: t("stExpelled"), eliminated_round2: t("stEliminated")};
+        const map = {active: t("stActive"), pending: t("stPending"), expelled: t("stExpelled"), eliminated_round2: t("stEliminated"), rejected: t("stRejected")};
         return map[status] || status || "—";
       }
 
@@ -4576,7 +4796,7 @@ header{padding-top:env(safe-area-inset-top)}
       }
 
       async function decideStudent(studentId, approve) {
-        await sb.from("profiles").update({status: approve ? "active" : "eliminated_round2"}).eq("id", studentId);
+        await sb.from("profiles").update({status: approve ? "active" : "rejected"}).eq("id", studentId);
 
         const appStudent = directorPendingApps.find(st => String(st.id) === String(studentId));
         const enrollments = appStudent?.enrollments || [];
@@ -4611,7 +4831,7 @@ header{padding-top:env(safe-area-inset-top)}
           .from("profiles")
           .select("*")
           .eq("role", "student")
-          .neq("status", "pending")
+          .not("status", "in", "(pending,rejected)")
           .order("created_at", {ascending: false});
 
         const list = students || [];
@@ -4717,8 +4937,10 @@ header{padding-top:env(safe-area-inset-top)}
         const filtered = directorStudents.filter(st => {
           const name = String(st.full_name || "").toLowerCase();
           const phoneDigits = String(st.phone || "").replace(/\D/g, "");
+          const approvedEnrs = (st.enrollments || []).filter(e => e.status === "approved");
+          const hasMissingTutor = approvedEnrs.some(e => getEnrollmentTutorIds(e, enrollmentTutorRows).length === 0);
           const matchesQuery = !query || name.includes(query) || (queryDigits && phoneDigits.includes(queryDigits));
-          const matchesStatus = statusFilter === "all" || st.status === statusFilter;
+          const matchesStatus = statusFilter === "all" || (statusFilter === "no_tutor" ? (st.status === "active" && hasMissingTutor) : st.status === statusFilter);
           const matchesLanguage = languageFilter === "all" || st.language === languageFilter;
           return matchesQuery && matchesStatus && matchesLanguage;
         });
@@ -5106,6 +5328,53 @@ header{padding-top:env(safe-area-inset-top)}
 
       // === ВСТАВИТЬ СЮДА (ПЕРЕД const CHAT_COLUMNS) ===
       let chatRoomGroupFilter = "all";
+      const unreadChatRooms = new Set();
+
+      function chatReadStorageKey(roomKey) {
+        return `iqf_chat_read_${currentProfile?.id || "guest"}_${roomKey}`;
+      }
+
+      function markChatRoomRead(roomKey, isoTime) {
+        if (!roomKey) return;
+        unreadChatRooms.delete(roomKey);
+        try {
+          const nextTs = isoTime ? new Date(isoTime).getTime() : Date.now();
+          const prevTs = Number(localStorage.getItem(chatReadStorageKey(roomKey)) || 0);
+          localStorage.setItem(chatReadStorageKey(roomKey), String(Math.max(Date.now(), nextTs, prevTs)));
+        } catch (e) { }
+        updateChatRoomTrigger();
+      }
+
+      async function refreshChatUnread() {
+        if (!chatSb || !currentProfile || !chatRooms.length) return;
+        const roomKeys = chatRooms.map(r => r.roomKey);
+        const {data, error} = await chatSb
+          .from("messages")
+          .select("room_id, created_at, sender_id")
+          .in("room_id", roomKeys)
+          .order("created_at", {ascending: false})
+          .limit(120);
+        if (error || !data) return;
+
+        const latestByRoom = {};
+        for (const m of data) {
+          if (!latestByRoom[m.room_id]) latestByRoom[m.room_id] = m;
+        }
+
+        unreadChatRooms.clear();
+        for (const r of chatRooms) {
+          if (r.id === activeChatRoom) continue;
+          const lastMsg = latestByRoom[r.roomKey];
+          if (!lastMsg || String(lastMsg.sender_id) === String(currentProfile.id)) continue;
+          let lastRead = 0;
+          try {lastRead = Number(localStorage.getItem(chatReadStorageKey(r.roomKey)) || 0);} catch (e) { }
+          if (new Date(lastMsg.created_at).getTime() > lastRead) {
+            unreadChatRooms.add(r.id);
+          }
+        }
+        updateChatRoomTrigger();
+        renderChatPickerList();
+      }
 
       function chatPickerText(ru, kz) {
         return dashboardLanguage === "kz" ? kz : ru;
@@ -5148,7 +5417,8 @@ header{padding-top:env(safe-area-inset-top)}
           return;
         }
         const isDm = current.group === "dm";
-        badge.textContent = isDm ? chatPickerText("ЛС", "ЖХ") : chatPickerText("ЧАТ", "ЧАТ");
+        const hasUnread = unreadChatRooms.size > 0;
+        badge.textContent = (hasUnread ? "● " : "") + (isDm ? chatPickerText("ЛС", "ЖХ") : chatPickerText("ЧАТ", "ЧАТ"));
         badge.classList.toggle("dm", isDm);
         text.textContent = current.label;
       }
@@ -5176,21 +5446,21 @@ header{padding-top:env(safe-area-inset-top)}
         if (general.length) {
           html += `<div class="chat-picker-group-title">${escapeHtml(t("chatGroupGeneral"))}</div>`;
           html += general.map(r => `
-          <button type="button" class="chat-picker-item ${r.id === activeChatRoom ? "active" : ""}" data-pick-room="${escapeHtml(r.id)}">
-            <span>${escapeHtml(r.label)}</span>
-            <span>${r.id === activeChatRoom ? "✓" : ""}</span>
-          </button>
-        `).join("");
+       <button type="button" class="chat-picker-item ${r.id === activeChatRoom ? "active" : ""}" data-pick-room="${escapeHtml(r.id)}">
+         <span>${escapeHtml(r.label)}</span>
+         <span>${r.id === activeChatRoom ? "✓" : (unreadChatRooms.has(r.id) ? "●" : "")}</span>
+       </button>
+     `).join("");
         }
 
         if (dms.length) {
           html += `<div class="chat-picker-group-title">${escapeHtml(t("chatGroupDm"))}</div>`;
           html += dms.map(r => `
-          <button type="button" class="chat-picker-item ${r.id === activeChatRoom ? "active" : ""}" data-pick-room="${escapeHtml(r.id)}">
-            <span>${escapeHtml(r.label)}</span>
-            <span>${r.id === activeChatRoom ? "✓" : ""}</span>
-          </button>
-        `).join("");
+       <button type="button" class="chat-picker-item ${r.id === activeChatRoom ? "active" : ""}" data-pick-room="${escapeHtml(r.id)}">
+         <span>${escapeHtml(r.label)}</span>
+         <span>${r.id === activeChatRoom ? "✓" : (unreadChatRooms.has(r.id) ? "●" : "")}</span>
+       </button>
+     `).join("");
         }
 
         list.innerHTML = html;
@@ -5274,6 +5544,7 @@ header{padding-top:env(safe-area-inset-top)}
         if (!msg || !box || box.querySelector(`[data-msg-id="${msg.id}"]`)) return;
         appendOptimisticChatMessage(msg);
         while (box.querySelectorAll(".chat-msg").length > 50) box.querySelector(".chat-msg").remove();
+        if (msg.room_id) markChatRoomRead(msg.room_id, msg.created_at);
       }
 
       async function switchChatRoom(roomId) {
@@ -5281,7 +5552,7 @@ header{padding-top:env(safe-area-inset-top)}
         const room = chatRooms.find(r => r.id === roomId);
         if (!chatSb || !room) return;
         activeChatRoom = roomId;
-        updateChatRoomTrigger();
+        markChatRoomRead(room.roomKey);
         chatSig = "";
         stopChatPolling();
 
@@ -5303,8 +5574,12 @@ header{padding-top:env(safe-area-inset-top)}
         await fetchChatMessages(roomId, true);
         if (activeChatRoom !== roomId) return;
 
+        refreshChatUnread();
         chatPollTimer = setInterval(() => {
-          if (!document.hidden && activeChatRoom === roomId) fetchChatMessages(roomId, false);
+          if (!document.hidden && activeChatRoom === roomId) {
+            fetchChatMessages(roomId, false);
+            refreshChatUnread();
+          }
         }, 8000);
       }
 
@@ -5491,174 +5766,259 @@ header{padding-top:env(safe-area-inset-top)}
         new MutationObserver(sync).observe(bar, {attributes: true, attributeFilter: ["class"]}); sync();
       })();
     </script>
-<script>
-(function(){
-const ub=document.getElementById('userBar'),anchor=document.getElementById('courseChatCard');if(!ub||!anchor)return;
-const T0=document.title;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const key=k=>'iqt_'+((typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.id)||'guest')+'_'+k;
-const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(key(k)));return v==null?d:v}catch(e){return d}};
-const S=(k,v)=>{try{localStorage.setItem(key(k),JSON.stringify(v))}catch(e){}};
-const card=document.createElement('div');card.id='iqTools';card.className='card iq-tools hidden';
-card.innerHTML='<h3>Инструменты ученика</h3><div class="iq-tabs">'+[['focus','Фокус'],['goals','Цели'],['notes','Заметки'],['date','Дедлайн']].map((x,i)=>'<button data-t="'+x[0]+'"'+(i?'':' class="on"')+'>'+x[1]+'</button>').join('')+'</div><div id="iqPane"></div>';
-(document.querySelector('.sites-card')||anchor).insertAdjacentElement('afterend',card);
-const pane=card.querySelector('#iqPane');
-let tab='focus',mode='work',left=1500,end=0,tm=0;
-const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-function paintTimer(){const c=document.getElementById('iqClk');if(!c)return;c.textContent=fmt(left);document.getElementById('iqMode').textContent=mode==='work'?'Работа · 25 минут':'Перерыв · 5 минут';document.getElementById('iqGo').textContent=tm?'Пауза':'Старт'}
-function tick(){left=Math.max(0,Math.round((end-Date.now())/1000));if(tm)document.title=fmt(left)+' · IQ.Future';paintTimer();if(left>0)return;
- clearInterval(tm);tm=0;document.title=T0;
- if(mode==='work'){const p=J('pomo',{d:day(),n:0});S('pomo',{d:day(),n:(p.d===day()?p.n:0)+1})}
- navigator.vibrate&&navigator.vibrate([200,100,200]);
- alert(mode==='work'?'Сессия завершена. Отдохни 5 минут.':'Перерыв окончен. Пора заниматься!');
- mode=mode==='work'?'rest':'work';left=mode==='work'?1500:300;render()}
-function toggle(){if(tm){clearInterval(tm);tm=0;document.title=T0}else{end=Date.now()+left*1000;tm=setInterval(tick,500)}paintTimer()}
-function reset(){clearInterval(tm);tm=0;document.title=T0;mode='work';left=1500;render()}
-function goals(){const g=J('goals',{d:day(),items:[],streak:0,last:''});
- if(g.d!==day()){g.items=g.items.filter(x=>!x.x);g.d=day();S('goals',g)}
- if(g.streak&&g.last!==day()&&g.last!==day(-1)){g.streak=0;S('goals',g)}return g}
-function render(){
- card.querySelectorAll('.iq-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- if(tab==='focus'){const p=J('pomo',{d:day(),n:0});
-  pane.innerHTML='<div class="iq-clock" id="iqClk"></div><div class="iq-note" id="iqMode"></div><div class="iq-row" style="margin-top:12px"><button class="btn" id="iqGo" data-a="go"></button><button class="btn btn-outline" data-a="rs">Сброс</button></div><div class="iq-note">Сессий сегодня: <b>'+(p.d===day()?p.n:0)+'</b></div>';paintTimer()}
- else if(tab==='goals'){const g=goals();
-  pane.innerHTML='<div class="iq-note" style="margin:0 0 10px">Серия дней с выполненной целью: <b>'+g.streak+'</b></div><div class="iq-row"><input id="iqNew" maxlength="80" placeholder="Новая цель на сегодня"><button class="btn" data-a="add" aria-label="Добавить">+</button></div>'+
-  (g.items.map((x,i)=>'<div class="iq-goal'+(x.x?' done':'')+'"><input type="checkbox" data-a="chk" data-i="'+i+'"'+(x.x?' checked':'')+'><span>'+esc(x.t)+'</span><button class="btn btn-outline btn-sm" data-a="del" data-i="'+i+'" aria-label="Удалить">✕</button></div>').join('')||'<div class="iq-note">Целей пока нет — добавь первую.</div>')}
- else if(tab==='notes'){
-  pane.innerHTML='<textarea id="iqNotes" maxlength="5000" placeholder="Формулы, ошибки, идеи — сохраняется само"></textarea><div class="iq-note">Хранится только на этом устройстве</div>';
-  const t=document.getElementById('iqNotes');t.value=J('notes','');t.oninput=()=>S('notes',t.value)}
- else{pane.innerHTML='<input type="date" id="iqDate" value="'+esc(J('deadline',''))+'"><div class="iq-clock" id="iqLeft" style="font-size:40px"></div><div class="iq-note">Укажи дату ближайшего тура или экзамена</div>';
-  const f=()=>{const v=document.getElementById('iqDate').value,o=document.getElementById('iqLeft');S('deadline',v);
-   if(!v){o.textContent='—';return}const n=Math.round((new Date(v)-new Date(day()))/864e5);o.textContent=n>0?n+' дн.':n===0?'Сегодня!':'Дата прошла'};
-  document.getElementById('iqDate').onchange=f;f()}}
-card.querySelector('.iq-tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
-pane.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='go')return toggle();if(a==='rs')return reset();
- const g=goals(),i=+b.dataset.i;
- if(a==='add'){const v=document.getElementById('iqNew').value.trim();if(v&&g.items.length<30)g.items.push({t:v,x:0})}
- if(a==='del')g.items.splice(i,1);
- if(a==='chk'){const it=g.items[i];it.x=it.x?0:1;if(it.x&&g.last!==day()){g.streak=g.last===day(-1)?g.streak+1:1;g.last=day()}}
- S('goals',g);render()});
-pane.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='iqNew'){const b=pane.querySelector('[data-a=add]');b&&b.click()}});
-/* нижняя навигация для телефонов */
-const NAV=[['🏠','Обзор','studentProfileBar'],['🗓','Занятия','studentScheduleCard'],['📚','Курсы','studentCoursesCard'],['💬','Чат','courseChatCard'],['🎯','Фокус','iqTools']];
-const bar=document.createElement('nav');bar.id='iqBar';bar.setAttribute('aria-label','Быстрая навигация');
-bar.innerHTML=NAV.map(n=>'<button data-go="'+n[2]+'"><b>'+n[0]+'</b>'+n[1]+'</button>').join('');document.body.appendChild(bar);
-bar.onclick=e=>{const b=e.target.closest('button'),t=b&&document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.go===e.target.id))}),{rootMargin:'-30% 0px -60% 0px'});
-NAV.forEach(n=>{const t=document.getElementById(n[2]);t&&io.observe(t)});
-let lastK=key('');
-function sync(){const k=key('');if(k!==lastK){lastK=k;render()}
- const logged=!ub.classList.contains('hidden');card.classList.toggle('hidden',!logged);
- const on=logged&&!!anchor.offsetParent;bar.classList.toggle('show',on);document.body.classList.toggle('iq-has-bar',on)}
-setInterval(sync,800);render();sync();
-})();
-</script>
-<script>
-(function(){
-const KZ={'Инструменты ученика':'Оқушы құралдары','Цели':'Мақсаттар','Заметки':'Жазбалар','Дедлайн':'Мерзім','Обзор':'Шолу','Занятия':'Сабақтар','Курсы':'Курстар','Работа · 25 минут':'Жұмыс · 25 минут','Перерыв · 5 минут':'Үзіліс · 5 минут','Старт':'Бастау','Пауза':'Кідірту','Сброс':'Қайта бастау','Сессий сегодня:':'Бүгінгі сессиялар:','Серия дней с выполненной целью:':'Мақсат орындалған күндер қатары:','Целей пока нет — добавь первую.':'Әзірге мақсат жоқ — біріншісін қос.','Хранится только на этом устройстве':'Тек осы құрылғыда сақталады','Укажи дату ближайшего тура или экзамена':'Жақын тур немесе емтихан күнін көрсет','Сегодня!':'Бүгін!','Дата прошла':'Күн өтіп кетті',' дн.':' күн','Новая цель на сегодня':'Бүгінге жаңа мақсат','Формулы, ошибки, идеи — сохраняется само':'Формулалар, қателер, идеялар — өзі сақталады','Добавить':'Қосу','Удалить':'Жою','Быстрая навигация':'Жылдам навигация'};
-const TOAST={'Сессия завершена. Отдохни 5 минут.':'Сессия аяқталды. 5 минут демал.','Перерыв окончен. Пора заниматься!':'Үзіліс аяқталды. Оқуға кірісетін уақыт!'};
-const kz=()=>typeof dashboardLanguage!=='undefined'&&dashboardLanguage==='kz';
-const T=(s,on)=>{if(on)for(const k in KZ)s=s.split(k).join(KZ[k]);return s};
-function tr(root,on){
- const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
- while(n=w.nextNode()){const o=n.__ru??(n.__ru=n.nodeValue),v=T(o,on);if(n.nodeValue!==v)n.nodeValue=v}
- [root,...root.querySelectorAll('[placeholder],[aria-label]')].forEach(e=>['placeholder','aria-label'].forEach(a=>{
-  if(!e.hasAttribute(a))return;const k='ru'+a.replace('-','');const o=e.dataset[k]??(e.dataset[k]=e.getAttribute(a));e.setAttribute(a,T(o,on))}))}
-const a0=window.alert;window.alert=m=>a0(kz()&&TOAST[m]?TOAST[m]:m);
-addEventListener('offline',()=>alert(kz()?'Интернет жоқ. Деректер жаңартылмайды.':'Нет интернета. Данные не обновятся.'));
-addEventListener('online',()=>alert(kz()?'Байланыс қалпына келді.':'Связь восстановлена.'));
-const bar=document.getElementById('iqBar');bar&&bar.addEventListener('click',()=>navigator.vibrate&&navigator.vibrate(8));
-const R=document.documentElement;
-function metrics(){const h=document.querySelector('header'),s=document.querySelector('.lms-sidebar');
- R.style.setProperty('--iq-h',(h&&getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px');
- R.style.setProperty('--iq-s',(s&&s.offsetParent&&getComputedStyle(s).position==='sticky'?s.offsetHeight:0)+'px')}
-addEventListener('resize',metrics);addEventListener('orientationchange',metrics);
-setInterval(()=>{metrics();const on=kz();['iqTools','iqBar'].forEach(id=>{const e=document.getElementById(id);e&&tr(e,on)})},600);
-metrics();
-})();
-</script>
-<script>
-/* ===== Смена курсов: ученик отправляет запрос, директор одобряет ===== */
-(function(){
-const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LG=l=>l==='kz'?'ҚАЗ':'RU',ST={pending:'Ожидает',approved:'Одобрено',rejected:'Отклонено'};
-const nm=c=>typeof courseTitle==='function'?courseTitle(c):(c.title_ru||c.code);
-const NOTICE='<h3>Смена курсов</h3><div class="iq-note">Раздел заработает после установки обновления базы данных (файл course_changes.sql).</div>';
-const SEL='*, course:courses!course_id(code,title_ru,title_kz,language)';
-/* ---------- ученик ---------- */
-(function(){
-const cc=document.getElementById('studentCoursesCard');if(!cc||typeof sb==='undefined')return;
-const card=document.createElement('div');card.className='card';card.id='iqChanges';cc.insertAdjacentElement('afterend',card);
-const lk=document.querySelector('.lms-nav-link[href="#studentCoursesCard"]');
-if(lk){const a=document.createElement('a');a.className='lms-nav-link';a.href='#iqChanges';a.textContent='Смена курсов';lk.insertAdjacentElement('afterend',a)}
-let reqs=[],cat=[],sig='',tk=0,broken=false;
-const sigNow=()=>JSON.stringify([broken,currentProfile.language,(studentEnrollments||[]).map(e=>e.course_id),reqs.map(r=>[r.id,r.status]),cat.length]);
-const desc=r=>r.kind==='switch_language'?'Перейти в '+LG(r.to_language)+'-поток':(r.kind==='leave'?'Выйти из курса: ':'Добавить курс: ')+E(r.course?nm(r.course):'—');
-function render(){
- if(broken){card.innerHTML=NOTICE;return}
- const p=currentProfile,mine=studentEnrollments||[],ids=new Set(mine.map(e=>String(e.course_id)));
- const pend=reqs.filter(r=>r.status==='pending'),hasP=(k,c,l)=>pend.some(r=>r.kind===k&&String(r.course_id||'')===String(c||'')&&(r.to_language||'')===(l||''));
- const only=new Set(cat.filter(c=>c.language==='kz').map(c=>c.code));cat.forEach(c=>{if(c.language==='ru')only.delete(c.code)});
- const free=cat.filter(c=>!ids.has(String(c.id))&&!hasP('join',c.id)&&(c.language===p.language||only.has(c.code)));
- const other=p.language==='kz'?'ru':'kz',N='style="text-align:left;margin:2px 0 0"';
- card.innerHTML='<h3>Смена курсов</h3><div class="iq-note" style="text-align:left;margin:0 0 12px">Любое изменение вступает в силу только после одобрения директора.</div>'+
- '<input class="input" id="iqReason" maxlength="200" placeholder="Причина (необязательно)" style="margin-bottom:8px">'+
- '<div class="iq-ch-row"><div><b>Языковая группа</b><div class="iq-note" '+N+'>Сейчас: '+LG(p.language)+'-поток</div></div><button class="btn btn-sm btn-outline" data-a="lang"'+(hasP('switch_language','',other)?' disabled':'')+'>В '+LG(other)+'-поток</button></div>'+
- mine.map(e=>e.courses?'<div class="iq-ch-row"><span>'+E(nm(e.courses))+'</span><button class="btn btn-sm btn-outline" data-a="leave" data-c="'+E(e.course_id)+'"'+(hasP('leave',e.course_id)?' disabled':'')+'>Выйти</button></div>':'').join('')+
- '<div class="iq-ch-row"><select class="input" id="iqJoin"><option value="">Добавить курс…</option>'+free.map(c=>'<option value="'+E(c.id)+'">'+E(nm(c))+' · '+LG(c.language)+'</option>').join('')+'</select><button class="btn btn-sm" data-a="join">Запросить</button></div>'+
- (reqs.length?'<h4 style="margin:16px 0 6px">Мои запросы</h4>'+reqs.map(r=>'<div class="iq-ch-row"><span>'+desc(r)+'<span class="iq-note" style="display:block;'+N.slice(7,-1)+'">'+E(r.reason||'')+(r.director_note?' · Директор: '+E(r.director_note):'')+'</span></span><span class="iq-st iq-'+r.status+'">'+ST[r.status]+'</span>'+(r.status==='pending'?'<button class="btn btn-sm btn-outline" data-a="cancel" data-i="'+r.id+'" aria-label="Отменить запрос">✕</button>':'')+'</div>').join(''):'')}
-async function load(){
- const p=currentProfile;if(!p||p.role!=='student')return;
- const [a,b]=await Promise.all([sb.from('course_change_requests').select(SEL).eq('student_id',p.id).order('created_at',{ascending:false}).limit(15),
-  cat.length?{data:cat}:sb.from('courses').select('id,code,title_ru,title_kz,language,status').eq('status','active').order('id')]);
- if(a.error){broken=true;sig=sigNow();render();return}
- const old=reqs;reqs=a.data||[];cat=b.data||cat;broken=false;
- const was=r=>old.some(o=>o.id===r.id&&o.status==='pending');
- if(reqs.some(r=>r.status==='approved'&&was(r))){alert('Директор одобрил запрос. Обновляю кабинет…');setTimeout(()=>location.reload(),1200);return}
- if(reqs.some(r=>r.status==='rejected'&&was(r)))alert('Директор отклонил запрос.');
- const s=sigNow();if(s!==sig){sig=s;render()}}
-card.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,p=currentProfile;
- if(a==='cancel'){const {error}=await sb.from('course_change_requests').delete().eq('id',b.dataset.i);if(error)alert('Не удалось отменить: '+error.message);return load()}
- const reason=(document.getElementById('iqReason').value||'').trim().slice(0,200)||null;let row;
- if(a==='lang')row={kind:'switch_language',to_language:p.language==='kz'?'ru':'kz'};
- if(a==='leave')row={kind:'leave',course_id:b.dataset.c};
- if(a==='join'){const v=document.getElementById('iqJoin').value;if(!v){alert('Выбери курс из списка.');return}row={kind:'join',course_id:v}}
- b.disabled=true;
- const {error}=await sb.from('course_change_requests').insert({student_id:p.id,reason,...row});
- alert(error?(error.code==='23505'?'Такой запрос уже отправлен.':'Не удалось отправить: '+error.message):'Запрос отправлен директору.');
- load()});
-setInterval(()=>{const p=currentProfile;if(!p||p.role!=='student'||!cc.offsetParent||document.hidden)return;
- if(tk++%16===0)load();const s=sigNow();if(s!==sig){sig=s;render()}},1500);
-})();
-/* ---------- директор ---------- */
-(function(){
-const nav=document.querySelector('[onclick*="switchDirTab(\'blocked\'"]'),after=document.getElementById('dirTab-blocked');
-if(!nav||!after||typeof sb==='undefined'||typeof switchDirTab!=='function')return;
-const btn=document.createElement('button');btn.className='tab-btn';btn.textContent='Смена курсов';nav.insertAdjacentElement('afterend',btn);
-const panel=document.createElement('div');panel.className='card hidden';panel.id='dirTab-changes';after.insertAdjacentElement('afterend',panel);
-const o=window.switchDirTab;window.switchDirTab=function(){panel.classList.add('hidden');return o.apply(this,arguments)};
-btn.onclick=()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
- ['apps','students','tutors','blocked'].forEach(t=>document.getElementById('dirTab-'+t).classList.add('hidden'));panel.classList.remove('hidden');load()};
-const desc=r=>r.kind==='switch_language'?'Сменить языковую группу: '+LG(r.student&&r.student.language)+' → '+LG(r.to_language)+'. Тьюторов нужно будет назначить заново.':(r.kind==='leave'?'Выйти из курса: ':'Добавить курс: ')+E(r.course?nm(r.course):'—');
-async function count(){const {count:n,error}=await sb.from('course_change_requests').select('id',{count:'exact',head:true}).eq('status','pending');
- if(!error)btn.textContent='Смена курсов'+(n?' ('+n+')':'')}
-async function load(){
- panel.innerHTML='<h3 style="margin-bottom:8px">Запросы на смену курсов</h3><div id="iqDirList">Загрузка…</div>';
- const {data,error}=await sb.from('course_change_requests').select(SEL+', student:profiles!student_id(full_name,email,language)').eq('status','pending').order('created_at');
- const box=panel.querySelector('#iqDirList');
- if(error){panel.innerHTML=NOTICE;return}
- box.innerHTML=(data||[]).map(r=>'<div class="iq-ch-row" style="align-items:flex-start"><div><b>'+E(r.student&&r.student.full_name||'—')+'</b> <span class="iq-note" style="display:inline">'+E(r.student&&r.student.email||'')+'</span><div>'+desc(r)+'</div>'+(r.reason?'<div class="iq-note" style="text-align:left">Причина: '+E(r.reason)+'</div>':'')+'</div><div class="iq-row"><button class="btn btn-sm" data-d="1" data-i="'+r.id+'">Одобрить</button><button class="btn btn-sm btn-outline" data-d="0" data-i="'+r.id+'">Отклонить</button></div></div>').join('')||'<div class="iq-note">Новых запросов нет.</div>';
- count()}
-panel.addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b)return;b.disabled=true;
- const ok=b.dataset.d==='1',{error}=await sb.rpc('decide_course_change',{p_id:+b.dataset.i,p_approve:ok});
- alert(error?'Ошибка: '+error.message:ok?'Запрос одобрен, курсы ученика обновлены.':'Запрос отклонён.');
- await load();if(!error&&typeof loadDirectorStudents==='function')loadDirectorStudents()});
-let tk=0;setInterval(()=>{if(btn.offsetParent&&!document.hidden&&tk++%20===0)count()},1500);
-})();
-})();
-</script>
-</body>
+    <script>
+      (function () {
+        const ub = document.getElementById('userBar'), anchor = document.getElementById('courseChatCard'); if (!ub || !anchor) return;
+        const T0 = document.title;
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+        const day = (o = 0) => {const d = new Date(); d.setDate(d.getDate() + o); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')};
+        const key = k => 'iqt_' + ((typeof currentProfile !== 'undefined' && currentProfile && currentProfile.id) || 'guest') + '_' + k;
+        const J = (k, d) => {try {const v = JSON.parse(localStorage.getItem(key(k))); return v == null ? d : v} catch (e) {return d} };
+        const S = (k, v) => {try {localStorage.setItem(key(k), JSON.stringify(v))} catch (e) { } };
+        const card = document.createElement('div'); card.id = 'iqTools'; card.className = 'card iq-tools hidden';
+        card.innerHTML = '<h3>Инструменты ученика</h3><div class="iq-tabs">' + [['focus', 'Фокус'], ['goals', 'Цели'], ['notes', 'Заметки'], ['date', 'Дедлайн']].map((x, i) => '<button data-t="' + x[0] + '"' + (i ? '' : ' class="on"') + '>' + x[1] + '</button>').join('') + '</div><div id="iqPane"></div>';
+        (document.querySelector('.sites-card') || anchor).insertAdjacentElement('afterend', card);
+        const pane = card.querySelector('#iqPane');
+        let tab = 'focus', mode = 'work', left = 1500, end = 0, tm = 0;
+        const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        function paintTimer() {const c = document.getElementById('iqClk'); if (!c) return; c.textContent = fmt(left); document.getElementById('iqMode').textContent = mode === 'work' ? 'Работа · 25 минут' : 'Перерыв · 5 минут'; document.getElementById('iqGo').textContent = tm ? 'Пауза' : 'Старт'}
+        function tick() {
+          left = Math.max(0, Math.round((end - Date.now()) / 1000)); if (tm) document.title = fmt(left) + ' · IQ.Future'; paintTimer(); if (left > 0) return;
+          clearInterval(tm); tm = 0; document.title = T0;
+          if (mode === 'work') {const p = J('pomo', {d: day(), n: 0}); S('pomo', {d: day(), n: (p.d === day() ? p.n : 0) + 1})}
+          navigator.vibrate && navigator.vibrate([200, 100, 200]);
+          alert(mode === 'work' ? 'Сессия завершена. Отдохни 5 минут.' : 'Перерыв окончен. Пора заниматься!');
+          mode = mode === 'work' ? 'rest' : 'work'; left = mode === 'work' ? 1500 : 300; render()
+        }
+        function toggle() {if (tm) {clearInterval(tm); tm = 0; document.title = T0} else {end = Date.now() + left * 1000; tm = setInterval(tick, 500)} paintTimer()}
+        function reset() {clearInterval(tm); tm = 0; document.title = T0; mode = 'work'; left = 1500; render()}
+        function goals() {
+          const g = J('goals', {d: day(), items: [], streak: 0, last: ''});
+          if (g.d !== day()) {g.items = g.items.filter(x => !x.x); g.d = day(); S('goals', g)}
+          if (g.streak && g.last !== day() && g.last !== day(-1)) {g.streak = 0; S('goals', g)} return g
+        }
+        function render() {
+          card.querySelectorAll('.iq-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+          if (tab === 'focus') {
+            const p = J('pomo', {d: day(), n: 0});
+            pane.innerHTML = '<div class="iq-clock" id="iqClk"></div><div class="iq-note" id="iqMode"></div><div class="iq-row" style="margin-top:12px"><button class="btn" id="iqGo" data-a="go"></button><button class="btn btn-outline" data-a="rs">Сброс</button></div><div class="iq-note">Сессий сегодня: <b>' + (p.d === day() ? p.n : 0) + '</b></div>'; paintTimer()
+          }
+          else if (tab === 'goals') {
+            const g = goals();
+            pane.innerHTML = '<div class="iq-note" style="margin:0 0 10px">Серия дней с выполненной целью: <b>' + g.streak + '</b></div><div class="iq-row"><input id="iqNew" maxlength="80" placeholder="Новая цель на сегодня"><button class="btn" data-a="add" aria-label="Добавить">+</button></div>' +
+              (g.items.map((x, i) => '<div class="iq-goal' + (x.x ? ' done' : '') + '"><input type="checkbox" data-a="chk" data-i="' + i + '"' + (x.x ? ' checked' : '') + '><span>' + esc(x.t) + '</span><button class="btn btn-outline btn-sm" data-a="del" data-i="' + i + '" aria-label="Удалить">✕</button></div>').join('') || '<div class="iq-note">Целей пока нет — добавь первую.</div>')
+          }
+          else if (tab === 'notes') {
+            pane.innerHTML = '<textarea id="iqNotes" maxlength="5000" placeholder="Формулы, ошибки, идеи — сохраняется само"></textarea><div class="iq-note">Хранится только на этом устройстве</div>';
+            const t = document.getElementById('iqNotes'); t.value = J('notes', ''); t.oninput = () => S('notes', t.value)
+          }
+          else {
+            pane.innerHTML = '<input type="date" id="iqDate" value="' + esc(J('deadline', '')) + '"><div class="iq-clock" id="iqLeft" style="font-size:40px"></div><div class="iq-note">Укажи дату ближайшего тура или экзамена</div>';
+            const f = () => {
+              const v = document.getElementById('iqDate').value, o = document.getElementById('iqLeft'); S('deadline', v);
+              if (!v) {o.textContent = '—'; return } const n = Math.round((new Date(v) - new Date(day())) / 864e5); o.textContent = n > 0 ? n + ' дн.' : n === 0 ? 'Сегодня!' : 'Дата прошла'
+            };
+            document.getElementById('iqDate').onchange = f; f()
+          }
+        }
+        card.querySelector('.iq-tabs').onclick = e => {const b = e.target.closest('button'); if (b) {tab = b.dataset.t; render()} };
+        pane.addEventListener('click', e => {
+          const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+          if (a === 'go') return toggle(); if (a === 'rs') return reset();
+          const g = goals(), i = +b.dataset.i;
+          if (a === 'add') {const v = document.getElementById('iqNew').value.trim(); if (v && g.items.length < 30) g.items.push({t: v, x: 0})}
+          if (a === 'del') g.items.splice(i, 1);
+          if (a === 'chk') {const it = g.items[i]; it.x = it.x ? 0 : 1; if (it.x && g.last !== day()) {g.streak = g.last === day(-1) ? g.streak + 1 : 1; g.last = day()} }
+          S('goals', g); render()
+        });
+        pane.addEventListener('keydown', e => {if (e.key === 'Enter' && e.target.id === 'iqNew') {const b = pane.querySelector('[data-a=add]'); b && b.click()} });
+        /* нижняя навигация для телефонов */
+        const NAV = [['🏠', 'Обзор', 'studentProfileBar'], ['🗓', 'Занятия', 'studentScheduleCard'], ['📚', 'Курсы', 'studentCoursesCard'], ['💬', 'Чат', 'courseChatCard'], ['🎯', 'Фокус', 'iqTools']];
+        const bar = document.createElement('nav'); bar.id = 'iqBar'; bar.setAttribute('aria-label', 'Быстрая навигация');
+        bar.innerHTML = NAV.map(n => '<button data-go="' + n[2] + '"><b>' + n[0] + '</b>' + n[1] + '</button>').join(''); document.body.appendChild(bar);
+        bar.onclick = e => {const b = e.target.closest('button'), t = b && document.getElementById(b.dataset.go); if (t) t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'})};
+        const io = new IntersectionObserver(es => es.forEach(e => {if (e.isIntersecting) bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.go === e.target.id))}), {rootMargin: '-30% 0px -60% 0px'});
+        NAV.forEach(n => {const t = document.getElementById(n[2]); t && io.observe(t)});
+        let lastK = key('');
+        function sync() {
+          const k = key(''); if (k !== lastK) {lastK = k; render()}
+          const logged = !ub.classList.contains('hidden'); card.classList.toggle('hidden', !logged);
+          const on = logged && !!anchor.offsetParent; bar.classList.toggle('show', on); document.body.classList.toggle('iq-has-bar', on)
+        }
+        setInterval(sync, 800); render(); sync();
+      })();
+    </script>
+    <script>
+      (function () {
+        const KZ = {'Инструменты ученика': 'Оқушы құралдары', 'Цели': 'Мақсаттар', 'Заметки': 'Жазбалар', 'Дедлайн': 'Мерзім', 'Обзор': 'Шолу', 'Занятия': 'Сабақтар', 'Курсы': 'Курстар', 'Работа · 25 минут': 'Жұмыс · 25 минут', 'Перерыв · 5 минут': 'Үзіліс · 5 минут', 'Старт': 'Бастау', 'Пауза': 'Кідірту', 'Сброс': 'Қайта бастау', 'Сессий сегодня:': 'Бүгінгі сессиялар:', 'Серия дней с выполненной целью:': 'Мақсат орындалған күндер қатары:', 'Целей пока нет — добавь первую.': 'Әзірге мақсат жоқ — біріншісін қос.', 'Хранится только на этом устройстве': 'Тек осы құрылғыда сақталады', 'Укажи дату ближайшего тура или экзамена': 'Жақын тур немесе емтихан күнін көрсет', 'Сегодня!': 'Бүгін!', 'Дата прошла': 'Күн өтіп кетті', ' дн.': ' күн', 'Новая цель на сегодня': 'Бүгінге жаңа мақсат', 'Формулы, ошибки, идеи — сохраняется само': 'Формулалар, қателер, идеялар — өзі сақталады', 'Добавить': 'Қосу', 'Удалить': 'Жою', 'Быстрая навигация': 'Жылдам навигация'};
+        const TOAST = {'Сессия завершена. Отдохни 5 минут.': 'Сессия аяқталды. 5 минут демал.', 'Перерыв окончен. Пора заниматься!': 'Үзіліс аяқталды. Оқуға кірісетін уақыт!'};
+        const kz = () => typeof dashboardLanguage !== 'undefined' && dashboardLanguage === 'kz';
+        const T = (s, on) => {if (on) for (const k in KZ) s = s.split(k).join(KZ[k]); return s};
+        function tr(root, on) {
+          const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+          while (n = w.nextNode()) {const o = n.__ru ?? (n.__ru = n.nodeValue), v = T(o, on); if (n.nodeValue !== v) n.nodeValue = v}
+          [root, ...root.querySelectorAll('[placeholder],[aria-label]')].forEach(e => ['placeholder', 'aria-label'].forEach(a => {
+            if (!e.hasAttribute(a)) return; const k = 'ru' + a.replace('-', ''); const o = e.dataset[k] ?? (e.dataset[k] = e.getAttribute(a)); e.setAttribute(a, T(o, on))
+          }))
+        }
+        const a0 = window.alert; window.alert = m => a0(kz() && TOAST[m] ? TOAST[m] : m);
+        addEventListener('offline', () => alert(kz() ? 'Интернет жоқ. Деректер жаңартылмайды.' : 'Нет интернета. Данные не обновятся.'));
+        addEventListener('online', () => alert(kz() ? 'Байланыс қалпына келді.' : 'Связь восстановлена.'));
+        const bar = document.getElementById('iqBar'); bar && bar.addEventListener('click', () => navigator.vibrate && navigator.vibrate(8));
+        const R = document.documentElement;
+        function metrics() {
+          const h = document.querySelector('header'), s = document.querySelector('.lms-sidebar');
+          R.style.setProperty('--iq-h', (h && getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0) + 'px');
+          R.style.setProperty('--iq-s', (s && s.offsetParent && getComputedStyle(s).position === 'sticky' ? s.offsetHeight : 0) + 'px')
+        }
+        addEventListener('resize', metrics); addEventListener('orientationchange', metrics);
+        setInterval(() => {metrics(); const on = kz();['iqTools', 'iqBar'].forEach(id => {const e = document.getElementById(id); e && tr(e, on)})}, 600);
+        metrics();
+      })();
+    </script>
+    <script>
+      /* ===== Смена курсов: ученик отправляет запрос, директор одобряет (RU / ҚАЗ + защита правил) ===== */
+      (function () {
+        const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+        const isKz = () => typeof dashboardLanguage !== 'undefined' && dashboardLanguage === 'kz';
+        const L = (ru, kz) => isKz() ? kz : ru;
+        const LG = l => l === 'kz' ? 'ҚАЗ' : 'RU';
+        const ST = s => ({
+          pending: L('Ожидает', 'Күтілуде'),
+          approved: L('Одобрено', 'Мақұлданды'),
+          rejected: L('Отклонено', 'Қабылданбады')
+        }[s] || s);
+        const nm = c => typeof courseTitle === 'function' ? courseTitle(c) : (c.title_ru || c.code);
+        const SEL = '*, course:courses!course_id(code,title_ru,title_kz,language,category)';
 
-</html>
+        /* ---------- ученик ---------- */
+        (function () {
+          const cc = document.getElementById('studentCoursesCard'); if (!cc || typeof sb === 'undefined') return;
+          const card = document.createElement('div'); card.className = 'card'; card.id = 'iqChanges'; cc.insertAdjacentElement('afterend', card);
+          const lk = document.querySelector('.lms-nav-link[href="#studentCoursesCard"]');
+          let navLink = null;
+          if (lk) {navLink = document.createElement('a'); navLink.className = 'lms-nav-link'; navLink.href = '#iqChanges'; navLink.textContent = 'Смена курсов'; lk.insertAdjacentElement('afterend', navLink)}
+
+          let reqs = [], cat = [], sig = '', tk = 0, broken = false;
+          const sigNow = () => JSON.stringify([isKz(), broken, currentProfile.language, (studentEnrollments || []).map(e => e.course_id), reqs.map(r => [r.id, r.status]), cat.length]);
+          const desc = r => r.kind === 'switch_language'
+            ? L('Перейти в ' + LG(r.to_language) + '-поток', LG(r.to_language) + '-легіне ауысу')
+            : (r.kind === 'leave' ? L('Выйти из курса: ', 'Курстан шығу: ') : L('Добавить курс: ', 'Курс қосу: ')) + E(r.course ? nm(r.course) : '—');
+
+          function render() {
+            if (navLink) navLink.textContent = L('Смена курсов', 'Курстарды ауыстыру');
+            if (broken) {
+              card.innerHTML = `<h3>${L('Смена курсов', 'Курстарды ауыстыру')}</h3><div class="iq-note">${L('Раздел заработает после обновления базы данных.', 'Бөлім дерекқор жаңартылғаннан кейін іске қосылады.')}</div>`;
+              return;
+            }
+            const p = currentProfile, mine = studentEnrollments || [], ids = new Set(mine.map(e => String(e.course_id)));
+            const pend = reqs.filter(r => r.status === 'pending'), hasP = (k, c, l) => pend.some(r => r.kind === k && String(r.course_id || '') === String(c || '') && (r.to_language || '') === (l || ''));
+            const hasProfileCourse = mine.some(e => e.courses?.category === 'profile');
+            const hasPendingProfileJoin = pend.some(r => r.kind === 'join' && r.course?.category === 'profile');
+            const blockNewProfile = hasProfileCourse || hasPendingProfileJoin;
+
+            const only = new Set(cat.filter(c => c.language === 'kz').map(c => c.code)); cat.forEach(c => {if (c.language === 'ru') only.delete(c.code)});
+            const free = cat.filter(c => {
+              if (ids.has(String(c.id)) || hasP('join', c.id)) return false;
+              if (typeof isRuKzOnly === 'function' && isRuKzOnly(c)) return false;
+              return c.language === p.language || only.has(c.code);
+            });
+            const other = p.language === 'kz' ? 'ru' : 'kz', N = 'style="text-align:left;margin:2px 0 0"';
+
+            const coursesHtml = mine.map(e => {
+              if (!e.courses) return '';
+              const isMandatory = e.courses.category === 'mandatory';
+              return '<div class="iq-ch-row"><span>' + E(nm(e.courses)) + '</span>' +
+                (isMandatory
+                  ? '<span class="iq-note" style="margin:0">' + L('Обязательный', 'Міндетті') + '</span>'
+                  : '<button class="btn btn-sm btn-outline" data-a="leave" data-c="' + E(e.course_id) + '"' + (hasP('leave', e.course_id) ? ' disabled' : '') + '>' + L('Выйти', 'Шығу') + '</button>') +
+                '</div>';
+            }).join('');
+
+            const optionsHtml = free.map(c => {
+              const isProf = c.category === 'profile';
+              const disabled = isProf && blockNewProfile;
+              const suffix = isProf && blockNewProfile ? L(' (уже есть профильный)', ' (бейіндік пән бар)') : '';
+              return '<option value="' + E(c.id) + '"' + (disabled ? ' disabled' : '') + '>' + E(nm(c)) + ' · ' + LG(c.language) + suffix + '</option>';
+            }).join('');
+
+            card.innerHTML = '<h3>' + L('Смена курсов', 'Курстарды ауыстыру') + '</h3><div class="iq-note" style="text-align:left;margin:0 0 12px">' + L('Любое изменение вступает в силу только после одобрения директора.', 'Кез келген өзгеріс директор мақұлдағаннан кейін ғана күшіне енеді.') + '</div>' +
+              '<input class="input" id="iqReason" maxlength="200" placeholder="' + L('Причина (необязательно)', 'Себебі (міндетті емес)') + '" style="margin-bottom:8px">' +
+              '<div class="iq-ch-row"><div><b>' + L('Языковая группа', 'Тілдік топ') + '</b><div class="iq-note" ' + N + '>' + L('Сейчас: ', 'Қазір: ') + LG(p.language) + '-' + L('поток', 'легі') + '</div></div><button class="btn btn-sm btn-outline" data-a="lang"' + (hasP('switch_language', '', other) ? ' disabled' : '') + '>' + L('В ' + LG(other) + '-поток', LG(other) + '-легіне') + '</button></div>' +
+              coursesHtml +
+              '<div class="iq-ch-row"><select class="input" id="iqJoin"><option value="">' + L('Добавить курс…', 'Курс қосу…') + '</option>' + optionsHtml + '</select><button class="btn btn-sm" data-a="join">' + L('Запросить', 'Сұрау') + '</button></div>' +
+              (blockNewProfile ? '<div class="iq-note" style="text-align:left;margin:4px 0 0">' + L('Можно выбрать только 1 профильный предмет. Чтобы сменить его, сначала выйдите из текущего.', 'Тек 1 бейіндік пән таңдауға болады. Ауыстыру үшін алдымен қазіргісінен шығыңыз.') + '</div>' : '') +
+              (reqs.length ? '<h4 style="margin:16px 0 6px">' + L('Мои запросы', 'Менің сұраныстарым') + '</h4>' + reqs.map(r => '<div class="iq-ch-row"><span>' + desc(r) + '<span class="iq-note" style="display:block;' + N.slice(7, -1) + '">' + E(r.reason || '') + (r.director_note ? ' · ' + L('Директор: ', 'Директор: ') + E(r.director_note) : '') + '</span></span><span class="iq-st iq-' + r.status + '">' + ST(r.status) + '</span>' + (r.status === 'pending' ? '<button class="btn btn-sm btn-outline" data-a="cancel" data-i="' + r.id + '" aria-label="' + L('Отменить запрос', 'Сұранысты болдырмау') + '">✕</button>' : '') + '</div>').join('') : '');
+          }
+
+          async function load() {
+            const p = currentProfile; if (!p || p.role !== 'student') return;
+            const [a, b] = await Promise.all([sb.from('course_change_requests').select(SEL).eq('student_id', p.id).order('created_at', {ascending: false}).limit(15),
+            cat.length ? {data: cat} : sb.from('courses').select('id,code,title_ru,title_kz,language,category,status').eq('status', 'active').order('id')]);
+            if (a.error) {broken = true; sig = sigNow(); render(); return }
+            const old = reqs; reqs = a.data || []; cat = b.data || cat; broken = false;
+            const was = r => old.some(o => o.id === r.id && o.status === 'pending');
+            if (reqs.some(r => r.status === 'approved' && was(r))) {alert(L('Директор одобрил запрос. Обновляю кабинет…', 'Директор сұранысты мақұлдады. Кабинет жаңартылуда…')); setTimeout(() => location.reload(), 1200); return }
+            if (reqs.some(r => r.status === 'rejected' && was(r))) alert(L('Директор отклонил запрос.', 'Директор сұранысты қабылдамады.'));
+            const s = sigNow(); if (s !== sig) {sig = s; render()}
+          }
+
+          card.addEventListener('click', async e => {
+            const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, p = currentProfile;
+            if (a === 'cancel') {const {error} = await sb.from('course_change_requests').delete().eq('id', b.dataset.i); if (error) alert(L('Не удалось отменить: ', 'Болдырмау мүмкін болмады: ') + error.message); return load()}
+            const reason = (document.getElementById('iqReason').value || '').trim().slice(0, 200) || null; let row;
+            if (a === 'lang') row = {kind: 'switch_language', to_language: p.language === 'kz' ? 'ru' : 'kz'};
+            if (a === 'leave') row = {kind: 'leave', course_id: b.dataset.c};
+            if (a === 'join') {const v = document.getElementById('iqJoin').value; if (!v) {alert(L('Выбери курс из списка.', 'Тізімнен курсты таңдаңыз.')); return } row = {kind: 'join', course_id: v}}
+            b.disabled = true;
+            const {error} = await sb.from('course_change_requests').insert({student_id: p.id, reason, ...row});
+            if (error) b.disabled = false;
+            alert(error ? (error.code === '23505' ? L('Такой запрос уже отправлен.', 'Мұндай сұраныс жіберілген.') : L('Не удалось отправить: ', 'Жіберу мүмкін болмады: ') + error.message) : L('Запрос отправлен директору.', 'Сұраныс директорға жіберілді.'));
+            load()
+          });
+
+          setInterval(() => {
+            const p = currentProfile; if (!p || p.role !== 'student' || !cc.offsetParent || document.hidden) return;
+            if (tk++ % 16 === 0) load(); const s = sigNow(); if (s !== sig) {sig = s; render()}
+          }, 1500);
+        })();
+
+        /* ---------- директор ---------- */
+        (function () {
+          const nav = document.querySelector('[onclick*="switchDirTab(\'blocked\'"]'), after = document.getElementById('dirTab-blocked');
+          if (!nav || !after || typeof sb === 'undefined' || typeof switchDirTab !== 'function') return;
+          const btn = document.createElement('button'); btn.className = 'tab-btn'; btn.textContent = 'Смена курсов'; nav.insertAdjacentElement('afterend', btn);
+          const panel = document.createElement('div'); panel.className = 'card hidden'; panel.id = 'dirTab-changes'; after.insertAdjacentElement('afterend', panel);
+          const o = window.switchDirTab; window.switchDirTab = function () {panel.classList.add('hidden'); return o.apply(this, arguments)};
+          btn.onclick = () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+            ['apps', 'students', 'tutors', 'blocked'].forEach(t => document.getElementById('dirTab-' + t).classList.add('hidden')); panel.classList.remove('hidden'); load()
+          };
+          const desc = r => r.kind === 'switch_language'
+            ? L('Сменить языковую группу: ', 'Тілдік топты ауыстыру: ') + LG(r.student && r.student.language) + ' → ' + LG(r.to_language) + L('. Тьюторов нужно будет назначить заново.', '. Тьюторларды қайта тағайындау қажет болады.')
+            : (r.kind === 'leave' ? L('Выйти из курса: ', 'Курстан шығу: ') : L('Добавить курс: ', 'Курс қосу: ')) + E(r.course ? nm(r.course) : '—');
+          let lastPendingCount = 0;
+          function paintBtn() {btn.textContent = L('Смена курсов', 'Курстарды ауыстыру') + (lastPendingCount ? ' (' + lastPendingCount + ')' : '');}
+          async function count() {
+            const {count: n, error} = await sb.from('course_change_requests').select('id', {count: 'exact', head: true}).eq('status', 'pending');
+            if (!error) lastPendingCount = n || 0;
+            paintBtn();
+          }
+          async function load() {
+            panel.innerHTML = '<h3 style="margin-bottom:8px">' + L('Запросы на смену курсов', 'Курстарды ауыстыру сұраныстары') + '</h3><div id="iqDirList">' + L('Загрузка…', 'Жүктелуде…') + '</div>';
+            const {data, error} = await sb.from('course_change_requests').select(SEL + ', student:profiles!student_id(full_name,email,language)').eq('status', 'pending').order('created_at');
+            const box = panel.querySelector('#iqDirList');
+            if (error) {panel.innerHTML = '<h3>' + L('Запросы на смену курсов', 'Курстарды ауыстыру сұраныстары') + '</h3><div class="iq-note">' + E(error.message) + '</div>'; return }
+            box.innerHTML = (data || []).map(r => '<div class="iq-ch-row" style="align-items:flex-start"><div><b>' + E(r.student && r.student.full_name || '—') + '</b> <span class="iq-note" style="display:inline">' + E(r.student && r.student.email || '') + '</span><div>' + desc(r) + '</div>' + (r.reason ? '<div class="iq-note" style="text-align:left">' + L('Причина: ', 'Себебі: ') + E(r.reason) + '</div>' : '') + '</div><div class="iq-row"><button class="btn btn-sm" data-d="1" data-i="' + r.id + '">' + L('Одобрить', 'Мақұлдау') + '</button><button class="btn btn-sm btn-outline" data-d="0" data-i="' + r.id + '">' + L('Отклонить', 'Қабылдамау') + '</button></div></div>').join('') || '<div class="iq-note">' + L('Новых запросов нет.', 'Жаңа сұраныстар жоқ.') + '</div>';
+            count()
+          }
+          panel.addEventListener('click', async e => {
+            const b = e.target.closest('[data-d]'); if (!b) return; b.disabled = true;
+            const ok = b.dataset.d === '1', {error} = await sb.rpc('decide_course_change', {p_id: +b.dataset.i, p_approve: ok});
+            alert(error ? L('Ошибка: ', 'Қате: ') + error.message : ok ? L('Запрос одобрен, курсы ученика обновлены.', 'Сұраныс мақұлданды, оқушының курстары жаңартылды.') : L('Запрос отклонён.', 'Сұраныс қабылданбады.'));
+            await load(); if (!error && typeof loadDirectorStudents === 'function') loadDirectorStudents()
+          });
+          let tk = 0; setInterval(() => {if (btn.offsetParent && !document.hidden) {paintBtn(); if (tk++ % 20 === 0) count()} }, 1500);
+        })();
+      })();
+    </script>
