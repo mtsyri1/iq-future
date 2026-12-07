@@ -2717,6 +2717,14 @@ header{padding-top:env(safe-area-inset-top)}
  #userNameDisplay{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .role-badge{white-space:nowrap}
 }
+
+/* ===== iq: mobile 3 (course changes) ===== */
+.iq-ch-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--border)}
+.iq-ch-row>span:first-child,.iq-ch-row>div:first-child{flex:1;min-width:0;word-break:break-word}
+.iq-ch-row select{flex:1}
+.iq-st{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap;background:var(--blue-soft);color:var(--blue)}
+.iq-st.iq-approved{background:#d1fae5;color:#047857}.iq-st.iq-rejected{background:#fee2e2;color:#b91c1c}
+@media(max-width:640px){.iq-ch-row{flex-wrap:wrap}.iq-ch-row .btn{min-height:44px}}
 </style>
 </head>
 
@@ -5569,6 +5577,86 @@ function metrics(){const h=document.querySelector('header'),s=document.querySele
 addEventListener('resize',metrics);addEventListener('orientationchange',metrics);
 setInterval(()=>{metrics();const on=kz();['iqTools','iqBar'].forEach(id=>{const e=document.getElementById(id);e&&tr(e,on)})},600);
 metrics();
+})();
+</script>
+<script>
+/* ===== Смена курсов: ученик отправляет запрос, директор одобряет ===== */
+(function(){
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LG=l=>l==='kz'?'ҚАЗ':'RU',ST={pending:'Ожидает',approved:'Одобрено',rejected:'Отклонено'};
+const nm=c=>typeof courseTitle==='function'?courseTitle(c):(c.title_ru||c.code);
+const NOTICE='<h3>Смена курсов</h3><div class="iq-note">Раздел заработает после установки обновления базы данных (файл course_changes.sql).</div>';
+const SEL='*, course:courses!course_id(code,title_ru,title_kz,language)';
+/* ---------- ученик ---------- */
+(function(){
+const cc=document.getElementById('studentCoursesCard');if(!cc||typeof sb==='undefined')return;
+const card=document.createElement('div');card.className='card';card.id='iqChanges';cc.insertAdjacentElement('afterend',card);
+const lk=document.querySelector('.lms-nav-link[href="#studentCoursesCard"]');
+if(lk){const a=document.createElement('a');a.className='lms-nav-link';a.href='#iqChanges';a.textContent='Смена курсов';lk.insertAdjacentElement('afterend',a)}
+let reqs=[],cat=[],sig='',tk=0,broken=false;
+const sigNow=()=>JSON.stringify([broken,currentProfile.language,(studentEnrollments||[]).map(e=>e.course_id),reqs.map(r=>[r.id,r.status]),cat.length]);
+const desc=r=>r.kind==='switch_language'?'Перейти в '+LG(r.to_language)+'-поток':(r.kind==='leave'?'Выйти из курса: ':'Добавить курс: ')+E(r.course?nm(r.course):'—');
+function render(){
+ if(broken){card.innerHTML=NOTICE;return}
+ const p=currentProfile,mine=studentEnrollments||[],ids=new Set(mine.map(e=>String(e.course_id)));
+ const pend=reqs.filter(r=>r.status==='pending'),hasP=(k,c,l)=>pend.some(r=>r.kind===k&&String(r.course_id||'')===String(c||'')&&(r.to_language||'')===(l||''));
+ const only=new Set(cat.filter(c=>c.language==='kz').map(c=>c.code));cat.forEach(c=>{if(c.language==='ru')only.delete(c.code)});
+ const free=cat.filter(c=>!ids.has(String(c.id))&&!hasP('join',c.id)&&(c.language===p.language||only.has(c.code)));
+ const other=p.language==='kz'?'ru':'kz',N='style="text-align:left;margin:2px 0 0"';
+ card.innerHTML='<h3>Смена курсов</h3><div class="iq-note" style="text-align:left;margin:0 0 12px">Любое изменение вступает в силу только после одобрения директора.</div>'+
+ '<input class="input" id="iqReason" maxlength="200" placeholder="Причина (необязательно)" style="margin-bottom:8px">'+
+ '<div class="iq-ch-row"><div><b>Языковая группа</b><div class="iq-note" '+N+'>Сейчас: '+LG(p.language)+'-поток</div></div><button class="btn btn-sm btn-outline" data-a="lang"'+(hasP('switch_language','',other)?' disabled':'')+'>В '+LG(other)+'-поток</button></div>'+
+ mine.map(e=>e.courses?'<div class="iq-ch-row"><span>'+E(nm(e.courses))+'</span><button class="btn btn-sm btn-outline" data-a="leave" data-c="'+E(e.course_id)+'"'+(hasP('leave',e.course_id)?' disabled':'')+'>Выйти</button></div>':'').join('')+
+ '<div class="iq-ch-row"><select class="input" id="iqJoin"><option value="">Добавить курс…</option>'+free.map(c=>'<option value="'+E(c.id)+'">'+E(nm(c))+' · '+LG(c.language)+'</option>').join('')+'</select><button class="btn btn-sm" data-a="join">Запросить</button></div>'+
+ (reqs.length?'<h4 style="margin:16px 0 6px">Мои запросы</h4>'+reqs.map(r=>'<div class="iq-ch-row"><span>'+desc(r)+'<span class="iq-note" style="display:block;'+N.slice(7,-1)+'">'+E(r.reason||'')+(r.director_note?' · Директор: '+E(r.director_note):'')+'</span></span><span class="iq-st iq-'+r.status+'">'+ST[r.status]+'</span>'+(r.status==='pending'?'<button class="btn btn-sm btn-outline" data-a="cancel" data-i="'+r.id+'" aria-label="Отменить запрос">✕</button>':'')+'</div>').join(''):'')}
+async function load(){
+ const p=currentProfile;if(!p||p.role!=='student')return;
+ const [a,b]=await Promise.all([sb.from('course_change_requests').select(SEL).eq('student_id',p.id).order('created_at',{ascending:false}).limit(15),
+  cat.length?{data:cat}:sb.from('courses').select('id,code,title_ru,title_kz,language,status').eq('status','active').order('id')]);
+ if(a.error){broken=true;sig=sigNow();render();return}
+ const old=reqs;reqs=a.data||[];cat=b.data||cat;broken=false;
+ const was=r=>old.some(o=>o.id===r.id&&o.status==='pending');
+ if(reqs.some(r=>r.status==='approved'&&was(r))){alert('Директор одобрил запрос. Обновляю кабинет…');setTimeout(()=>location.reload(),1200);return}
+ if(reqs.some(r=>r.status==='rejected'&&was(r)))alert('Директор отклонил запрос.');
+ const s=sigNow();if(s!==sig){sig=s;render()}}
+card.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,p=currentProfile;
+ if(a==='cancel'){const {error}=await sb.from('course_change_requests').delete().eq('id',b.dataset.i);if(error)alert('Не удалось отменить: '+error.message);return load()}
+ const reason=(document.getElementById('iqReason').value||'').trim().slice(0,200)||null;let row;
+ if(a==='lang')row={kind:'switch_language',to_language:p.language==='kz'?'ru':'kz'};
+ if(a==='leave')row={kind:'leave',course_id:b.dataset.c};
+ if(a==='join'){const v=document.getElementById('iqJoin').value;if(!v){alert('Выбери курс из списка.');return}row={kind:'join',course_id:v}}
+ b.disabled=true;
+ const {error}=await sb.from('course_change_requests').insert({student_id:p.id,reason,...row});
+ alert(error?(error.code==='23505'?'Такой запрос уже отправлен.':'Не удалось отправить: '+error.message):'Запрос отправлен директору.');
+ load()});
+setInterval(()=>{const p=currentProfile;if(!p||p.role!=='student'||!cc.offsetParent||document.hidden)return;
+ if(tk++%16===0)load();const s=sigNow();if(s!==sig){sig=s;render()}},1500);
+})();
+/* ---------- директор ---------- */
+(function(){
+const nav=document.querySelector('[onclick*="switchDirTab(\'blocked\'"]'),after=document.getElementById('dirTab-blocked');
+if(!nav||!after||typeof sb==='undefined'||typeof switchDirTab!=='function')return;
+const btn=document.createElement('button');btn.className='tab-btn';btn.textContent='Смена курсов';nav.insertAdjacentElement('afterend',btn);
+const panel=document.createElement('div');panel.className='card hidden';panel.id='dirTab-changes';after.insertAdjacentElement('afterend',panel);
+const o=window.switchDirTab;window.switchDirTab=function(){panel.classList.add('hidden');return o.apply(this,arguments)};
+btn.onclick=()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+ ['apps','students','tutors','blocked'].forEach(t=>document.getElementById('dirTab-'+t).classList.add('hidden'));panel.classList.remove('hidden');load()};
+const desc=r=>r.kind==='switch_language'?'Сменить языковую группу: '+LG(r.student&&r.student.language)+' → '+LG(r.to_language)+'. Тьюторов нужно будет назначить заново.':(r.kind==='leave'?'Выйти из курса: ':'Добавить курс: ')+E(r.course?nm(r.course):'—');
+async function count(){const {count:n,error}=await sb.from('course_change_requests').select('id',{count:'exact',head:true}).eq('status','pending');
+ if(!error)btn.textContent='Смена курсов'+(n?' ('+n+')':'')}
+async function load(){
+ panel.innerHTML='<h3 style="margin-bottom:8px">Запросы на смену курсов</h3><div id="iqDirList">Загрузка…</div>';
+ const {data,error}=await sb.from('course_change_requests').select(SEL+', student:profiles!student_id(full_name,email,language)').eq('status','pending').order('created_at');
+ const box=panel.querySelector('#iqDirList');
+ if(error){panel.innerHTML=NOTICE;return}
+ box.innerHTML=(data||[]).map(r=>'<div class="iq-ch-row" style="align-items:flex-start"><div><b>'+E(r.student&&r.student.full_name||'—')+'</b> <span class="iq-note" style="display:inline">'+E(r.student&&r.student.email||'')+'</span><div>'+desc(r)+'</div>'+(r.reason?'<div class="iq-note" style="text-align:left">Причина: '+E(r.reason)+'</div>':'')+'</div><div class="iq-row"><button class="btn btn-sm" data-d="1" data-i="'+r.id+'">Одобрить</button><button class="btn btn-sm btn-outline" data-d="0" data-i="'+r.id+'">Отклонить</button></div></div>').join('')||'<div class="iq-note">Новых запросов нет.</div>';
+ count()}
+panel.addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b)return;b.disabled=true;
+ const ok=b.dataset.d==='1',{error}=await sb.rpc('decide_course_change',{p_id:+b.dataset.i,p_approve:ok});
+ alert(error?'Ошибка: '+error.message:ok?'Запрос одобрен, курсы ученика обновлены.':'Запрос отклонён.');
+ await load();if(!error&&typeof loadDirectorStudents==='function')loadDirectorStudents()});
+let tk=0;setInterval(()=>{if(btn.offsetParent&&!document.hidden&&tk++%20===0)count()},1500);
+})();
 })();
 </script>
 </body>
