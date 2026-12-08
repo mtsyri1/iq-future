@@ -2474,6 +2474,23 @@ header{padding-top:env(safe-area-inset-top)}
   <meta property="og:image" content="https://bolt.new/static/og_default.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+<style id="iqf-v2-css">
+    .sp-card{margin:0 0 16px;padding:14px 16px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface)}
+    .sp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:14px;color:var(--ink)}
+    .sp-head span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+    .sp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-top:1px solid var(--border);font-size:13px}
+    .sp-row b{flex:0 0 96px;font-size:12.5px;font-weight:700;color:var(--muted)}
+    .sp-row em{font-size:12.5px;color:var(--muted)}
+    .sp-item{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue-dark);font-size:12.5px;font-weight:700}
+    .sp-lang{padding:1px 7px;border-radius:999px;background:#fff;color:var(--blue-dark);font-size:10.5px;font-style:normal;font-weight:800}
+    .sp-lang.kz{background:var(--cyan-soft);color:#0b5d70}
+    .sp-note{margin:6px 0 0;padding:9px 11px;border:1px solid rgba(0,183,212,.28);border-radius:10px;background:var(--cyan-soft);color:#0b5d70;font-size:12.5px;font-weight:600;line-height:1.5}
+    .ls-wrap{display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:26px;padding-top:18px;border-top:1px solid var(--border-strong)}
+    .ls-wrap.hidden,.ls-item.hidden{display:none}
+    .ls-item{display:grid;gap:3px}
+    .ls-item b{font-size:26px;font-weight:800;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+    .ls-item span{font-size:12.5px;font-weight:600;color:var(--muted)}
+  </style>
 </head>
 
 <body>
@@ -2534,6 +2551,12 @@ header{padding-top:env(safe-area-inset-top)}
             <a href="#subjects" class="btn-outline" data-i18n="heroCtaSecondary">Смотреть направления</a>
             <button type="button" class="tutor-cta-link" onclick="openModal('tutor')" data-i18n="becomeTutor">Стать
               тьютором →</button>
+          </div>
+          <div class="ls-wrap hidden" id="liveStats">
+            <div class="ls-item"><b id="lsStudentsVal">0</b><span data-i18n="lsStudents">Активных учеников</span></div>
+            <div class="ls-item"><b id="lsFinalistsVal">0</b><span data-i18n="lsFinalists">Финалистов</span></div>
+            <div class="ls-item"><b id="lsTutorsVal">0</b><span data-i18n="lsTutors">Тьюторов</span></div>
+            <div class="ls-item"><b id="lsCoursesVal">0</b><span data-i18n="lsCourses">Активных курсов</span></div>
           </div>
         </div>
 
@@ -3083,7 +3106,7 @@ header{padding-top:env(safe-area-inset-top)}
         <div class="form-row">
           <div class="form-group">
             <label data-modal-i18n="appPhoneLabel">Номер телефона (WhatsApp) *</label>
-            <input class="form-control" id="appPhone" required placeholder="+7 777 123 45 67">
+            <input class="form-control" id="appPhone" required inputmode="tel" autocomplete="tel" placeholder="+7 (7XX) XXX-XX-XX">
           </div>
           <div class="form-group">
             <label data-modal-i18n="appEmailLabel">Электронная почта *</label>
@@ -3145,6 +3168,8 @@ header{padding-top:env(safe-area-inset-top)}
 
         <div class="kaz-note" data-modal-i18n="kazOnlyNote">История Казахстана, Логика и Английский язык проводятся только в казахском потоке — при любом выбранном языке вы будете записаны в группу (KAZ).</div>
 
+        <div class="sp-card" id="studyPlanCard" aria-live="polite"></div>
+
         <label class="consent"><input type="checkbox" required><span data-modal-i18n="consentLabel">Согласен(на) на
             обработку персональных данных и принимаю правила курса *</span></label>
         <button type="submit" id="applySubmitBtn" class="btn-primary" data-modal-i18n="appSubmit">Отправить заявку
@@ -3192,7 +3217,7 @@ header{padding-top:env(safe-area-inset-top)}
         <div class="form-row">
           <div class="form-group">
             <label data-modal-i18n="tutorPhoneLabel">Телефон (WhatsApp) *</label>
-            <input class="form-control" id="tutorPhone" required placeholder="+7 777 123 45 67">
+            <input class="form-control" id="tutorPhone" required inputmode="tel" autocomplete="tel" placeholder="+7 (7XX) XXX-XX-XX">
           </div>
           <div class="form-group">
             <label data-modal-i18n="tutorEmailLabel">Электронная почта *</label>
@@ -3588,6 +3613,10 @@ header{padding-top:env(safe-area-inset-top)}
     let currentLang = "ru";
     Object.assign(modalI18n.ru, {consentLabel: "Согласен(на) на обработку персональных данных и принимаю правила курса *", phoneInvalid: "Введи номер полностью: 11 цифр, например +7 777 123 45 67."});
     Object.assign(modalI18n.kz, {consentLabel: "Жеке деректерді өңдеуге келісемін және курс ережелерін қабылдаймын *", phoneInvalid: "Нөмірді толық енгіз: 11 сан, мысалы +7 777 123 45 67."});
+    Object.assign(modalI18n.ru, {spTitle: "Ваш учебный план", spStream: "Поток", spMandatory: "Обязательные", spProfile: "Профильный", spNoneM: "не выбраны", spNoneP: "не выбран", spRuNote: "Из выбранных: история Казахстана, английский и логика проходят на ҚАЗ и подключаются автоматически.", pwShort: "Пароль слишком короткий: минимум {n} символов.", pwMismatch: "Пароли не совпадают."});
+    Object.assign(modalI18n.kz, {spTitle: "Сіздің оқу жоспарыңыз", spStream: "Ағын", spMandatory: "Міндетті", spProfile: "Бейіндік", spNoneM: "таңдалмаған", spNoneP: "таңдалмаған", spRuNote: "Таңдалғандардың ішінде Қазақстан тарихы, ағылшын тілі және логика ҚАЗ тілінде өтеді және автоматты түрде қосылады.", pwShort: "Құпиясөз тым қысқа: кемінде {n} таңба.", pwMismatch: "Құпиясөздер сәйкес келмейді."});
+    Object.assign(i18n.ru, {lsStudents: "Активных учеников", lsFinalists: "Финалистов", lsTutors: "Тьюторов", lsCourses: "Активных курсов"});
+    Object.assign(i18n.kz, {lsStudents: "Белсенді оқушы", lsFinalists: "Финалист", lsTutors: "Тьютор", lsCourses: "Белсенді курс"});
     async function checkBlocked(phone, email) {
       const r = await sb.rpc("is_contact_blocked", {p_phone: phone, p_email: email});
       if (!r.error) return {phoneCheck: {error: null, data: r.data ? [1] : []}, emailCheck: {error: null, data: []}};
@@ -3632,6 +3661,9 @@ header{padding-top:env(safe-area-inset-top)}
       document.getElementById("ruBtn").classList.toggle("active", lang === "ru");
       document.getElementById("kzBtn").classList.toggle("active", lang === "kz");
       translateModal(lang);
+      renderStudyPlan();
+      refreshPasswordValidity();
+      renderPublicStats();
       renderPlanner();
       try {localStorage.setItem("iqf_lang", lang);} catch (e) { }
     }
@@ -3932,6 +3964,106 @@ header{padding-top:env(safe-area-inset-top)}
       });
     }
 
+    /* ===== IQF v2: учебный план, маска телефона, проверка пароля, живая статистика ===== */
+    function escapeHtml(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+    }
+
+    // +7 (7XX) XXX-XX-XX; понимает вставку 8777…, 7777…, +7777… и 10 цифр без кода страны
+    function formatKzPhone(raw, bulk) {
+      let d = String(raw || "").replace(/\D/g, "");
+      if (!d) return "";
+      if (bulk && d.length === 10 && d[0] === "7") d = "7" + d;
+      if (d[0] === "7" || d[0] === "8") d = d.slice(1);
+      d = d.slice(0, 10);
+      let out = "+7";
+      if (d.length) out += " (" + d.slice(0, 3);
+      if (d.length > 3) out += ") " + d.slice(3, 6);
+      if (d.length > 6) out += "-" + d.slice(6, 8);
+      if (d.length > 8) out += "-" + d.slice(8, 10);
+      return out;
+    }
+
+    function bindPhoneMask(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", e => {
+        const bulk = !e.inputType || /^(insertFromPaste|insertReplacementText|insertFromDrop)/.test(e.inputType);
+        el.value = formatKzPhone(el.value, bulk);
+      });
+    }
+
+    function passwordError(pwId, repeatId) {
+      const pw = document.getElementById(pwId);
+      if (!pw) return "";
+      const min = Number(pw.getAttribute("minlength")) || 6, m = modalI18n[currentLang];
+      if (pw.value.length < min) return m.pwShort.replace("{n}", min);
+      const rep = repeatId && document.getElementById(repeatId);
+      if (rep && rep.value !== pw.value) return m.pwMismatch;
+      return "";
+    }
+
+    function refreshPasswordValidity() {
+      [["appPassword", "appPasswordRepeat"], ["tutorPassword", "tutorPasswordRepeat"]].forEach(([id, rid]) => {
+        const pw = document.getElementById(id);
+        if (pw) pw.setCustomValidity(pw.value ? passwordError(id, rid) : "");
+      });
+    }
+
+    function renderStudyPlan() {
+      const box = document.getElementById("studyPlanCard"), langSel = document.getElementById("appLang");
+      if (!box || !langSel) return;
+      const m = modalI18n[currentLang], lang = langSel.value === "ru" ? "ru" : "kz";
+      const streamOf = code => (lang === "kz" || KAZ_ONLY_CODES.includes(code)) ? "kz" : "ru";
+      const tag = k => `<i class="sp-lang ${k}">${k === "kz" ? "ҚАЗ" : "RU"}</i>`;
+      const items = group => Array.from(document.querySelectorAll(group + " .select-chip.active"))
+        .map(b => `<span class="sp-item">${escapeHtml(b.textContent.replace(/\s+/g, " ").trim())}${tag(streamOf(b.dataset.val))}</span>`).join("");
+      const mand = items("#mandatoryChips"), prof = items("#profileChips");
+      box.innerHTML = `<div class="sp-head"><strong>${escapeHtml(m.spTitle)}</strong><span>${escapeHtml(m.spStream)}: ${tag(lang)}</span></div>`
+        + `<div class="sp-row"><b>${escapeHtml(m.spMandatory)}</b>${mand || `<em>${escapeHtml(m.spNoneM)}</em>`}</div>`
+        + `<div class="sp-row"><b>${escapeHtml(m.spProfile)}</b>${prof || `<em>${escapeHtml(m.spNoneP)}</em>`}</div>`
+        + (lang === "ru" ? `<p class="sp-note">${escapeHtml(m.spRuNote)}</p>` : "");
+    }
+
+    function initStudyPlan() {
+      document.getElementById("appLang")?.addEventListener("change", renderStudyPlan);
+      const obs = new MutationObserver(renderStudyPlan);
+      ["mandatoryChips", "profileChips"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, {subtree: true, attributes: true, attributeFilter: ["class"]});
+      });
+      bindPhoneMask("appPhone");
+      bindPhoneMask("tutorPhone");
+      ["appPassword", "tutorPassword"].forEach(id => document.getElementById(id)?.addEventListener("input", refreshPasswordValidity));
+      renderStudyPlan();
+      refreshPasswordValidity();
+    }
+
+    var publicStats = null;
+    async function loadPublicStats() {
+      try {
+        const {data, error} = await sb.rpc("get_public_stats");
+        if (error || !data || typeof data !== "object") return;
+        publicStats = data;
+        renderPublicStats();
+      } catch (e) { }
+    }
+
+    function renderPublicStats() {
+      const box = document.getElementById("liveStats");
+      if (!box) return;
+      let shown = 0;
+      [["lsStudentsVal", "students"], ["lsFinalistsVal", "finalists"], ["lsTutorsVal", "tutors"], ["lsCoursesVal", "courses"]].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const n = Number(publicStats && publicStats[key]) || 0;
+        el.textContent = n.toLocaleString(currentLang === "kz" ? "kk-KZ" : "ru-RU");
+        el.closest(".ls-item").classList.toggle("hidden", !n);
+        if (n) shown++;
+      });
+      box.classList.toggle("hidden", !shown);
+    }
+
     function normalizePhone(raw) {
       let digits = raw.replace(/\D/g, "");
       if (digits.startsWith("8") && digits.length === 11) digits = "7" + digits.slice(1);
@@ -3950,6 +4082,7 @@ header{padding-top:env(safe-area-inset-top)}
       const language = document.getElementById("appLang").value;
       const password = document.getElementById("appPassword").value;
       if (!/^7\d{10}$/.test(phone)) {alertBox.className = "alert-box error"; alertBox.textContent = modalI18n[currentLang].phoneInvalid; return;}
+      const pwErr = passwordError("appPassword", "appPasswordRepeat"); if (pwErr) {alertBox.className = "alert-box error"; alertBox.textContent = pwErr; return;}
 
       const mandatorySelected = Array.from(document.querySelectorAll("#mandatoryChips .select-chip.active")).map(b => b.dataset.val);
       const profileSelected = Array.from(document.querySelectorAll("#profileChips .select-chip.active")).map(b => b.dataset.val);
@@ -4047,6 +4180,7 @@ header{padding-top:env(safe-area-inset-top)}
       const language = document.getElementById("tutorLang").value;
       const password = document.getElementById("tutorPassword").value;
       if (!/^7\d{10}$/.test(phone)) {alertBox.className = "alert-box error"; alertBox.textContent = modalI18n[currentLang].phoneInvalid; return;}
+      const pwErr = passwordError("tutorPassword", "tutorPasswordRepeat"); if (pwErr) {alertBox.className = "alert-box error"; alertBox.textContent = pwErr; return;}
 
       btn.disabled = true;
       alertBox.className = "alert-box";
@@ -4148,6 +4282,8 @@ header{padding-top:env(safe-area-inset-top)}
     try {savedLang = localStorage.getItem("iqf_lang") || "ru";} catch (e) { }
     setLanguage(savedLang);
     initLandingInteractions();
+    initStudyPlan();
+    loadPublicStats();
   </script>
 <script>
 (function(){const b=document.createElement('div');b.id='iqProg';document.body.appendChild(b);let r=0;

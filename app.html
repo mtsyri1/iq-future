@@ -2953,6 +2953,36 @@
       }
     }
   </style>
+<style id="iqf-improvements-css">
+    .att-history{margin-top:14px;border-top:1px solid var(--border,#e8eaf6);padding-top:10px}
+    .att-history-title{font-size:13px;margin:0 0 8px}
+    .att-history-list{max-height:230px;overflow:auto;display:grid;gap:6px}
+    .att-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid var(--border,#e8eaf6);border-radius:10px;background:#fff}
+    .att-row-main{min-width:0;display:grid}
+    .att-row-main b{font-size:12.5px}
+    .att-row-main small{font-size:11px;color:var(--muted,#68708a);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .att-pill{flex:none;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;color:#68708a;background:#f0f2f7}
+    .att-pill.ok{color:#087a5a;background:#e8fbf3}
+    .att-pill.warn{color:#92400e;background:#fef3c7}
+    .att-pill.bad{color:#b91c1c;background:#fee2e2}
+    .att-history-empty{font-size:12.5px;color:var(--muted,#68708a);margin:0}
+    .dm-write-btn{margin-left:8px;padding:2px 9px!important;font-size:11px!important;line-height:1.5}
+    .hw-box.hw-done{opacity:.8;background:#e8fbf3}
+    .hw-done-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:4px 10px;border:1.5px solid #087a5a;border-radius:999px;background:#fff;color:#087a5a;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+    .hw-done-btn.on{background:#087a5a;color:#fff}
+    .hw-pending-badge{display:inline-block;margin:-2px 0 10px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;color:#92400e;background:#fef3c7}
+    .time-badge.live{color:#fff!important;background:#e11d48!important;animation:iqfLive 1.6s ease-in-out infinite}
+    .time-badge.live::before{content:"";width:6px;height:6px;margin-right:5px;border-radius:50%;background:#fff}
+    @keyframes iqfLive{50%{box-shadow:0 0 0 4px rgba(225,29,72,.18)}}
+    .tutor-att-badge{flex:none;padding:3px 9px;border-radius:999px;background:#eef2ff;color:#3b4aa8;font-size:11px;font-weight:800;white-space:nowrap}
+    .tutor-att-badge.none{background:#f0f2f7;color:#8a92a8}
+    .tutor-student.strike-warn{border-color:#f2b84b;background:#fff8e8}
+    .profile-lead{margin:0 0 14px;font-size:13px;color:var(--muted)}
+    #profileMsg{margin-top:12px}
+    .iqf-toast{position:fixed;left:50%;bottom:24px;z-index:400;max-width:calc(100vw - 32px);padding:10px 18px;border-radius:999px;background:#151a3d;color:#fff;font-size:13px;font-weight:700;box-shadow:0 12px 30px rgba(13,16,50,.28);opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .2s;pointer-events:none}
+    .iqf-toast.show{opacity:1;transform:translate(-50%,0)}
+    .bulk-assign-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding:9px 11px;border:1px dashed #b9c0ee;border-radius:12px;background:#f7f8ff}
+  </style>
 </head>
 
 <body>
@@ -2967,7 +2997,24 @@
           <button type="button" id="dashRuBtn" onclick="setDashboardLanguage('ru', true)">RU</button>
           <button type="button" id="dashKzBtn" onclick="setDashboardLanguage('kz', true)">ҚАЗ</button>
         </div>
+        <button class="btn btn-outline btn-sm" id="profileBtn" onclick="openProfileModal()" data-app-i18n="myProfile">Мой профиль</button>
         <button class="btn btn-outline btn-sm" onclick="logout()" data-app-i18n="logout">Выйти</button>
+      </div>
+    </div>
+
+    <div class="app-modal hidden" id="profileModal" onclick="if(event.target===this) closeProfileModal()">
+      <div class="app-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" style="width:min(440px,100%)">
+        <div class="app-modal-head">
+          <h3 id="profileModalTitle" data-app-i18n="myProfile">Мой профиль</h3>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeProfileModal()" aria-label="×">×</button>
+        </div>
+        <form id="profileForm" onsubmit="saveProfileContacts(event)">
+          <p class="profile-lead" data-app-i18n="profileLead">Обнови контакты, чтобы тьюторы и директор могли с тобой связаться.</p>
+          <div class="field"><label for="profileTelegram" data-app-i18n="telegramLabel">Telegram</label><input class="input" id="profileTelegram" placeholder="@username" autocomplete="off"></div>
+          <div class="field"><label for="profilePhone" data-app-i18n="phoneLabel">Телефон (WhatsApp)</label><input class="input" id="profilePhone" required inputmode="tel" autocomplete="tel" placeholder="+7 (7XX) XXX-XX-XX"></div>
+          <button type="submit" class="btn" id="profileSaveBtn" data-app-i18n="profileSave">Сохранить</button>
+          <div id="profileMsg"></div>
+        </form>
       </div>
     </div>
   </header>
@@ -3148,6 +3195,7 @@
                     <span data-app-i18n="strikes">Пропуски без причины:</span>
                     <span id="studentStrikesText">0 / 3</span>
                   </div>
+                  <div class="att-history" id="studentAttendanceList"></div>
                   <p style="font-size:12px;color:var(--muted);margin-top:10px">
                     <span data-app-i18n="strikesHelp">За 3 пропуска без уважительной причины аккаунт автоматически
                       исключается без права повторной регистрации.</span>
@@ -3594,7 +3642,9 @@
           autoExpelled: "Ученик исключён автоматически за 3 пропуска без уважительной причины.",
           hourShort: "ч", minShort: "мин", dateLocale: "ru-RU", assignTutorBtn: "Назначить тьютором", close: "Закрыть",
           phSessionTitle: "Разбор задач 2-го тура", phMeet: "https://meet.google.com/...", phMaterials: "https://drive.google.com/...", phRecording: "https://drive.google.com/...", phHwText: "Решить задачи №1-10 из файла", phTutorEmail: "Email зарегистрированного тьютора",
-          chatTitle: "Чат потока и ЛС", chatPlaceholder: "Написать сообщение...", chatSend: "Отправить", chatNetworkError: "Не удалось связаться с чатом. Проверьте интернет — обновим автоматически.", chatEmpty: "Сообщений за последние 7 дней пока нет.", chatStaffRoom: "Чат команды (тьюторы и директор)", chatCooldown: "Подожди 2 секунды перед следующим сообщением.", chatLoading: "Загрузка...", chatGroupGeneral: "Общие чаты", chatGroupDm: "Личные сообщения (ЛС)", chatDmPrefix: "ЛС", chatDirectorName: "Директор"
+          chatTitle: "Чат потока и ЛС", chatPlaceholder: "Написать сообщение...", chatSend: "Отправить", chatNetworkError: "Не удалось связаться с чатом. Проверьте интернет — обновим автоматически.", chatEmpty: "Сообщений за последние 7 дней пока нет.", chatStaffRoom: "Чат команды (тьюторы и директор)", chatCooldown: "Подожди 2 секунды перед следующим сообщением.", chatLoading: "Загрузка...", chatGroupGeneral: "Общие чаты", chatGroupDm: "Личные сообщения (ЛС)", chatDmPrefix: "ЛС", chatDirectorName: "Директор",
+          attHistoryTitle: "Отметки по занятиям", attHistoryEmpty: "Отметок посещаемости пока нет.", writeBtn: "Написать", hwDone: "Выполнено", hwPending: "Невыполненных ДЗ: ", liveNow: "Идёт сейчас", rejectNotePrompt: "Комментарий к отклонению (необязательно):", bulkAssign: "Назначить {tutor} всем без тьютора ({course} — {n} уч.)", bulkAssigned: "Тьютор назначен ученикам: ",
+          myProfile: "Мой профиль", copyAnnounce: "Скопировать анонс", copied: "Скопировано!", copyFailed: "Не удалось скопировать", annTopic: "Тема:", profileLead: "Обнови контакты, чтобы тьюторы и директор могли с тобой связаться.", telegramLabel: "Telegram", phoneLabel: "Телефон (WhatsApp)", profileSave: "Сохранить", profileSaved: "Контакты обновлены.", profilePhoneInvalid: "Введи номер полностью: 11 цифр, например +7 (777) 123-45-67.", profileTgInvalid: "Telegram: 5–32 символа — латиница, цифры и _ (например, @username).", profileSaveError: "Не удалось сохранить: ", profileNotSaved: "Изменения не сохранились: проверь права доступа (RLS) к таблице profiles в Supabase."
         },
         kz: {
           logout: "Шығу", loginTitle: "LMS-ке кіру", loginLead: "Өтінім берген кезде көрсетілген email мен құпиясөзді пайдалан.", email: "Email", password: "Құпиясөз", forgot: "Құпиясөзді ұмыттың ба?", login: "Кіру", backToLanding: "← Басты бетке оралу және өтінім беру",
@@ -3614,7 +3664,9 @@
           autoExpelled: "Оқушы себепсіз 3 рет қатыспағаны үшін автоматты түрде шығарылды.",
           hourShort: "сағ", minShort: "мин", dateLocale: "kk-KZ", assignTutorBtn: "Тьютор етіп тағайындау", close: "Жабу",
           phSessionTitle: "2-тур есептерін талдау", phMeet: "https://meet.google.com/...", phMaterials: "https://drive.google.com/...", phRecording: "https://drive.google.com/...", phHwText: "Файлдағы №1-10 есептерді шығар", phTutorEmail: "Тіркелген тьютордың email-і",
-          chatTitle: "Лек чаты және ЖХ", chatPlaceholder: "Хабарлама жазу...", chatSend: "Жіберу", chatNetworkError: "Чатқа қосылу мүмкін болмады. Интернетті тексеріңіз — автоматты түрде жаңартамыз.", chatEmpty: "Соңғы 7 күнде хабарламалар жоқ.", chatStaffRoom: "Команда чаты (тьюторлар және директор)", chatCooldown: "Келесі хабарлама алдында 2 секунд күт.", chatLoading: "Жүктелуде...", chatGroupGeneral: "Жалпы чаттар", chatGroupDm: "Жеке хабарламалар (ЖХ)", chatDmPrefix: "ЖХ", chatDirectorName: "Директор"
+          chatTitle: "Лек чаты және ЖХ", chatPlaceholder: "Хабарлама жазу...", chatSend: "Жіберу", chatNetworkError: "Чатқа қосылу мүмкін болмады. Интернетті тексеріңіз — автоматты түрде жаңартамыз.", chatEmpty: "Соңғы 7 күнде хабарламалар жоқ.", chatStaffRoom: "Команда чаты (тьюторлар және директор)", chatCooldown: "Келесі хабарлама алдында 2 секунд күт.", chatLoading: "Жүктелуде...", chatGroupGeneral: "Жалпы чаттар", chatGroupDm: "Жеке хабарламалар (ЖХ)", chatDmPrefix: "ЖХ", chatDirectorName: "Директор",
+          attHistoryTitle: "Сабақтар бойынша белгілер", attHistoryEmpty: "Қатысу белгілері әзірге жоқ.", writeBtn: "Жазу", hwDone: "Орындалды", hwPending: "Орындалмаған ҮТ: ", liveNow: "Қазір өтіп жатыр", rejectNotePrompt: "Қабылдамау түсініктемесі (міндетті емес):", bulkAssign: "{tutor} тьюторын тьюторсыз барлық оқушыға тағайындау ({course} — {n} оқ.)", bulkAssigned: "Тьютор оқушыларға тағайындалды: ",
+          myProfile: "Менің профилім", copyAnnounce: "Хабарландыруды көшіру", copied: "Көшірілді!", copyFailed: "Көшіру мүмкін болмады", annTopic: "Тақырып:", profileLead: "Тьюторлар мен директор сенімен байланыса алуы үшін контактілеріңді жаңарт.", telegramLabel: "Telegram", phoneLabel: "Телефон (WhatsApp)", profileSave: "Сақтау", profileSaved: "Контактілер жаңартылды.", profilePhoneInvalid: "Нөмірді толық енгіз: 11 сан, мысалы +7 (777) 123-45-67.", profileTgInvalid: "Telegram: 5–32 таңба — латын әріптері, сандар және _ (мысалы, @username).", profileSaveError: "Сақтау мүмкін болмады: ", profileNotSaved: "Өзгерістер сақталмады: Supabase-тегі profiles кестесіне RLS рұқсаттарын тексер."
         }
       };
 
@@ -3641,7 +3693,7 @@
         applyAppTranslations();
         if (!currentProfile) return;
         document.getElementById("userRoleDisplay").textContent = t(`role${currentProfile.role[0].toUpperCase()}${currentProfile.role.slice(1)}`);
-        if (currentProfile.role === "student") {renderStudentCourses(); renderStudentOverview(); renderStudentSchedule(); refreshChatRoomLabels();}
+        if (currentProfile.role === "student") {renderStudentCourses(); renderStudentOverview(); renderStudentSchedule(); renderStudentAttendanceList(); refreshChatRoomLabels();}
         if (currentProfile.role === "tutor" && currentProfile.status === "active") {loadTutorDashboard();}
         if (currentProfile.role === "director") {directorTutorMode ? loadTutorDashboard() : loadDirectorDashboard();}
       }
@@ -3874,7 +3926,7 @@
               tutor.telegram ? `TG: ${escapeHtml(tutor.telegram)}` : ""
             ].filter(Boolean).join(" • ");
             const contactsStr = contacts ? ` • ${contacts}` : "";
-            return `<div style="font-size:12px;color:var(--muted);margin-top:4px">${t("tutorLabel")}: <strong>${escapeHtml(tutor.full_name)}</strong>${contactsStr}</div>`;
+            return `<div style="font-size:12px;color:var(--muted);margin-top:4px">${t("tutorLabel")}: <strong>${escapeHtml(tutor.full_name)}</strong>${contactsStr}<button type="button" class="btn btn-sm btn-outline dm-write-btn" onclick="openDmWith('${escapeHtml(String(tutor.id))}')">${t("writeBtn")}</button></div>`;
           }).join("");
           const streamBadge = (currentProfile?.language === "ru" && e.courses?.language === "kz")
             ? ` <span class="role-badge" style="background:#fef3c7;color:#92400e;margin-left:6px">ҚАЗ</span>`
@@ -3925,6 +3977,7 @@
         content.classList.remove("hidden");
         document.getElementById("studentStrikesText").textContent = `${strikesCount} / 3`;
         renderStudentOverview();
+        loadStudentAttendance();
 
         const {data: enrollments} = await sb
           .from("enrollments")
@@ -4082,6 +4135,175 @@
         return `${t("startsIn")}${hours ? `${hours} ${t("hourShort")} ${minutes} ${t("minShort")}` : `${minutes} ${t("minShort")}`}`;
       }
 
+      /* ===== IQF v2: анонс урока, посещаемость в группах, «Мой профиль» ===== */
+      function iqfToast(text) {
+        let el = document.getElementById("iqfToast");
+        if (!el) {el = document.createElement("div"); el.id = "iqfToast"; el.className = "iqf-toast"; el.setAttribute("role", "status"); document.body.appendChild(el);}
+        el.textContent = text;
+        el.classList.add("show");
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      async function copyTextToClipboard(text) {
+        try {await navigator.clipboard.writeText(text); return true;} catch (err) { }
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+          document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          return ok;
+        } catch (err) {return false;}
+      }
+
+      function buildSessionAnnouncement(s) {
+        const course = s.courses || {};
+        const stream = courseStreamTag(course);
+        const streamLabel = stream === "KAZ" ? "ҚАЗ" : stream;
+        const when = new Date(s.scheduled_at).toLocaleString(t("dateLocale"), {weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
+        return [
+          `📚 ${courseTitle(course)}${streamLabel ? ` (${streamLabel})` : ""}`,
+          `${t("annTopic")} ${s.title || ""}`,
+          `🗓 ${when}`,
+          s.meet_url ? `🔗 Google Meet: ${s.meet_url}` : ""
+        ].filter(Boolean).join("\n");
+      }
+
+      async function copySessionAnnouncement(session) {
+        const ok = await copyTextToClipboard(buildSessionAnnouncement(session));
+        iqfToast(ok ? t("copied") : t("copyFailed"));
+      }
+
+      var tutorAttStats = null;
+      async function loadTutorAttendanceStats() {
+        const past = (tutorSessions || []).filter(s => new Date(s.scheduled_at).getTime() <= Date.now());
+        const stats = {}, courseOf = {};
+        past.forEach(s => {
+          const key = String(s.course_id);
+          (stats[key] = stats[key] || {total: 0, present: {}}).total++;
+          courseOf[s.id] = key;
+        });
+        const ids = past.map(s => s.id);
+        try {
+          for (let i = 0; i < ids.length; i += 20) {
+            const {data} = await sb.from("attendance").select("session_id, student_id").eq("status", "present").in("session_id", ids.slice(i, i + 20));
+            (data || []).forEach(a => {
+              const st = stats[courseOf[a.session_id]];
+              if (st) st.present[a.student_id] = (st.present[a.student_id] || 0) + 1;
+            });
+          }
+        } catch (err) { }
+        tutorAttStats = stats;
+        renderTutorGroups();
+      }
+
+      function maskKzPhone(raw) {
+        let d = String(raw || "").replace(/\D/g, "");
+        if (!d) return "";
+        if (d[0] === "7" || d[0] === "8") d = d.slice(1);
+        d = d.slice(0, 10);
+        let out = "+7";
+        if (d.length) out += " (" + d.slice(0, 3);
+        if (d.length > 3) out += ") " + d.slice(3, 6);
+        if (d.length > 6) out += "-" + d.slice(6, 8);
+        if (d.length > 8) out += "-" + d.slice(8, 10);
+        return out;
+      }
+
+      function openProfileModal() {
+        const modal = document.getElementById("profileModal");
+        if (!modal || !currentProfile) return;
+        const phone = document.getElementById("profilePhone");
+        if (!phone._masked) {
+          phone._masked = true;
+          phone.addEventListener("input", e => {
+            const bulk = !e.inputType || /^(insertFromPaste|insertReplacementText|insertFromDrop)/.test(e.inputType);
+            const digits = phone.value.replace(/\D/g, "");
+            phone.value = maskKzPhone(bulk && digits.length === 10 && digits[0] === "7" ? "7" + digits : phone.value);
+          });
+        }
+        document.getElementById("profileTelegram").value = currentProfile.telegram || "";
+        phone.value = maskKzPhone(currentProfile.phone);
+        document.getElementById("profileMsg").innerHTML = "";
+        modal.classList.remove("hidden");
+        document.getElementById("profileTelegram").focus();
+      }
+
+      document.addEventListener("keydown", e => {if (e.key === "Escape") closeProfileModal();});
+
+      function closeProfileModal() {
+        document.getElementById("profileModal")?.classList.add("hidden");
+      }
+
+      async function saveProfileContacts(e) {
+        e.preventDefault();
+        const msg = document.getElementById("profileMsg"), btn = document.getElementById("profileSaveBtn");
+        const err = text => {msg.innerHTML = `<div class="alert alert-err">${escapeHtml(text)}</div>`;};
+        const phone = normalizePhoneDigits(document.getElementById("profilePhone").value);
+        const tg = document.getElementById("profileTelegram").value.trim().replace(/^(https?:\/\/)?(t|telegram)\.me\//i, "").replace(/^@/, "");
+        if (!/^7\d{10}$/.test(phone)) return err(t("profilePhoneInvalid"));
+        if (tg && !/^[A-Za-z0-9_]{5,32}$/.test(tg)) return err(t("profileTgInvalid"));
+        btn.disabled = true;
+        const patch = {telegram: tg ? "@" + tg : "", phone};
+        const {data, error} = await sb.from("profiles").update(patch).eq("id", currentProfile.id).select("id");
+        btn.disabled = false;
+        if (error) return err(t("profileSaveError") + error.message);
+        if (!data || !data.length) return err(t("profileNotSaved"));
+        Object.assign(currentProfile, patch);
+        closeProfileModal();
+        iqfToast(t("profileSaved"));
+      }
+
+      /* ===== IQF: посещаемость, ДЗ-чеклист, быстрый переход в ЛС ===== */
+      var studentAttendance = [];
+      async function loadStudentAttendance() {
+        try {
+          const {data} = await sb.from("attendance")
+            .select("id, status, session_id, sessions(id, title, scheduled_at, course_id, courses(title_ru, title_kz, language))")
+            .eq("student_id", currentProfile.id);
+          studentAttendance = (data || []).filter(a => a.sessions);
+        } catch (err) {studentAttendance = [];}
+        renderStudentAttendanceList();
+      }
+
+      function renderStudentAttendanceList() {
+        const box = document.getElementById("studentAttendanceList");
+        if (!box) return;
+        const cls = {present: "ok", absent_excused: "warn", absent_unexcused: "bad"};
+        const lbl = {present: t("present"), absent_excused: t("excused"), absent_unexcused: t("unexcused")};
+        const rows = studentAttendance.slice().sort((a, b) => new Date(b.sessions.scheduled_at) - new Date(a.sessions.scheduled_at));
+        const list = rows.map(a => `<div class="att-row"><span class="att-row-main"><b>${escapeHtml(courseTitle(a.sessions.courses || {}))}</b><small>${formatSessionDate(a.sessions.scheduled_at)} · ${escapeHtml(a.sessions.title || "")}</small></span><span class="att-pill ${cls[a.status] || ""}">${escapeHtml(lbl[a.status] || a.status || "")}</span></div>`).join("");
+        box.innerHTML = `<h4 class="att-history-title">${t("attHistoryTitle")}</h4>` + (rows.length ? `<div class="att-history-list">${list}</div>` : `<p class="att-history-empty">${t("attHistoryEmpty")}</p>`);
+      }
+
+      function hwKey(sessionId) {return `iqf_hw_${currentProfile.id}_${sessionId}`;}
+      function isHwDone(sessionId) {try {return localStorage.getItem(hwKey(sessionId)) === "1";} catch (e) {return false;}}
+      function toggleHomeworkDone(sessionId) {
+        try {isHwDone(sessionId) ? localStorage.removeItem(hwKey(sessionId)) : localStorage.setItem(hwKey(sessionId), "1");} catch (e) { }
+        renderStudentSchedule();
+      }
+      function updateHwPendingBadge() {
+        const head = document.querySelector("#studentScheduleCard > h3");
+        if (!head) return;
+        let badge = document.getElementById("studentHwPending");
+        if (!badge) {badge = document.createElement("div"); badge.id = "studentHwPending"; head.insertAdjacentElement("afterend", badge);}
+        const n = studentSessions.filter(s => s.homework_enabled && !isHwDone(s.id)).length;
+        badge.innerHTML = n ? `<span class="hw-pending-badge">${t("hwPending")}${n}</span>` : "";
+      }
+
+      function openDmWith(peerId) {
+        if (!currentProfile || !peerId) return;
+        const key = chatDmKey(currentProfile.id, peerId);
+        if (!chatRooms.some(r => r.id === key)) return;
+        const select = document.getElementById("chatRoomSelect");
+        if (select) select.value = key;
+        switchChatRoom(key);
+        if (typeof updateChatRoomTrigger === "function") updateChatRoomTrigger();
+        if (typeof renderChatPickerList === "function") renderChatPickerList();
+        document.getElementById("courseChatCard")?.scrollIntoView({behavior: "smooth", block: "start"});
+      }
+
       function renderStudentOverview() {
         const title = document.getElementById("studentHeroTitle");
         if (!title || !currentProfile) return;
@@ -4106,7 +4328,9 @@
         const title = courseTitle(session.courses);
         const start = new Date(session.scheduled_at);
         const isToday = start.toDateString() === new Date().toDateString();
-        const badge = isArchive ? t("past") : (isToday ? `${t("today")} · ${timeUntilSession(session.scheduled_at)}` : timeUntilSession(session.scheduled_at));
+        const diffMin = (start.getTime() - Date.now()) / 60000;
+        const isLive = !isArchive && diffMin <= 10 && diffMin >= -60;
+        const badge = isArchive ? t("past") : isLive ? t("liveNow") : (isToday ? `${t("today")} · ${timeUntilSession(session.scheduled_at)}` : timeUntilSession(session.scheduled_at));
         const boundEnrollment = studentEnrollments.find(e => String(e.course_id) === String(session.course_id));
         const courseTutors = boundEnrollment?.tutors || [];
         const sessionTutors = courseTutors.filter(tutor => String(tutor.id) === String(session.tutor_id));
@@ -4120,7 +4344,8 @@
           session.materials_drive_url ? `<a class="tag-link drive" href="${safeUrl(session.materials_drive_url)}" target="_blank" rel="noopener">${t("materials")}</a>` : "",
           session.recording_drive_url ? `<a class="tag-link rec" href="${safeUrl(session.recording_drive_url)}" target="_blank" rel="noopener">${t("recording")}</a>` : ""
         ].join("");
-        return `<div class="item-row" style="display:block"><div><strong>${escapeHtml(title)}: ${escapeHtml(session.title)}</strong><div class="session-meta"><span>${formatSessionDate(session.scheduled_at)}</span>${tutorTag}<span class="time-badge ${isArchive ? "past" : isToday ? "today" : ""}">${escapeHtml(badge)}</span></div></div><div class="links-row">${links}</div>${session.homework_enabled ? `<div class="hw-box"><strong>${t("homework")}</strong> ${escapeHtml(session.homework_text || t("homeworkDefault"))}${session.homework_drive_url ? ` — <a href="${safeUrl(session.homework_drive_url)}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:800">${t("openHomework")}</a>` : ""}</div>` : ""}</div>`;
+        const hwDone = !!session.homework_enabled && isHwDone(session.id);
+        return `<div class="item-row" style="display:block"><div><strong>${escapeHtml(title)}: ${escapeHtml(session.title)}</strong><div class="session-meta"><span>${formatSessionDate(session.scheduled_at)}</span>${tutorTag}<span class="time-badge ${isArchive ? "past" : isLive ? "live" : isToday ? "today" : ""}">${escapeHtml(badge)}</span></div></div><div class="links-row">${links}</div>${session.homework_enabled ? `<div class="hw-box${hwDone ? " hw-done" : ""}"><strong>${t("homework")}</strong> ${escapeHtml(session.homework_text || t("homeworkDefault"))}${session.homework_drive_url ? ` — <a href="${safeUrl(session.homework_drive_url)}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:800">${t("openHomework")}</a>` : ""}<div><button type="button" class="hw-done-btn${hwDone ? " on" : ""}" aria-pressed="${hwDone}" onclick="toggleHomeworkDone('${escapeHtml(String(session.id))}')">${hwDone ? "✓ " : ""}${t("hwDone")}</button></div></div>` : ""}</div>`;
       }
 
       function renderStudentSchedule() {
@@ -4135,6 +4360,7 @@
         const upcoming = visible.filter(s => new Date(s.scheduled_at).getTime() >= twoHoursAgo);
         const archive = visible.filter(s => new Date(s.scheduled_at).getTime() < twoHoursAgo).sort((a, b) => new Date(b.scheduled_at) - new Date(a.scheduled_at));
         document.getElementById("studentUpcomingCount").textContent = upcoming.length ? String(upcoming.length) : "";
+        updateHwPendingBadge();
         upcomingBox.innerHTML = upcoming.length ? upcoming.map(s => sessionCard(s, false)).join("") : `<p style="font-size:13px;color:var(--muted)">${t("noUpcoming")}</p>`;
         archiveBox.innerHTML = archive.length ? archive.map(s => sessionCard(s, true)).join("") : `<p style="font-size:13px;color:var(--muted)">${t("noArchive")}</p>`;
       }
@@ -4291,11 +4517,15 @@
             const statusLabel = student.status === "active" ? t("stActive")
               : student.status === "expelled" ? t("stExpelled")
                 : student.status === "eliminated_round2" ? t("stEliminated") : t("stPending");
+            const stat = tutorAttStats && tutorAttStats[String(group.course.id)];
+            const attBadge = stat ? `<span class="tutor-att-badge${stat.total ? "" : " none"}">${stat.total ? `${t("attendancePrefix")}${stat.present[student.id] || 0}/${stat.total}` : "—"}</span>` : "";
             const sub = strikes ? `${strikes} ${t("tutorStrikesWord")}` : (student.phone ? escapeHtml(student.phone) : t("stActive"));
             return `
-            <div class="tutor-student">
+            <div class="tutor-student${strikes >= 2 ? " strike-warn" : ""}">
               <span class="tutor-student-avatar">${escapeHtml(initials || "?")}</span>
               <span class="tutor-student-name"><b>${escapeHtml(name)}</b><small>${sub}</small></span>
+              ${attBadge}
+              ${student.id ? `<button type="button" class="btn btn-sm btn-outline dm-write-btn" onclick="openDmWith('${escapeHtml(String(student.id))}')">${t("writeBtn")}</button>` : ""}
               <span class="tutor-student-status ${statusClass}">${statusLabel}</span>
             </div>`;
           }).join("") || `<p class="tutor-empty">${t("tutorNoStudents")}</p>`;
@@ -4333,6 +4563,7 @@
 
         tutorSessions = sessions || [];
         renderTutorDashboard();
+        loadTutorAttendanceStats();
         const list = document.getElementById("tutorSessionsList");
         if (tutorSessions.length === 0) {
           list.innerHTML = `<p style="font-size:13px;color:var(--muted)">${t("noTutorSessions")}</p>`;
@@ -4347,6 +4578,7 @@
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn btn-sm" data-session-action="attendance" data-index="${index}">${t("attendance")}</button>
+        <button class="btn btn-outline btn-sm" data-session-action="copy" data-index="${index}">${t("copyAnnounce")}</button>
         ${!s.recording_drive_url ? `<button class="btn btn-outline btn-sm" data-session-action="rec" data-index="${index}">${t("addRecBtn")}</button>` : ""}
         <button class="btn btn-outline btn-sm" data-session-action="edit" data-index="${index}">${t("edit")}</button>
         <button class="btn btn-danger btn-sm" data-session-action="delete" data-index="${index}">${t("deleteSession")}</button>
@@ -4363,6 +4595,7 @@
               openSessionEditor(session.id);
               setTimeout(() => document.getElementById("editSessRecording")?.focus(), 50);
             }
+            if (btn.dataset.sessionAction === "copy") copySessionAnnouncement(session);
             if (btn.dataset.sessionAction === "edit") openSessionEditor(session.id);
             if (btn.dataset.sessionAction === "delete") deleteSession(session.id);
           });
@@ -4901,6 +5134,57 @@
         refreshDirectorChatRooms();
       }
 
+      function getBulkSingleTutorGroups() {
+        const groups = {};
+        getFilteredDirectorStudents().filter(st => st.status === "active").forEach(st => {
+          (st.enrollments || []).filter(e => e.status === "approved").forEach(e => {
+            const pool = directorCourseTutors[e.course_id] || [];
+            if (pool.length !== 1 || getEnrollmentTutorIds(e, enrollmentTutorRows).length) return;
+            const g = groups[e.course_id] = groups[e.course_id] || {courseId: e.course_id, course: e.courses, tutor: pool[0], enrollments: []};
+            g.enrollments.push(e);
+          });
+        });
+        return Object.values(groups);
+      }
+
+      function bulkAssignLabel(g) {
+        return t("bulkAssign").replace("{tutor}", () => tutorLabelWithRole(g.tutor)).replace("{course}", () => courseTitle(g.course)).replace("{n}", () => g.enrollments.length);
+      }
+
+      async function bulkAssignSingleTutor(courseId) {
+        const msg = document.getElementById("dirStudentMsg");
+        const g = getBulkSingleTutorGroups().find(x => String(x.courseId) === String(courseId));
+        if (!g) return;
+        if (!confirm(bulkAssignLabel(g) + "?")) return;
+        const rows = g.enrollments.map(e => ({enrollment_id: e.id, tutor_id: g.tutor.id}));
+        for (let i = 0; i < rows.length; i += 100) {
+          const chunk = rows.slice(i, i + 100);
+          let {error} = await sb.from("enrollment_tutors").insert(chunk);
+          if (error && error.code === "23505") {
+            for (const row of chunk) {
+              error = (await sb.from("enrollment_tutors").insert(row)).error;
+              if (error && error.code !== "23505") break;
+              error = null;
+            }
+          }
+          if (error) {
+            msg.innerHTML = `<div class="alert alert-err">${escapeHtml(error.message)}</div>`;
+            await loadDirectorStudents();
+            return;
+          }
+        }
+        const results = [];
+        for (let i = 0; i < g.enrollments.length; i += 20) {
+          results.push(...await Promise.all(g.enrollments.slice(i, i + 20).map(e => syncEnrollmentLegacyTutor(e, [g.tutor.id]))));
+        }
+        const failed = results.find(r => r.error);
+        msg.innerHTML = failed
+          ? `<div class="alert alert-err">${escapeHtml(failed.error.message)}</div>`
+          : `<div class="alert alert-ok">${t("bulkAssigned")}${g.enrollments.length}</div>`;
+        await loadDirectorStudents();
+        refreshDirectorChatRooms();
+      }
+
       async function removeEnrollmentTutor(enrollmentId, tutorId) {
         const msg = document.getElementById("dirStudentMsg");
         const enr = findDirectorEnrollment(enrollmentId);
@@ -5018,7 +5302,10 @@
           return;
         }
 
-        box.innerHTML = filtered.map(st => {
+        const bulkGroups = getBulkSingleTutorGroups();
+        const bulkHtml = bulkGroups.length ? `<div class="bulk-assign-bar">${bulkGroups.map(g => `<button type="button" class="btn btn-sm" onclick="bulkAssignSingleTutor('${escapeHtml(String(g.courseId))}')">${escapeHtml(bulkAssignLabel(g))}</button>`).join("")}</div>` : "";
+
+        box.innerHTML = bulkHtml + filtered.map(st => {
           const approvedEnrollments = (st.enrollments || []).filter(e => e.status === "approved");
           const tutorSelectorsHtml = approvedEnrollments.map(e => {
             const assignedIds = getEnrollmentTutorIds(e, enrollmentTutorRows);
@@ -6082,7 +6369,12 @@
           }
           panel.addEventListener('click', async e => {
             const b = e.target.closest('[data-d]'); if (!b) return; b.disabled = true;
-            const ok = b.dataset.d === '1', {error} = await sb.rpc('decide_course_change', {p_id: +b.dataset.i, p_approve: ok});
+            const ok = b.dataset.d === '1'; let note = null;
+            if (!ok) {note = prompt(L('Комментарий к отклонению (необязательно):', 'Қабылдамау түсініктемесі (міндетті емес):')); if (note === null) {b.disabled = false; return} note = note.trim() || null}
+            const args = {p_id: +b.dataset.i, p_approve: ok};
+            let {error} = await sb.rpc('decide_course_change', ok ? args : {...args, p_note: note});
+            if (error && !ok && /p_note|PGRST20[23]|schema cache/i.test((error.code || '') + ' ' + (error.message || ''))) ({error} = await sb.rpc('decide_course_change', args));
+            
             alert(error ? L('Ошибка: ', 'Қате: ') + error.message : ok ? L('Запрос одобрен, курсы ученика обновлены.', 'Сұраныс мақұлданды, оқушының курстары жаңартылды.') : L('Запрос отклонён.', 'Сұраныс қабылданбады.'));
             await load(); if (!error && typeof loadDirectorStudents === 'function') loadDirectorStudents()
           });
